@@ -34,7 +34,6 @@ import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangelogScreen(
     onNavigateBack: () -> Unit,

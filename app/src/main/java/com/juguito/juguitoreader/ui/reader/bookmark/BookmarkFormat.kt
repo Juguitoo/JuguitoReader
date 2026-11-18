@@ -16,8 +16,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 internal fun Bookmark.matchesQuery(needle: String): Boolean {
-    if (needle.isEmpty()) return true
-    return searchText().forSearch().contains(needle)
+    return needle.isEmpty() || searchText().forSearch().contains(needle)
 }
 
 internal fun Bookmark.searchText(): String = buildString {

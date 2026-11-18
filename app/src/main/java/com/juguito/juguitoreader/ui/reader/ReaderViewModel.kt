@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val PROGRESS_PERSIST_DEBOUNCE_MS = 2_000L
 private const val MAX_RENDERER_RECOVERIES = 2
@@ -535,14 +536,14 @@ class ReaderViewModel @Inject constructor(
             if (changeToReading) {
                 updateBookUseCase.invoke(currentState.book.copy(status = BookStatus.READING))
             }
-            _effect.send(UiEffect.NavigateBack)
+            _effect.send(NavigateBack)
         }
     }
 
     private fun scheduleProgressPersist(progress: ReadingProgress) {
         persistProgressJob?.cancel()
         persistProgressJob = viewModelScope.launch {
-            delay(progressPersistDebounceMs)
+            delay(progressPersistDebounceMs.milliseconds)
             persistProgress(progress)
         }
     }

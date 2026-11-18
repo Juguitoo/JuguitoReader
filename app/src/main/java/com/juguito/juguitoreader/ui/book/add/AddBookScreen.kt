@@ -4,7 +4,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,16 +73,15 @@ import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.book.components.FolderMultiSelector
 import com.juguito.juguitoreader.ui.book.components.GenreHybridSelector
-import com.juguito.juguitoreader.ui.common.ObserveAsEvents
+import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.components.DialogOptionCard
 import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
-import com.juguito.juguitoreader.ui.components.JuguitoDialog
+import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 import com.juguito.juguitoreader.utils.FileUtils
 import com.juguito.juguitoreader.utils.FileUtils.getFileNameFromUri
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddBookScreen(
     onNavigateBack: () -> Unit,
@@ -103,7 +101,6 @@ fun AddBookScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddBookContent(
     state: AddBookUiState,

@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
-import com.juguito.juguitoreader.ui.components.ErrorView
+import com.juguito.juguitoreader.ui.common.components.ErrorView
 import com.juguito.juguitoreader.ui.stats.components.FinishedBooksRow
 import com.juguito.juguitoreader.ui.stats.components.StatsHeatmap
 import com.juguito.juguitoreader.ui.stats.components.StatsInsights

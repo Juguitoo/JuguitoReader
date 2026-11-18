@@ -30,7 +30,7 @@ import com.juguito.juguitoreader.domain.enums.BookmarkColor
 import com.juguito.juguitoreader.domain.enums.BookmarkKind
 import com.juguito.juguitoreader.domain.usecase.bookmark.MAX_BOOKMARK_NOTE
 import com.juguito.juguitoreader.domain.usecase.bookmark.NewBookmark
-import com.juguito.juguitoreader.ui.components.JuguitoDialog
+import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 import com.juguito.juguitoreader.ui.reader.ReaderEvent
 import com.juguito.juguitoreader.ui.reader.ReaderUiState
 

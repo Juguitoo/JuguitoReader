@@ -1,4 +1,4 @@
-package com.juguito.juguitoreader.ui.common
+package com.juguito.juguitoreader.ui.common.functions
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

@@ -102,14 +102,14 @@ import com.juguito.juguitoreader.domain.enums.BookStatus
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.SortOption
 import com.juguito.juguitoreader.domain.model.hasFilters
-import com.juguito.juguitoreader.ui.common.ObserveAsEvents
+import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.components.BookFilterSheet
 import com.juguito.juguitoreader.ui.common.components.JuguitoDatePickerDialog
 import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.common.components.juguitoTopBarTextFieldColors
 import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
 import com.juguito.juguitoreader.ui.common.toUiText
-import com.juguito.juguitoreader.ui.components.ErrorView
+import com.juguito.juguitoreader.ui.common.components.ErrorView
 import com.juguito.juguitoreader.ui.registry.components.RegistryMenu
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 import kotlinx.coroutines.flow.Flow

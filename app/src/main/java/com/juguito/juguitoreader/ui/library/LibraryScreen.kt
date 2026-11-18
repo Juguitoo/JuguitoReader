@@ -69,13 +69,13 @@ import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.BookCriteria
 import com.juguito.juguitoreader.domain.model.hasFilters
-import com.juguito.juguitoreader.ui.common.ObserveAsEvents
+import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.components.BookFilterSheet
 import com.juguito.juguitoreader.ui.common.components.EmptyLibraryView
 import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.common.components.juguitoTopBarTextFieldColors
 import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
-import com.juguito.juguitoreader.ui.components.ErrorView
+import com.juguito.juguitoreader.ui.common.components.ErrorView
 import com.juguito.juguitoreader.ui.library.LibraryEvent.OnSearchTextChanged
 import com.juguito.juguitoreader.ui.library.LibraryEvent.OnSelectedFolderChanged
 import com.juguito.juguitoreader.ui.library.LibraryEvent.OnStatusChanged

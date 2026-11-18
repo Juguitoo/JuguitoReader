@@ -31,7 +31,6 @@ import com.juguito.juguitoreader.domain.model.ReadingGenreStat
 import com.juguito.juguitoreader.domain.model.ReadingStats
 import com.juguito.juguitoreader.ui.book.components.formatRating
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
-import java.util.Locale
 import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalLocale
 

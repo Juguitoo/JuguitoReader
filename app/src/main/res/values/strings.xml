@@ -16,10 +16,8 @@
     <string name="search_hint">Buscar…</string>
     <string name="no_description">Sin descripción</string>
     <string name="no_title">Sin título</string>
-    <string name="menu">Menú</string>
     <string name="settings_label">Ajustes</string>
     <string name="about">Acerca de</string>
-    <string name="return_text">Volver</string>
     <string name="one_book">1 libro</string>
     <string name="multiple_books">%d libros</string>
     <string name="one_book_dot">• 1 libro</string>
@@ -56,9 +54,6 @@
 
     <!-- Book Detail -->
     <string name="edit_book">Editar Libro</string>
-    <string name="book_detail">Detalle del libro</string>
-    <string name="information">Información</string>
-    <string name="registry">Registro</string>
     <string name="read_book">Leer</string>
     <string name="book_cover">Portada del libro</string>
     <string name="progress_percent">%d%%</string>
@@ -68,28 +63,20 @@
 
     <!-- Home -->
     <string name="import_epub">Importar EPUB</string>
-    <string name="your_shelf">Tu estantería</string>
     <string name="continue_reading">Continuar lectura</string>
     <string name="active_reading_label">Lectura activa</string>
     <string name="active_readings">Lecturas activas</string>
     <string name="progress_read">%d%% leído</string>
     <string name="progress_label">Progreso</string>
-    <string name="epub_badge">EPUB</string>
-    <string name="digital_badge">Digital</string>
     <string name="home_favourites_title">Tus favoritos</string>
     <string name="home_favourites_kicker">Top personal</string>
     <string name="podium_gold">Oro</string>
     <string name="podium_silver">Plata</string>
     <string name="podium_bronze">Bronce</string>
     <string name="home_pending_title">Pendientes</string>
-    <string name="see_history">Ver historial</string>
     <string name="see_all">Ver todas</string>
     <string name="see_collection">Ver colección</string>
     <string name="see_list">Ver lista</string>
-    <string name="clear_status_filter">Quitar filtro de estado</string>
-    <string name="no_books_for_status">No hay libros con este estado</string>
-    <string name="add_or_import_book">Añadir libro o importar EPUB</string>
-    <string name="pending_books">Libros pendientes</string>
     <plurals name="readings_in_progress">
         <item quantity="one">%d en curso</item>
         <item quantity="other">%d en curso</item>
@@ -98,7 +85,6 @@
         <item quantity="one">%d por empezar</item>
         <item quantity="other">%d por empezar</item>
     </plurals>
-    <string name="general_stats">Estadísticas generales</string>
     <string name="undo">Deshacer</string>
     <string name="book_restored">El libro se ha restaurado correctamente.</string>
 
@@ -154,7 +140,6 @@
     <string name="registry_title">Registro</string>
     <string name="search_registry_hint">Buscar libro, autor o saga…</string>
     <string name="close_search">Cerrar búsqueda</string>
-    <string name="open_menu">Abrir menú</string>
     <string name="filters">Filtros</string>
     <string name="add_book">Añadir Libro</string>
     <string name="book_col">Libro</string>
@@ -262,10 +247,8 @@
     <string name="saga_volume">Saga: %s, Volumen %s</string>
     <string name="physical_format">Formato Físico</string>
     <string name="digital_format">Ebook / Digital</string>
-    <string name="delete_permanently">Eliminar este libro permanentemente</string>
     <string name="no_search_results">No se encontraron libros que coincidan</string>
     <string name="no_books_in_folder">No hay libros en esta carpeta</string>
-    <string name="no_favourite_books">No hay libros favoritos</string>
     <string name="filter_books">Filtrar libros</string>
     <string name="clear_filters">Limpiar filtros</string>
     <string name="reading_status">Estado de lectura</string>
@@ -283,17 +266,11 @@
     <string name="reading_progress">Progreso de lectura</string>
     <string name="start_date_label">Fecha Inicio</string>
     <string name="end_date_label">Fecha Fin</string>
-    <string name="notes_reflections">Mis Notas y Reflexiones</string>
     <string name="notes_placeholder">Escribe aquí lo que piensas del libro, citas favoritas, dudas…</string>
-    <string name="save_registry_changes">Guardar cambios de registro</string>
     <string name="name_empty_error">El nombre no puede estar vacío</string>
     <string name="new_genre_title">Nuevo Género</string>
     <string name="new_genre_message">Escribe el nombre del nuevo género para tu biblioteca.</string>
     <string name="genre_name_label">Nombre del género</string>
-    <string name="books_in_library">Libros en biblioteca</string>
-    <string name="books_reading">Libros leyendo</string>
-    <string name="books_finished">Libros finalizados</string>
-    <string name="average_speed">Velocidad media</string>
     <string name="create_new_folder">Crear nueva carpeta</string>
     <string name="assigned">Asignadas</string>
     <string name="available">Disponibles</string>
@@ -304,7 +281,6 @@
     <string name="rating_label">Nota (0 – 10)</string>
     <string name="rating_short">Nota</string>
     <string name="rating_out_of">%s / 10</string>
-    <string name="add_rating">Añadir nota</string>
     <string name="rating_picker_hint">Escribe un número del 0 al 10.</string>
     <string name="add_start_date">Inicio</string>
     <string name="add_end_date">Fin</string>
@@ -326,17 +302,11 @@
     <string name="color_tone">Color distintivo</string>
     <string name="my_folders">Mis Carpetas</string>
     <string name="details">Detalles</string>
-    <string name="change_status">Cambiar estado</string>
     <string name="home_label">Inicio</string>
     <string name="registry_label">Registro</string>
     <string name="library_label">Biblioteca</string>
-    <string name="management_label">Gestión</string>
-    <string name="create_book">Crear libro</string>
-    <string name="create_genre">Crear género</string>
-    <string name="all">Todos</string>
     <string name="folder_created">Carpeta creada con éxito</string>
     <string name="folder_updated">Carpeta editada con éxito</string>
-    <string name="your_personal_library">Tu biblioteca personal</string>
     <string name="standard">Estándar</string>
     <string name="deep">Intenso</string>
     <string name="selected_check">Seleccionado</string>
@@ -378,13 +348,9 @@
     <string name="error_backup_import_db_too_new">La base de datos de la copia de seguridad es más nueva que la de la app</string>
     <string name="error_backup_import_db_too_old">La base de datos de la copia de seguridad es demasiado vieja</string>
     <string name="error_delete_reading_session" >Error al eliminar la sesión del libro.</string>
-    <string name="collapse_management">Colapsar</string>
-    <string name="expand_management">Expandir</string>
     <string name="authors">Autores</string>
     <string name="all_authors">Todos los autores</string>
     <string name="favourites">Favoritos</string>
-    <string name="show_favourites_only">Mostrar solo favoritos</string>
-    <string name="clear_favourites_filter">Quitar filtro de favoritos</string>
     <string name="favourite">Favorito</string>
     <string name="donation_title" >Haz una donación</string>
 
@@ -439,10 +405,9 @@
         <item>Biblioteca con carpetas y géneros.</item>
     </string-array>
     <string name="donation_url" translatable="false">http://buymeacoffee.com/juguitoreader</string>
-    <string name="donation_no_browser">No hay un navegador para abrir la página</string>
     <string name="library_grid">Disposición en matriz</string>
     <string name="library_rows">Disposición en filas</string>
-    <string name="reader_label">Reader</string>
+    <string name="reader_label">Lector</string>
     <string name="about_subtitle">Información sobre la aplicación</string>
     <string name="donation_subtitle">Apoya al creador de la aplicación con una pequeña donación</string>
     <string name="stats_week" >Semanal</string>
@@ -460,7 +425,6 @@
     <string name="stats_finished_total">%1$d en total</string>
     <string name="stats_speed">Velocidad media</string>
     <string name="stats_wpm">palabras / min</string>
-    <string name="stats_minutes_chart">Minutos</string>
     <string name="stats_time_from_reader">El tiempo sale de lo leído en la app.</string>
     <string name="stats_bar_description">%1$s, %2$s</string>
     <string name="stats_finished_books">Terminados · %1$d</string>
@@ -482,10 +446,6 @@
         <item quantity="one">libro</item>
         <item quantity="other">libros</item>
     </plurals>
-    <plurals name="stats_days_read">
-        <item quantity="one">%d día con lectura</item>
-        <item quantity="other">%d días con lectura</item>
-    </plurals>
     <string name="stats_see_all">Ver todos</string>
     <string name="stats_finished_on">Terminado el %1$s</string>
     <string name="stats_chart_title">Tiempo de lectura</string>
@@ -498,7 +458,6 @@
     <string name="stats_bar_value">%1$s · %2$s</string>
     <string name="stats_pages_per_hour">%1$d págs/h</string>
     <string name="stats_insights">Hábitos e insights</string>
-    <string name="stats_genre_predominant">Género predominante</string>
     <string name="stats_heatmap_inactive">Inactivo</string>
     <string name="stats_heatmap_read">Leído</string>
     <string name="stats_heatmap_day">%1$s, %2$s</string>
@@ -519,14 +478,11 @@
     <string name="bookmarks">Marcadores</string>
     <string name="bookmarks_and_notes">Marcadores y notas</string>
     <string name="bookmarks_sheet_subtitle">%1$s · %2$s</string>
-    <string name="bookmark_add">Añadir</string>
     <string name="bookmark_chapter">Cap. %d</string>
-    <string name="bookmark_note_prefix">Nota: %s</string>
     <plurals name="bookmarks_saved">
         <item quantity="one">%d guardado</item>
         <item quantity="other">%d guardados</item>
     </plurals>
-    <string name="add_bookmark_here">Añadir marcador aquí</string>
     <string name="bookmarks_empty">Todavía no hay marcas</string>
     <string name="bookmarks_no_matches">Ningún marcador coincide</string>
     <string name="bookmark_search">Buscar en el texto o la nota</string>
@@ -540,7 +496,6 @@
     <string name="bookmark_image_caption">Texto de la imagen</string>
     <string name="bookmark_image_caption_hint">Escribe un texto para la imagen</string>
     <string name="bookmark_image_unavailable">No se puede mostrar esta imagen</string>
-    <string name="error_bookmark_image">Una imagen pineada no se edita</string>
     <string name="bookmark_note">Nota</string>
     <string name="highlight">Resaltar</string>
     <string name="bookmark_options">Opciones del marcador</string>

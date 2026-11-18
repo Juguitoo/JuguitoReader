@@ -29,7 +29,7 @@ import androidx.core.graphics.toColorInt
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.model.Folder
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AllFoldersSheet(
     folders: List<Folder>,

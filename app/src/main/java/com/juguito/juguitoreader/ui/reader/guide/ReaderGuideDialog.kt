@@ -5,7 +5,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.juguito.juguitoreader.R
-import com.juguito.juguitoreader.ui.components.JuguitoDialog
+import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 
 @Composable
 fun ReaderGuideDialog(

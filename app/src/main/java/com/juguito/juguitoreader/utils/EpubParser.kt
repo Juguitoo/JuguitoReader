@@ -100,12 +100,16 @@ object EpubParser {
                                         val nameAttr = parser.getAttributeValue(null, "name")
                                         val contentAttr = parser.getAttributeValue(null, "content")
 
-                                        if (nameAttr == "calibre:series") {
-                                            series = contentAttr
-                                        } else if (nameAttr == "calibre:series_index") {
-                                            seriesOrder = contentAttr.toDoubleOrNull()
-                                        } else if (nameAttr == "cover") {
-                                            coverId = contentAttr
+                                        when (nameAttr) {
+                                            "calibre:series" -> {
+                                                series = contentAttr
+                                            }
+                                            "calibre:series_index" -> {
+                                                seriesOrder = contentAttr.toDoubleOrNull()
+                                            }
+                                            "cover" -> {
+                                                coverId = contentAttr
+                                            }
                                         }
                                     } else if (tagName.contains("publisher", ignoreCase = true) && publisher == null) {
                                         publisher = parser.nextText()

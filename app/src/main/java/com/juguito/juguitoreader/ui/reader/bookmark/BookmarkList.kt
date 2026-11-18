@@ -26,7 +26,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
@@ -54,6 +53,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookmarkKind
@@ -142,7 +142,7 @@ internal fun BookmarkKindSelector(
     counts: Map<BookmarkKind, Int>,
     onSelect: (BookmarkKind?) -> Unit
 ) {
-    val options = listOf<BookmarkKind?>(
+    val options = listOf(
         null,
         BookmarkKind.POSITION,
         BookmarkKind.HIGHLIGHT,
@@ -165,7 +165,7 @@ internal fun BookmarkKindSelector(
         if (current != null) {
             Box(
                 modifier = Modifier
-                    .offset(x = indicatorX)
+                    .offset { IntOffset(x = indicatorX.roundToPx(), y = 0) }
                     .width(indicatorWidth)
                     .height(with(density) { current.height.toDp() })
                     .clip(RoundedCornerShape(50))

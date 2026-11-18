@@ -1,4 +1,4 @@
-package com.juguito.juguitoreader.ui.components
+package com.juguito.juguitoreader.ui.common.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

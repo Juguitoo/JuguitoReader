@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.utils.utcMidnightMillis
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JuguitoDatePickerDialog(
     initialDate: Long?,

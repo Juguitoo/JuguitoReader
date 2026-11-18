@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.StatsPeriod
@@ -87,7 +88,12 @@ internal fun StatsPeriodSelector(
         val segmentWidth = (maxWidth - inset * 2) / selectablePeriods.size
         Box(
             modifier = Modifier
-                .offset(x = inset + segmentWidth * indicatorIndex)
+                .offset {
+                    IntOffset(
+                        x = (inset + segmentWidth * indicatorIndex).roundToPx(),
+                        y = 0
+                    )
+                }
                 .padding(vertical = inset)
                 .width(segmentWidth)
                 .fillMaxHeight()

@@ -313,7 +313,7 @@ private fun RatingBadge(
     contentColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    val label = formatRating(rating, Locale.getDefault())
+    val label = formatRating(rating, LocalLocale.current.platformLocale)
     val description = stringResource(R.string.rating_out_of, label)
 
     Surface(

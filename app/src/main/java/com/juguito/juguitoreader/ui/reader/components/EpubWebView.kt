@@ -127,14 +127,14 @@ fun EpubWebView(
                             styleScript(holder.theme),
                             behaviorScript(holder.scrollPosition, holder.wpm, holder.chapterIndex),
                             bookmarkEngineScript(),
-                            "paintBookmarks(" + payload + ");"
+                            "paintBookmarks($payload);"
                         ).joinToString(separator = "\n")
                         loadedView.evaluateJavascript(script) {
                             holder.runtimeReady = true
                             val latest = bookmarkPayload(holder.chapterBookmarks)
                             holder.paintKey = latest
                             if (latest != payload) {
-                                loadedView.evaluateJavascript("paintBookmarks(" + latest + ");", null)
+                                loadedView.evaluateJavascript("paintBookmarks($latest);", null)
                             }
                             if (holder.appliedCaptureRequest != holder.captureBookmarkRequest) {
                                 holder.appliedCaptureRequest = holder.captureBookmarkRequest
@@ -244,7 +244,7 @@ fun EpubWebView(
                         val paintPayload = bookmarkPayload(holder.chapterBookmarks)
                         if (paintPayload != holder.paintKey) {
                             holder.paintKey = paintPayload
-                            webView.evaluateJavascript("paintBookmarks(" + paintPayload + ");", null)
+                            webView.evaluateJavascript("paintBookmarks($paintPayload);", null)
                         }
                         if (holder.appliedClearRequest != holder.clearSelectionRequest) {
                             holder.appliedClearRequest = holder.clearSelectionRequest

@@ -39,6 +39,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class BookDetailViewModel @Inject constructor(
@@ -248,7 +249,7 @@ class BookDetailViewModel @Inject constructor(
         commentDebounceJob?.cancel()
         if (debounce) {
             commentDebounceJob = viewModelScope.launch {
-                delay(COMMENT_DEBOUNCE_MS)
+                delay(COMMENT_DEBOUNCE_MS.milliseconds)
                 persistJournalNow()
             }
         } else {

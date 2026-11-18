@@ -1,6 +1,5 @@
 package com.juguito.juguitoreader.ui.library
 
-import com.juguito.juguitoreader.domain.enums.BookStatus
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.BookCriteria
 import com.juguito.juguitoreader.domain.model.Folder

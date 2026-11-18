@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookmarkKind
@@ -224,8 +226,8 @@ private fun LibraryTabs(
     onSelect: (LibraryTab) -> Unit
 ) {
     val tabs = listOf(LibraryTab.BOOKMARKS, LibraryTab.IMAGES)
-    var width by remember { mutableStateOf(0) }
-    var trackHeight by remember { mutableStateOf(0) }
+    var width by remember { mutableIntStateOf(0) }
+    var trackHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val index = tabs.indexOf(selected).coerceAtLeast(0)
     val indicatorX by animateDpAsState(
@@ -249,7 +251,7 @@ private fun LibraryTabs(
         if (width > 0 && trackHeight > 0) {
             Box(
                 modifier = Modifier
-                    .offset(x = indicatorX)
+                    .offset { IntOffset(x = indicatorX.roundToPx(), y = 0) }
                     .width(with(density) { (width / tabs.size).toDp() })
                     .height(with(density) { trackHeight.toDp() })
                     .padding(3.dp)

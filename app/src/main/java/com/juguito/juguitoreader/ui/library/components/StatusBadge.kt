@@ -3,7 +3,6 @@ package com.juguito.juguitoreader.ui.library.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,7 +27,6 @@ fun StatusBadge(status: BookStatus, percentage: Int?, modifier: Modifier = Modif
         BookStatus.READING -> MaterialTheme.colorScheme.onPrimary
         BookStatus.DROPPED -> MaterialTheme.colorScheme.onError
         BookStatus.FINISHED -> color.contrastingContent()
-        BookStatus.PENDING -> MaterialTheme.colorScheme.onSurface
     }
 
     Surface(

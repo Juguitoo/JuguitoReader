@@ -16,10 +16,8 @@
     <string name="search_hint">Search…</string>
     <string name="no_description">No description</string>
     <string name="no_title">No title</string>
-    <string name="menu">Menu</string>
     <string name="settings_label">Settings</string>
     <string name="about">About</string>
-    <string name="return_text">Back</string>
     <string name="one_book">1 book</string>
     <string name="multiple_books">%d books</string>
     <string name="one_book_dot">• 1 book</string>
@@ -56,9 +54,6 @@
 
     <!-- Book Detail -->
     <string name="edit_book">Edit Book</string>
-    <string name="book_detail">Book Detail</string>
-    <string name="information">Information</string>
-    <string name="registry">Reading Log</string>
     <string name="read_book">Read</string>
     <string name="book_cover">Book cover</string>
     <string name="progress_percent">%d%%</string>
@@ -68,28 +63,20 @@
 
     <!-- Home -->
     <string name="import_epub">Import EPUB</string>
-    <string name="your_shelf">Your Shelf</string>
     <string name="continue_reading">Continue Reading</string>
     <string name="active_reading_label">Now reading</string>
     <string name="active_readings">Active reading</string>
     <string name="progress_read">%d%% read</string>
     <string name="progress_label">Progress</string>
-    <string name="epub_badge">EPUB</string>
-    <string name="digital_badge">Digital</string>
     <string name="home_favourites_title">Your favourites</string>
     <string name="home_favourites_kicker">Personal Top</string>
     <string name="podium_gold">Gold</string>
     <string name="podium_silver">Silver</string>
     <string name="podium_bronze">Bronze</string>
     <string name="home_pending_title">Pending</string>
-    <string name="see_history">View history</string>
     <string name="see_all">View all</string>
     <string name="see_collection">View collection</string>
     <string name="see_list">View list</string>
-    <string name="clear_status_filter">Clear status filter</string>
-    <string name="no_books_for_status">No books with this status</string>
-    <string name="add_or_import_book">Add a book or import an EPUB</string>
-    <string name="pending_books">Pending Books</string>
     <plurals name="readings_in_progress">
         <item quantity="one">%d in progress</item>
         <item quantity="other">%d in progress</item>
@@ -98,7 +85,6 @@
         <item quantity="one">%d to start</item>
         <item quantity="other">%d to start</item>
     </plurals>
-    <string name="general_stats">General Stats</string>
     <string name="undo">Undo</string>
     <string name="book_restored">The book was successfully restored.</string>
 
@@ -154,7 +140,6 @@
     <string name="registry_title">Reading Log</string>
     <string name="search_registry_hint">Search book, author or series…</string>
     <string name="close_search">Close search</string>
-    <string name="open_menu">Open menu</string>
     <string name="filters">Filters</string>
     <string name="add_book">Add Book</string>
     <string name="book_col">Book</string>
@@ -258,10 +243,8 @@
     <string name="saga_volume">Saga: %s, Volume %s</string>
     <string name="physical_format">Physical Format</string>
     <string name="digital_format">Ebook / Digital</string>
-    <string name="delete_permanently">Delete this book permanently</string>
     <string name="no_search_results">No matching books found</string>
     <string name="no_books_in_folder">No books in this folder</string>
-    <string name="no_favourite_books">No favourite books</string>
     <string name="filter_books">Filter books</string>
     <string name="clear_filters">Clear filters</string>
     <string name="reading_status">Reading status</string>
@@ -279,17 +262,11 @@
     <string name="reading_progress">Reading progress</string>
     <string name="start_date_label">Start Date</string>
     <string name="end_date_label">End Date</string>
-    <string name="notes_reflections">My Notes and Reflections</string>
     <string name="notes_placeholder">Write here what you think about the book, favorite quotes, doubts…</string>
-    <string name="save_registry_changes">Save changes</string>
     <string name="name_empty_error">Name cannot be empty</string>
     <string name="new_genre_title">New Genre</string>
     <string name="new_genre_message">Write the name of the new genre for your library.</string>
     <string name="genre_name_label">Genre name</string>
-    <string name="books_in_library">Books in library</string>
-    <string name="books_reading">Books reading</string>
-    <string name="books_finished">Books finished</string>
-    <string name="average_speed">Average speed</string>
     <string name="create_new_folder">Create new folder</string>
     <string name="assigned">Assigned</string>
     <string name="available">Available</string>
@@ -300,7 +277,6 @@
     <string name="rating_label">Rating (0 – 10)</string>
     <string name="rating_short">Rating</string>
     <string name="rating_out_of">%s / 10</string>
-    <string name="add_rating">Add rating</string>
     <string name="rating_picker_hint">Enter a number from 0 to 10.</string>
     <string name="add_start_date">Start</string>
     <string name="add_end_date">End</string>
@@ -322,17 +298,11 @@
     <string name="color_tone">Distinctive color</string>
     <string name="my_folders">My Folders</string>
     <string name="details">Details</string>
-    <string name="change_status">Change status</string>
     <string name="home_label">Home</string>
     <string name="registry_label">Registry</string>
     <string name="library_label">Library</string>
-    <string name="management_label">Management</string>
-    <string name="create_book">Create book</string>
-    <string name="create_genre">Create genre</string>
-    <string name="all">All</string>
     <string name="folder_created">Folder created successfully</string>
     <string name="folder_updated">Folder updated successfully</string>
-    <string name="your_personal_library">Your personal library</string>
     <string name="standard">Standard</string>
     <string name="deep">Deep</string>
     <string name="selected_check">Selected</string>
@@ -376,13 +346,9 @@
     <string name="error_backup_import_db_too_new">The database of the backup is newer than the app database</string>
     <string name="error_backup_import_db_too_old">The database of the backup is too old</string>
     <string name="error_delete_reading_session" >Error deleting book reading session.</string>
-    <string name="collapse_management">Collapse</string>
-    <string name="expand_management">Expand</string>
     <string name="authors">Authors</string>
     <string name="all_authors">All authors</string>
     <string name="favourites">Favourites</string>
-    <string name="show_favourites_only">Show favourites only</string>
-    <string name="clear_favourites_filter">Clear favourites filter</string>
     <string name="favourite">Favourite</string>
     <string name="donation_title" >Make a donation</string>
 
@@ -437,7 +403,7 @@
         <item>Reading log.</item>
         <item>Library with folders and genres.</item>
     </string-array>
-    <string name="donation_no_browser">No browser to open the page</string>
+    <string name="reader_label">Reader</string>
     <string name="library_grid">Grid Layout</string>
     <string name="library_rows">Row Layout</string>
     <string name="about_subtitle">App information</string>
@@ -457,7 +423,6 @@
     <string name="stats_finished_total">%1$d overall</string>
     <string name="stats_speed">Average speed</string>
     <string name="stats_wpm">words / min</string>
-    <string name="stats_minutes_chart">Minutes</string>
     <string name="stats_time_from_reader">Time comes from reading inside the app.</string>
     <string name="stats_bar_description">%1$s, %2$s</string>
     <string name="stats_finished_books">Finished · %1$d</string>
@@ -479,10 +444,6 @@
         <item quantity="one">book</item>
         <item quantity="other">books</item>
     </plurals>
-    <plurals name="stats_days_read">
-        <item quantity="one">%d day with reading</item>
-        <item quantity="other">%d days with reading</item>
-    </plurals>
     <string name="stats_see_all">See all</string>
     <string name="stats_finished_on">Finished on %1$s</string>
     <string name="stats_chart_title">Reading time</string>
@@ -495,7 +456,6 @@
     <string name="stats_bar_value">%1$s · %2$s</string>
     <string name="stats_pages_per_hour">%1$d pages/h</string>
     <string name="stats_insights">Habits and insights</string>
-    <string name="stats_genre_predominant">Main genre</string>
     <string name="stats_heatmap_inactive">Inactive</string>
     <string name="stats_heatmap_read">Read</string>
     <string name="stats_heatmap_day">%1$s, %2$s</string>
@@ -516,14 +476,11 @@
     <string name="bookmarks">Bookmarks</string>
     <string name="bookmarks_and_notes">Bookmarks and notes</string>
     <string name="bookmarks_sheet_subtitle">%1$s · %2$s</string>
-    <string name="bookmark_add">Add</string>
     <string name="bookmark_chapter">Ch. %d</string>
-    <string name="bookmark_note_prefix">Note: %s</string>
     <plurals name="bookmarks_saved">
         <item quantity="one">%d saved</item>
         <item quantity="other">%d saved</item>
     </plurals>
-    <string name="add_bookmark_here">Add a bookmark here</string>
     <string name="bookmarks_empty">No marks yet</string>
     <string name="bookmarks_no_matches">No bookmarks match</string>
     <string name="bookmark_search">Search the text or the note</string>
@@ -537,7 +494,6 @@
     <string name="bookmark_image_caption">Image text</string>
     <string name="bookmark_image_caption_hint">Write a text for the image</string>
     <string name="bookmark_image_unavailable">This image cannot be shown</string>
-    <string name="error_bookmark_image">A pinned image cannot be edited</string>
     <string name="bookmark_note">Note</string>
     <string name="highlight">Highlight</string>
     <string name="bookmark_options">Bookmark options</string>

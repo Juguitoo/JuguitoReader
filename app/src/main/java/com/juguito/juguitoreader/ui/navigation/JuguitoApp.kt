@@ -338,16 +338,14 @@ fun JuguitoApp(
 }
 
 internal fun shouldShowNavigationBar(route: String?): Boolean {
-    if (route == null) return false
-    return route == "home" ||
+    return route != null && (route == "home" ||
             route == "registry" ||
             route == "statistics" ||
-            route.matchesTopLevel("library")
+            route.matchesTopLevel("library"))
 }
 
 private fun String?.matchesTopLevel(route: String): Boolean {
-    if (this == null) return false
-    return this == route || this.startsWith("$route?")
+    return this != null && (this == route || this.startsWith("$route?"))
 }
 
 private fun NavHostController.navigateToTopLevel(route: String) {

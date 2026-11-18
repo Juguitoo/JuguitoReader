@@ -10,6 +10,8 @@ import android.webkit.WebView
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.view.size
+import androidx.core.view.get
 
 data class SystemMenuAction(val id: Int, val title: String)
 
@@ -91,8 +93,8 @@ private class HiddenSelectionCallback(
     private fun hideSystemToolbar(mode: ActionMode, menu: Menu) {
         val next = linkedMapOf<Int, MenuItem>()
         val actions = mutableListOf<SystemMenuAction>()
-        for (index in 0 until menu.size()) {
-            val item = menu.getItem(index)
+        for (index in 0 until menu.size) {
+            val item = menu[index]
             val title = item.title?.toString()?.takeIf { it.isNotBlank() } ?: continue
             if (!item.isVisible) continue
             next[item.itemId] = item
