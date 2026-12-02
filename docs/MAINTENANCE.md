@@ -34,8 +34,8 @@ Esta documentación es **parte del proyecto**, no un snapshot. Debe actualizarse
 | Tarea en curso | Mover el checkbox completo debajo de `## En curso` |
 | Tarea completada | Quitar el checkbox del backlog; ficha a `estado: hecho` si existe; fila en `archive/vX.Y.Z.md`; `ROADMAP.md` si cierra fase |
 | Cierre de versión | Completar `archive/vX.Y.Z.md`; pasar la línea en `VERSIONS.md` a Publicadas; roadmap `estado: publicada`. No borrar las tareas abiertas de esa versión: cambiarles la versión o cerrarlas antes |
-| Cambio arquitectura | `ARCHITECTURE.md` + rule `.cursor/rules/architecture.mdc` si aplica |
-| Cambio Room / schema | `DATABASE.md` + `room-data.mdc` |
+| Cambio arquitectura | `ARCHITECTURE.md` + `app/src/main/java/com/juguito/juguitoreader/AGENTS.md` si aplica |
+| Cambio Room / schema | `DATABASE.md` + `app/src/main/java/com/juguito/juguitoreader/data/AGENTS.md` |
 | Cambio ramas git | `GIT_WORKFLOW.md` — solo estado actual |
 | Cambio CI / hooks | `.github/workflows/…`, `GIT_WORKFLOW.md` |
 | Decisión producto | `ROADMAP.md`, `AGENTS.md` si aplica |
@@ -179,5 +179,5 @@ Mover el checkbox completo (`version`, `tipo`, `ref`) justo debajo de `## En cur
 ## Quién mantiene
 
 - **Hugo:** producto, prioridades, cierre de versiones.
-- **IA (WORKER/AGENT):** actualizar docs al implementar o cuando Hugo pida revisión.
-- Al abrir sesión SUPERVISOR: leer `BACKLOG.md` y, si la tarea es un bug, su ficha en `tasks/`. `KNOWN_ISSUES.md` solo para no reintroducir un anti-patrón. Archive si hace falta el histórico.
+- **Codex:** actualizar docs al implementar o cuando Hugo pida revisión.
+- Al empezar una tarea: consultar `BACKLOG.md` y, si es un bug, su ficha en `tasks/`. `KNOWN_ISSUES.md` solo para no reintroducir un anti-patrón. Archive si hace falta el histórico.

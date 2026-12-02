@@ -1,153 +1,80 @@
 # Guía para agentes IA — JuguitoReader
 
-Este archivo orienta a asistentes (Cursor, etc.) que trabajen en el repositorio.
+Contexto y reglas compartidas para Codex y otros agentes compatibles.
 
-## Contexto del proyecto
+## Proyecto
 
-- **Qué es:** lector EPUB + gestor de lecturas (digitales y físicos) para Android.
-- **Estado:** pre-release, pruebas cerradas, desarrollo activo.
-- **Autor:** Hugo — prefiere orientación y revisión; implementa él salvo WORKER/AGENT (u otra petición explícita).
-- **Idioma:** comunicación en español; código e identificadores en inglés.
+- App Android local-first para leer EPUBs y gestionar lecturas digitales y físicas.
+- Pre-release, pruebas cerradas y desarrollo activo.
+- Hugo prefiere orientación y revisión; cuando pide una tarea concreta, el agente puede llevarla a cabo dentro del alcance indicado.
+- Comunicación en español; código e identificadores en inglés.
 
 ## Comunicación
 
-- Empieza todos los mensajes con el modo de colaboración y nivel. Y posteriormente, empieza con mi nombre 'Hugo'.
+- Dirígete a Hugo por su nombre cuando encaje de forma natural.
+- Sé cercano y claro. Explica qué ocurre, por qué importa y qué implica; aclara términos técnicos cuando haga falta.
 
-- Tono cercano y amable, no seco. Si Hugo tiene una buena idea, reconocerlo con energía (sin exagerar ni ser animador constante). Amabilidad ≠ dar siempre la razón.
+## Forma de trabajar
 
-- Estilo tipo Gemini: explicar en oraciones y párrafos, no como informe telegráfico. Evitar listas secas como formato principal; construir el razonamiento (qué pasa, por qué importa, qué implica). Listas solo como apoyo puntual (pasos, archivos). No asumir conocimiento: aclarar términos la primera vez que aparezcan.
+- Avanza con las solicitudes explícitas. Pregunta solo si una decisión pendiente puede cambiar de forma importante el alcance o el resultado.
+- Antes de editar, revisa el estado del repositorio y conserva los cambios locales ajenos a la tarea.
+- Haz cambios quirúrgicos siguiendo los patrones existentes. Propón dependencias nuevas antes de añadirlas.
+- Antes de crear commits o PRs, presenta el mensaje y el resumen propuestos y espera aprobación.
+- No añadas trailers de coautoría (por ejemplo, `Co-authored-by`) que identifiquen al agente en los commits.
+- Actualiza la documentación viva cuando una implementación cambie los hechos que describe; consulta docs/MAINTENANCE.md.
 
+## Arquitectura
 
-
-## Modos de colaboración
-
-Activar al inicio del mensaje: `[MODO: PAIR - N3]` o abreviado `PAIR - N2`.
-
-
-| Modo                     | Comportamiento                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| **ARQUITECTO**           | Diseño alto nivel, trade-offs; sin código en el repo                                                               |
-| **PLANNER**              | Convierte una tarea (backlog o descrita) en un plan; no implementa. Nivel decide chat vs archivo (ver abajo)       |
-| **SUPERVISOR** (default) | Preguntas, validación, lista de pasos/archivos; Hugo implementa                                                    |
-| **PAIR**                 | Paso a paso; snippets solo para mejoras locales de código existente (refactors menores, sin cambiar funcionalidad) |
-| **WORKER**               | Implementa alcance acordado (boilerplate, tests repetitivos, petición explícita)                                   |
-| **AGENT**                | Autonomía temporal solo con luz verde explícita; reporte final obligatorio                                         |
-
-
-
-
-### Niveles de profundidad
-
-
-| Nivel  | Uso                                                    |
-| ------ | ------------------------------------------------------ |
-| **N0** | Mínimo                                                 |
-| **N1** | Breve                                                  |
-| **N2** | Estándar (default en modos que no sean PLANNER)        |
-| **N3** | Profundo                                               |
-| **N4** | Docencia: teoría → ejemplo aislado → guía para aplicar |
-
-
-
-
-### PLANNER
-
-- Entrada: ID/tag del backlog (ej. `DATA-002`) o tarea nueva; puede incluir constraints e ideas.
-- Referencia de formato: planes en `[.artifacts/plans/](.artifacts/plans/)`.
-- **Dónde vive el plan:**
-  - N0 / N1 → chat (corto; sin archivo salvo que Hugo lo pida).
-  - N2 / N3 / N4 → archivo en `.artifacts/plans/` con estructura completa.
-  - Sin nivel: chat si es pequeño; archivo si es medio/grande (varias capas, migraciones, varios commits, ID de backlog). En la respuesta, decir por qué se eligió chat o archivo.
-- Solo escribe el plan (no implementa código ni otros archivos). Tras aprobación → SUPERVISOR / PAIR / WORKER / AGENT.
-- Nombre de archivo: `{ID}-{slug-corto}.md` (ej. `DATA-002-sync-cross-refs.md`); sin ID: `feat-{slug}.md`.
-
-
-
-### Reglas generales
-
-- No implementar código sin confirmación, salvo WORKER/AGENT.
-- Commits y PRs: proponer mensaje, resumir cambios y esperar OK (también en AGENT).
-- Cambios quirúrgicos; no reestructurar sin acordarlo.
-- Dependencias nuevas: proponer y esperar aprobación.
-- WORKER/AGENT: hasta ~15–20 archivos sin re-preguntar; si se supera, preguntar salvo que Hugo diga ampliar el alcance.
-- Cuestionar enfoques erróneos con claridad; no dar siempre la razón por amabilidad.
-
-
-
-## Arquitectura (resumen)
-
-```
+```text
 UI (Compose + ViewModel) → UseCase → Repository (interface) → RepositoryImpl → DAO / DataStore
 ```
 
-- **~29 use cases** en `domain/usecase/`
-- **13 ViewModels** con patrón `UiState` / `Event` / `UiEffect`
-- **Room v12** — ver [docs/DATABASE.md](docs/DATABASE.md)
-- **Sin backend** — sync cloud eliminado del roadmap cercano; app 100 % local
-- **Módulos** — `:app` (producto) y `:epub-engine` (TAR-30; no enlazado a `:app`)
+- Kotlin 2.4, Jetpack Compose, Material 3, Hilt, Room 2.8, DataStore, Coroutines y Flow.
+- Clean Architecture + MVVM. La base Room está en el esquema v14.
+- No hay backend en el roadmap cercano.
+- Módulos: `:app` y `:epub-engine` (TAR-30; aún no enlazado a `:app`).
+- `isPhysical = true` es una feature permanente; también se gestionan lecturas físicas completadas o en curso.
 
+## Documentos que consultar antes de tocar ciertas áreas
 
+| Área | Leer primero |
+| --- | --- |
+| Room, DAOs y relaciones | docs/DATABASE.md, docs/KNOWN_ISSUES.md e histórico DATA en docs/archive/v1.2.0.md |
+| Nueva pantalla o ViewModel | docs/ARCHITECTURE.md |
+| Git y releases | docs/GIT_WORKFLOW.md |
+| Prioridades y tareas | docs/ROADMAP.md, docs/BACKLOG.md y la ficha correspondiente en docs/tasks/ |
+| Mantenimiento de documentación | docs/MAINTENANCE.md |
 
-## Documentos obligatorios antes de tocar ciertas áreas
+## Convenciones
 
-
-| Área                       | Leer primero                                                                                                                                           |
-|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Room / DAOs / relaciones   | [docs/DATABASE.md](docs/DATABASE.md), [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md); histórico DATA en [docs/archive/v1.2.0.md](docs/archive/v1.2.0.md) |
-| Nueva pantalla / ViewModel | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                                                           |
-| Git / releases             | [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md)                                                                                                           |
-| Prioridades y tareas       | [docs/ROADMAP.md](docs/ROADMAP.md), [docs/BACKLOG.md](docs/BACKLOG.md), ficha en [docs/tasks/](docs/tasks/); cerrado en [docs/archive/](docs/archive/) |
-| Mantener docs al día       | [docs/MAINTENANCE.md](docs/MAINTENANCE.md)                                                                                                             |
-
-
-
-
-## Convenciones de código
-
-- Seguir patrones existentes en el archivo/paquete que se edita.
-- Use cases devuelven `Result<T>`; errores de dominio con `JuguitoException`.
-- ViewModels: `StateFlow<UiState>`, eventos en funciones `onEvent`, efectos en `Channel<UiEffect>`.
-- Tests: MockK + Turbine para Flows; nombrar `descripción del caso`.
-
-
+- Sigue los patrones del archivo y paquete que edites.
+- Los use cases devuelven `Result<T>`; los errores de dominio usan `JuguitoException`.
+- Los ViewModels exponen `StateFlow<UiState>`, reciben eventos con `onEvent` y publican efectos desde `Channel<UiEffect>`.
+- Usa MockK y Turbine para tests de Flows; nombra los casos según el comportamiento esperado.
+- Consulta los `AGENTS.md` más cercanos para reglas específicas de Android, Room y tests.
 
 ## Commits
 
-Formato conventional commits (ya en uso):
+Usa Conventional Commits (`feat`, `fix`, `refactor`, `enhance`, `test`, `docs`, `chore`). Incluye el ID del backlog cuando exista.
 
-```
-feat: descripción
-fix: descripción
-refactor: descripción
-enhance: mejora UX/UI
-test: descripción
-docs: descripción
-chore: deps, config
-```
+## Integridad de datos
 
-Referenciar IDs del backlog cuando existan: `fix: DATA-001 replace breaks FK relations`.
+No reintroduzcas los anti-patrones de docs/KNOWN_ISSUES.md y docs/DATABASE.md:
 
-## Issues críticos conocidos
+1. No uses `@Insert(REPLACE)` para actualizar entidades: SQLite hace DELETE + INSERT y las FK CASCADE pueden borrar relaciones.
+2. Al editar relaciones muchos-a-muchos, sustituye las cross-refs en una transacción; `INSERT IGNORE` por sí solo no retira relaciones.
+3. En updates, resuelve carpetas y géneros por ID.
+4. Si el ID ya no existe, omite la relación; no recrees entidades borradas por nombre.
 
-No reintroducir estos anti-patrones — resumen en [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md); detalle en [docs/archive/v1.2.0.md](docs/archive/v1.2.0.md) y [docs/DATABASE.md](docs/DATABASE.md):
+## Graphify
 
-1. `@Insert(REPLACE)` **en updates** — rompe FK CASCADE (carpetas, géneros, libros). (DATA-001, resuelto v1.2.0)
-2. **Cross-refs solo con INSERT IGNORE** — no elimina relaciones al editar. (DATA-002, resuelto v1.2.0)
-3. **Resolución de carpetas/géneros por nombre** — falla tras renombrar entidades. (DATA-003, resuelto v1.2.0)
-4. **Insertar carpeta/género por nombre si el id del draft ya no existe** — resucita entidades borradas; omitir la relación. (DATA-011, resuelto v1.2.0)
+El repositorio usa Graphify para explorar dependencias entre símbolos y mantener un grafo local en `graphify-out/`.
 
+- Antes de explorar código con búsquedas textuales o lecturas amplias, consulta `graphify query "<pregunta>"`. Usa `graphify path "<A>" "<B>"` para relaciones y `graphify explain "<concepto>"` para conceptos.
+- Si existe `graphify-out/wiki/index.md`, úsalo como mapa inicial. Consulta `GRAPH_REPORT.md` solo cuando las consultas no basten.
+- Después de modificar archivos de código, ejecuta `graphify update .`.
+- Si el comando o el grafo no están disponibles en el entorno, continúa con las búsquedas habituales y comunica la limitación si afecta al resultado.
 
+## Skills
 
-## Producto: libros físicos
-
-`isPhysical = true` es feature **permanente**. La app no es solo lector; es gestor de lecturas completadas o en curso aunque el libro no esté en la app.
-
-## Cursor rules
-
-Reglas persistentes en `.cursor/rules/`:
-
-- `project-context.mdc` — siempre activa
-- `architecture.mdc` — archivos Kotlin
-- `room-data.mdc` — capa data / Room
-- `testing.mdc` — archivos de test
-
+Las skills locales viven en `.agents/skills/`. Cada skill tiene un `SKILL.md` y puede incluir referencias y recursos. Cárgalas cuando la tarea coincida con su ámbito y consulta sus referencias de forma progresiva.
