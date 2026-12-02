@@ -1,33 +1,47 @@
 package com.juguito.juguitoreader.domain.model
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import kotlin.math.roundToInt
 
 class ReadingProgress (
     val bookId: Int,
-    val totalChapters: Int,
-    val lastChapterIndex: Int,
+    val progressUnit: ProgressUnit,
+    val totalValue: Int?,
+    val currentValue: Int?,
     val scrollPosition: Float,
     val lastReadAt: Long
 ) {
-    val percentage: Int
-        get() = if (totalChapters > 0) {
-            (((lastChapterIndex + scrollPosition) / totalChapters) * 100f)
+    val percentage: Int?
+        get() {
+            val current = currentValue ?: return null
+            val total = totalValue?.takeIf { it > 0 } ?: return null
+            if (current < 0) return null
+
+            val offset = if (progressUnit == ProgressUnit.DIGITAL) {
+                scrollPosition.coerceIn(0f, 1f)
+            } else {
+                0f
+            }
+
+            return (((current + offset) * 100f)/ total)
                 .roundToInt()
                 .coerceIn(0, 100)
-        } else 0
+        }
 }
 
 fun ReadingProgress.copy(
     bookId: Int = this.bookId,
-    totalChapters: Int = this.totalChapters,
-    lastChapterIndex: Int = this.lastChapterIndex,
+    progressUnit: ProgressUnit = this.progressUnit,
+    totalValue: Int? = this.totalValue,
+    currentValue: Int? = this.currentValue,
     scrollPosition: Float = this.scrollPosition,
     lastReadAt: Long = this.lastReadAt
 ): ReadingProgress {
     return ReadingProgress(
         bookId = bookId,
-        totalChapters = totalChapters,
-        lastChapterIndex = lastChapterIndex,
+        progressUnit = progressUnit,
+        totalValue = totalValue,
+        currentValue = currentValue,
         scrollPosition = scrollPosition,
         lastReadAt = lastReadAt
     )
@@ -35,6 +49,7 @@ fun ReadingProgress.copy(
 
 fun ReadingProgress.hasSamePersistedValues(other: ReadingProgress): Boolean =
     bookId == other.bookId &&
-            totalChapters == other.totalChapters &&
-            lastChapterIndex == other.lastChapterIndex &&
-            scrollPosition == other.scrollPosition
+            totalValue == other.totalValue &&
+            currentValue == other.currentValue &&
+            scrollPosition == other.scrollPosition &&
+            progressUnit == other.progressUnit

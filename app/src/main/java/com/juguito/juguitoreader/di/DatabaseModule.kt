@@ -35,7 +35,8 @@ object DatabaseModule {
                 JuguitoReaderDatabase.MIGRATION_10_11,
                 JuguitoReaderDatabase.MIGRATION_11_12,
                 JuguitoReaderDatabase.MIGRATION_12_13,
-                JuguitoReaderDatabase.MIGRATION_13_14
+                JuguitoReaderDatabase.MIGRATION_13_14,
+                JuguitoReaderDatabase.MIGRATION_14_15
             )
             .fallbackToDestructiveMigration(false)
             .build()

@@ -6,6 +6,11 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
 
 ## En curso
 
+- [ ] TAR-78 Progreso opcional de un libro físico
+  - version: v1.3.1
+  - tipo: feat
+  - ref: tasks/TAR-78.md
+
 ## Pendiente
 
 ### v1.3.1
@@ -13,10 +18,6 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
 
 
 
-- [ ] TAR-78 Progreso opcional de un libro físico
-  - version: v1.3.1
-  - tipo: feat
-  - ref: tasks/TAR-78.md
 
 - [ ] TAR-74 Modo lectura para libros en físico
   - version: v1.3.1

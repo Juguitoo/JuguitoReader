@@ -31,7 +31,7 @@ import com.juguito.juguitoreader.data.local.entity.ReadingProgressEntity
         BookGenreCrossRef::class,
         BookmarkEntity::class
     ],
-    version = 14,
+    version = 15,
     exportSchema = true
 )
 
@@ -249,6 +249,43 @@ abstract class JuguitoReaderDatabase : RoomDatabase() {
                 """.trimIndent())
                 db.execSQL("""
                     CREATE INDEX IF NOT EXISTS `index_bookmark_book_id` ON `bookmark` (`book_id`)
+                """.trimIndent())
+            }
+        }
+
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE reading_progress_new (
+                        book_id INTEGER NOT NULL,
+                        progress_unit TEXT NOT NULL,
+                        total_value INTEGER,
+                        current_value INTEGER,
+                        scroll_position REAL NOT NULL,
+                        last_read_at INTEGER NOT NULL,
+                        PRIMARY KEY (book_id),
+                        FOREIGN KEY (book_id) REFERENCES books(id)
+                            ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                """.trimIndent())
+
+                db.execSQL("""
+                    INSERT INTO reading_progress_new(
+                        book_id, progress_unit, total_value, current_value,
+                        scroll_position, last_read_at
+                    ) SELECT
+                        book_id, 'DIGITAL', NULLIF(total_chapters, 0),
+                        last_chapter_index, scroll_position, last_read_at
+                    FROM reading_progress
+                """.trimIndent())
+
+                db.execSQL("DROP TABLE reading_progress")
+
+                db.execSQL("ALTER TABLE reading_progress_new RENAME TO reading_progress")
+
+                db.execSQL("""
+                    CREATE INDEX IF NOT EXISTS index_reading_progress_book_id
+                    ON reading_progress(book_id)
                 """.trimIndent())
             }
         }

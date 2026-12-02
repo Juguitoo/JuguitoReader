@@ -2,7 +2,7 @@
 
 ## Motor y configuración
 
-- **Room** 2.8.4, base de datos `juguito_db`, **versión 14**.
+- **Room** 2.8.4, base de datos `juguito_db`, **versión 15**.
 - Schemas exportados en `app/schemas/com.juguito.juguitoreader.data.local.JuguitoReaderDatabase/`.
 - Config KSP: `room.schemaLocation = $projectDir/schemas`.
 - Política actual: `fallbackToDestructiveMigration(false)`.
@@ -42,7 +42,7 @@ books (1) ──────< book_folders >────── (N) folders
 | `genres`           | Etiquetas/géneros (`name` UNIQUE)                                                |
 | `book_folders`     | Junction M:N libro ↔ carpeta (FK CASCADE ambos lados)                            |
 | `book_genres`      | Junction M:N libro ↔ género (FK CASCADE ambos lados)                             |
-| `reading_progress` | Capítulo actual, scroll, `total_chapters`, `last_read_at`                        |
+| `reading_progress` | Unidad y valores del progreso, scroll y última lectura |
 | `daily_reading`    | Sesiones diarias: tiempo, % alcanzado, WPM (`reading_speed`)                     |
 | `bookmark`         | Marcas del EPUB: posición, subrayado y nota. Ancla de texto o `image_src`       |
 
@@ -61,7 +61,7 @@ books (1) ──────< book_folders >────── (N) folders
 
 ## Migraciones definidas
 
-Solo existen migraciones **6 → 14**:
+Solo existen migraciones **6 → 15**:
 
 
 | Migración | Cambio                                                 |
@@ -74,6 +74,7 @@ Solo existen migraciones **6 → 14**:
 | 11→12     | Elimina columna `sync_status` (scaffold cloud)         |
 | 12→13     | Añadida columna `is_favourite` en `books`       |
 | 13→14     | Tabla `bookmark` (marcas del lector, FK CASCADE) |
+| 14→15     | Generaliza reading_progress para unidad y valores del progreso |
 
 
 

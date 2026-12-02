@@ -30,7 +30,7 @@ UI (Compose + ViewModel) → UseCase → Repository (interface) → RepositoryIm
 ```
 
 - Kotlin 2.4, Jetpack Compose, Material 3, Hilt, Room 2.8, DataStore, Coroutines y Flow.
-- Clean Architecture + MVVM. La base Room está en el esquema v14.
+- Clean Architecture + MVVM. La base Room está en el esquema v15.
 - No hay backend en el roadmap cercano.
 - Módulos: `:app` y `:epub-engine` (TAR-30; aún no enlazado a `:app`).
 - `isPhysical = true` es una feature permanente; también se gestionan lecturas físicas completadas o en curso.

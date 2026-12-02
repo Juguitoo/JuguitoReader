@@ -4,6 +4,7 @@ import androidx.room.TypeConverter
 import com.juguito.juguitoreader.domain.enums.BookStatus
 import com.juguito.juguitoreader.domain.enums.BookmarkColor
 import com.juguito.juguitoreader.domain.enums.BookmarkKind
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 
 class RoomConverters {
 
@@ -39,5 +40,15 @@ class RoomConverters {
         return value?.let {
             enumValueOf<BookmarkColor>(it)
         }
+    }
+
+    @TypeConverter
+    fun fromProgressUnit(value: ProgressUnit): String {
+        return value.name
+    }
+
+    @TypeConverter
+    fun toProgressUnit(value: String): ProgressUnit {
+        return enumValueOf<ProgressUnit>(value)
     }
 }

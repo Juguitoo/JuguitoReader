@@ -1,6 +1,6 @@
 # TAR-78 — Progreso opcional de un libro físico
 
-- estado: pendiente
+- estado: en curso
 - version: v1.3.1
 - tipo: feat
 

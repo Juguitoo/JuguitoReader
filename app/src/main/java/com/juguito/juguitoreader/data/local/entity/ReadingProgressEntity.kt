@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 
 @Entity(
     tableName = "reading_progress",
@@ -22,8 +23,9 @@ import androidx.room.PrimaryKey
 )
 data class ReadingProgressEntity (
     @ColumnInfo(name = "book_id") @PrimaryKey val bookId: Int,
-    @ColumnInfo(name = "total_chapters", defaultValue = "0") val totalChapters: Int = 0,
-    @ColumnInfo(name = "last_chapter_index") val lastChapterIndex: Int,
+    @ColumnInfo(name = "progress_unit") val progressUnit: ProgressUnit,
+    @ColumnInfo(name = "total_value") val totalValue: Int?,
+    @ColumnInfo(name = "current_value") val currentValue: Int?,
     @ColumnInfo(name = "scroll_position") val scrollPosition: Float,
     @ColumnInfo(name = "last_read_at") val lastReadAt: Long
 )

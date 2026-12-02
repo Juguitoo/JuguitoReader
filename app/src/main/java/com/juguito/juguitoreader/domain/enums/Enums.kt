@@ -34,3 +34,9 @@ enum class BookmarkColor {
     PINK,
     LILAC
 }
+
+enum class ProgressUnit {
+    DIGITAL,
+    CHAPTERS,
+    PAGES
+}
