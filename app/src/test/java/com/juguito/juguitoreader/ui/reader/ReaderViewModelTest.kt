@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.ui.reader
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
@@ -87,7 +88,7 @@ class ReaderViewModelTest {
         every { settingsRepository.autoFinishReadingFlow } returns flowOf(false)
         
         coEvery { getBookByIdUseCase(1) } returns Book(id = 1, title = "T", author = "A", isPhysical = false, status = BookStatus.PENDING, localFilePath = "path")
-        coEvery { getReadingProgressByIdUseCase(1) } returns ReadingProgress(bookId = 1, totalChapters = 10, lastChapterIndex = 0, scrollPosition = 0f, lastReadAt = 0L)
+        coEvery { getReadingProgressByIdUseCase(1) } returns ReadingProgress(bookId = 1, progressUnit = ProgressUnit.DIGITAL, totalValue = 10, currentValue = 0, scrollPosition = 0f, lastReadAt = 0L)
 
         coEvery { updateReadingProgressUseCase(any()) } returns Result.success(Unit)
         coEvery { addReadingProgressUseCase(any()) } returns Result.success(Unit)
@@ -137,9 +138,9 @@ class ReaderViewModelTest {
         }
 
         val resolvedProgress = progress ?: ReadingProgress(
-            bookId = 1,
-            totalChapters = epubContent.spine.size,
-            lastChapterIndex = 0,
+            bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+            totalValue = epubContent.spine.size,
+            currentValue = 0,
             scrollPosition = 0f,
             lastReadAt = 0L
         )
@@ -164,9 +165,9 @@ class ReaderViewModelTest {
 
         coEvery { parseEpubUseCase(any(), any()) } returns Result.success(epubContent)
         coEvery { getReadingProgressByIdUseCase(1) } returns ReadingProgress(
-            bookId = 1,
-            totalChapters = epubContent.spine.size,
-            lastChapterIndex = 0,
+            bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+            totalValue = epubContent.spine.size,
+            currentValue = 0,
             scrollPosition = 0f,
             lastReadAt = 0L
         )
@@ -204,9 +205,9 @@ class ReaderViewModelTest {
         )
         coEvery { parseEpubUseCase(any(), any()) } returns Result.success(epubContent)
         coEvery { getReadingProgressByIdUseCase(1) } returns ReadingProgress(
-            bookId = 1,
-            totalChapters = 10,
-            lastChapterIndex = 9,
+            bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+            totalValue = 10,
+            currentValue = 9,
             scrollPosition = 0.8f,
             lastReadAt = 0L
         )
@@ -219,13 +220,13 @@ class ReaderViewModelTest {
 
         val state = viewModel.uiState.value as ReaderUiState.Success
         assertThat(state.currentChapterIndex).isEqualTo(2)
-        assertThat(state.readingProgress.totalChapters).isEqualTo(3)
-        assertThat(state.readingProgress.lastChapterIndex).isEqualTo(2)
+        assertThat(state.readingProgress.totalValue).isEqualTo(3)
+        assertThat(state.readingProgress.currentValue).isEqualTo(2)
         assertThat(state.readingProgress.scrollPosition).isEqualTo(0f)
         assertThat(state.currentChapterUrl).isEqualTo(
             "https://appassets.androidplatform.net/epub/ch3"
         )
-        assertThat(progressSlot.captured.lastChapterIndex).isEqualTo(2)
+        assertThat(progressSlot.captured.currentValue).isEqualTo(2)
         coVerify(exactly = 1) { updateReadingProgressUseCase(any()) }
 
         job.cancel()
@@ -240,9 +241,9 @@ class ReaderViewModelTest {
         )
         coEvery { parseEpubUseCase(any(), any()) } returns Result.success(epubContent)
         coEvery { getReadingProgressByIdUseCase(1) } returns ReadingProgress(
-            bookId = 1,
-            totalChapters = 2,
-            lastChapterIndex = 1,
+            bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+            totalValue = 2,
+            currentValue = 1,
             scrollPosition = 0.4f,
             lastReadAt = 0L
         )
@@ -287,13 +288,13 @@ class ReaderViewModelTest {
         viewModel = newReaderViewModel()
 
         viewModel.onEvent(ReaderEvent.OnNextChapter)
-        coVerify { updateReadingProgressUseCase(match { it.lastChapterIndex == 1 }) }
+        coVerify { updateReadingProgressUseCase(match { it.currentValue == 1 }) }
 
         viewModel.onEvent(ReaderEvent.OnPreviousChapter)
-        coVerify { updateReadingProgressUseCase(match { it.lastChapterIndex == 0 }) }
+        coVerify { updateReadingProgressUseCase(match { it.currentValue == 0 }) }
         
         viewModel.onEvent(ReaderEvent.OnChapterSelected(1))
-        coVerify { updateReadingProgressUseCase(match { it.lastChapterIndex == 1 }) }
+        coVerify { updateReadingProgressUseCase(match { it.currentValue == 1 }) }
     }
 
     @Test
@@ -906,7 +907,7 @@ class ReaderViewModelTest {
         coVerify(exactly = 0) { addDailyReadingUseCase(any()) }
         coVerify(exactly = 0) { updateReadingProgressUseCase(any()) }
         assertThat(after.showSessionsDialog).isTrue()
-        assertThat(after.readingProgress.lastChapterIndex).isEqualTo(before.readingProgress.lastChapterIndex)
+        assertThat(after.readingProgress.currentValue).isEqualTo(before.readingProgress.currentValue)
         assertThat(after.readingProgress.scrollPosition).isEqualTo(before.readingProgress.scrollPosition)
     }
 
@@ -931,9 +932,9 @@ class ReaderViewModelTest {
         val viewModel = loadReaderViewModel(
             epubContent = EpubContent(baseDir = "", spine = listOf("ch1", "ch2"), chaptersTree = emptyList()),
             progress = ReadingProgress(
-                bookId = 1,
-                totalChapters = 2,
-                lastChapterIndex = 0,
+                bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+                totalValue = 2,
+                currentValue = 0,
                 scrollPosition = 0.3f,
                 lastReadAt = 5L
             )
@@ -966,7 +967,7 @@ class ReaderViewModelTest {
         coVerify(exactly = 0) { updateReadingProgressUseCase(any()) }
 
         val state = viewModel.uiState.value as ReaderUiState.Success
-        assertThat(state.readingProgress.lastChapterIndex).isEqualTo(0)
+        assertThat(state.readingProgress.currentValue).isEqualTo(0)
         assertThat(state.readingProgress.scrollPosition).isEqualTo(0.3f)
         assertThat(state.clearSelectionRequest).isEqualTo(1)
 
@@ -980,9 +981,9 @@ class ReaderViewModelTest {
         )
         val viewModel = loadReaderViewModel(
             progress = ReadingProgress(
-                bookId = 1,
-                totalChapters = 1,
-                lastChapterIndex = 0,
+                bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+                totalValue = 1,
+                currentValue = 0,
                 scrollPosition = 0.3f,
                 lastReadAt = 5L
             )
@@ -1026,9 +1027,9 @@ class ReaderViewModelTest {
         val viewModel = loadReaderViewModel(
             epubContent = EpubContent(baseDir = "", spine = listOf("ch1", "ch2"), chaptersTree = emptyList()),
             progress = ReadingProgress(
-                bookId = 1,
-                totalChapters = 2,
-                lastChapterIndex = 0,
+                bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+                totalValue = 2,
+                currentValue = 0,
                 scrollPosition = 0.3f,
                 lastReadAt = 5L
             )
@@ -1044,10 +1045,10 @@ class ReaderViewModelTest {
         assertThat(state.currentChapterIndex).isEqualTo(1)
         assertThat(state.showBookmarkList).isFalse()
         assertThat(state.pendingJump).isSameInstanceAs(bookmark)
-        assertThat(state.readingProgress.lastChapterIndex).isEqualTo(1)
+        assertThat(state.readingProgress.currentValue).isEqualTo(1)
         assertThat(state.readingProgress.scrollPosition).isEqualTo(0f)
         coVerify(exactly = 1) {
-            updateReadingProgressUseCase(match { it.lastChapterIndex == 1 && it.scrollPosition == 0f })
+            updateReadingProgressUseCase(match { it.currentValue == 1 && it.scrollPosition == 0f })
         }
 
         job.cancel()
@@ -1059,9 +1060,9 @@ class ReaderViewModelTest {
         val viewModel = loadReaderViewModel(
             epubContent = EpubContent(baseDir = "", spine = listOf("ch1", "ch2"), chaptersTree = emptyList()),
             progress = ReadingProgress(
-                bookId = 1,
-                totalChapters = 2,
-                lastChapterIndex = 0,
+                bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+                totalValue = 2,
+                currentValue = 0,
                 scrollPosition = 0.3f,
                 lastReadAt = 5L
             )
@@ -1077,7 +1078,7 @@ class ReaderViewModelTest {
         assertThat(state.currentChapterIndex).isEqualTo(0)
         assertThat(state.pendingJump).isSameInstanceAs(bookmark)
         assertThat(state.showBookmarkList).isFalse()
-        assertThat(state.readingProgress.lastChapterIndex).isEqualTo(0)
+        assertThat(state.readingProgress.currentValue).isEqualTo(0)
         assertThat(state.readingProgress.scrollPosition).isEqualTo(0.3f)
         coVerify(exactly = 0) { updateReadingProgressUseCase(any()) }
 
@@ -1089,9 +1090,9 @@ class ReaderViewModelTest {
         val viewModel = loadReaderViewModel(
             epubContent = EpubContent(baseDir = "", spine = listOf("ch1", "ch2"), chaptersTree = emptyList()),
             progress = ReadingProgress(
-                bookId = 1,
-                totalChapters = 2,
-                lastChapterIndex = 0,
+                bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+                totalValue = 2,
+                currentValue = 0,
                 scrollPosition = 0.3f,
                 lastReadAt = 5L
             )

@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.data.repository
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.google.common.truth.Truth.assertThat
 import androidx.room.withTransaction
 import com.juguito.juguitoreader.data.local.JuguitoReaderDatabase
@@ -209,9 +210,9 @@ class BookRepositoryImplTest {
     fun `restoreDeletedBook inserts reading progress when snapshot includes it`() = runTest {
         val book = Book(id = 1, title = "Title", author = "Author", isPhysical = false)
         val readingProgress = ReadingProgress(
-            bookId = 1,
-            totalChapters = 20,
-            lastChapterIndex = 5,
+            bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+            totalValue = 20,
+            currentValue = 5,
             scrollPosition = 0.75f,
             lastReadAt = 100L
         )

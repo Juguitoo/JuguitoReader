@@ -64,7 +64,7 @@ fun FeaturedReading(
     var showMenu by remember { mutableStateOf(false) }
     val canRead = !book.isPhysical && !book.localFilePath.isNullOrBlank()
     val percentage = book.readingProgress?.percentage ?: 0
-    val chapter = book.readingProgress?.lastChapterIndex?.plus(1)
+    val chapter = book.readingProgress?.currentValue?.plus(1)
     val actionLabel = stringResource(
         when {
             !canRead -> R.string.details

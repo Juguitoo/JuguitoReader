@@ -138,9 +138,9 @@ fun ReaderControls(
                         .padding(horizontal = 8.dp, vertical = 8.dp)
                         .navigationBarsPadding()
                 ) {
-                    val totalChapters = state.readingProgress.totalChapters
+                    val totalChapters = state.readingProgress.totalValue ?: 0
                     val bookProgress = if (totalChapters > 0) {
-                        ((state.readingProgress.lastChapterIndex +
+                        (((state.readingProgress.currentValue ?: 0) +
                             state.readingProgress.scrollPosition) / totalChapters)
                             .coerceIn(0f, 1f)
                     } else 0f

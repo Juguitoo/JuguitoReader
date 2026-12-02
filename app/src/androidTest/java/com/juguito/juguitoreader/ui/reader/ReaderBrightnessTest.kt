@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.ui.reader
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -111,9 +112,9 @@ class ReaderBrightnessTest {
             bookSessions = emptyList(),
             bookmarks = emptyList(),
             readingProgress = ReadingProgress(
-                bookId = 1,
-                totalChapters = 1,
-                lastChapterIndex = 0,
+                bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+                totalValue = 1,
+                currentValue = 0,
                 scrollPosition = 0f,
                 lastReadAt = 0L
             ),

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookStatus
 import com.juguito.juguitoreader.domain.enums.BookmarkKind
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.exception.JuguitoException
 import com.juguito.juguitoreader.domain.model.DailyReading
 import com.juguito.juguitoreader.domain.model.ReadingProgress
@@ -147,32 +148,32 @@ class ReaderViewModel @Inject constructor(
                     onSuccess = { content ->
                         var progress = getReadingProgressByIdUseCase.invoke(bookId)
                         if (progress == null) {
-                            val newProgress = ReadingProgress(bookId, content.spine.size ,0, 0f, currentTimeProvider())
+                            val newProgress = ReadingProgress(bookId, ProgressUnit.DIGITAL, content.spine.size ,0, 0f, currentTimeProvider())
                             addReadingProgressUseCase.invoke(newProgress)
                             progress = newProgress
                         }
 
-                        val safeChapterIndex = progress.lastChapterIndex.coerceIn(0, content.spine.lastIndex)
-                        val chapterChanged = safeChapterIndex != progress.lastChapterIndex
-                        val totalChaptersChanged = progress.totalChapters != content.spine.size
+                        val safeChapterIndex = progress.currentValue?.coerceIn(0, content.spine.lastIndex)
+                        val chapterChanged = safeChapterIndex != progress.currentValue
+                        val totalChaptersChanged = progress.totalValue != content.spine.size
 
                         if (chapterChanged || totalChaptersChanged) {
                             progress = progress.copy(
-                                totalChapters = content.spine.size,
-                                lastChapterIndex = safeChapterIndex,
+                                totalValue = content.spine.size,
+                                currentValue = safeChapterIndex,
                                 scrollPosition = if (chapterChanged) 0f else progress.scrollPosition,
                                 lastReadAt = currentTimeProvider()
                             )
                             updateReadingProgressUseCase.invoke(progress)
                         }
 
-                        initialPercentage = progress.percentage
+                        initialPercentage = progress.percentage ?: -1
 
                         _internalState.value = ReaderUiState.Success(
                             book = book,
                             epubContent = content,
                             readingProgress = progress,
-                            currentChapterIndex = progress.lastChapterIndex,
+                            currentChapterIndex = progress.currentValue ?: 0,
                             isControlsVisible = true,
                             textZoom = zoom,
                             theme = initialTheme,
@@ -514,7 +515,7 @@ class ReaderViewModel @Inject constructor(
         flushProgressPersist()
         saveCurrentReadingSession(currentState)
         resetSession()
-        val currentPercentage = currentState.readingProgress.percentage
+        val currentPercentage = currentState.readingProgress.percentage ?: 0
         val sessionDelta = currentPercentage - initialPercentage
 
         viewModelScope.launch {
@@ -572,7 +573,7 @@ class ReaderViewModel @Inject constructor(
             bookId = currentState.book.id,
             date = LocalDate.now().toString(),
             timeSpentMillis = sessionDuration.toInt(),
-            reachedPercentage = currentState.readingProgress.percentage.toFloat(),
+            reachedPercentage = currentState.readingProgress.percentage?.toFloat() ?: 0f,
             readingSpeed = (currentState.accumulatedReadWords / sessionMinutes).toInt()
         )
         resetSession()
@@ -626,7 +627,7 @@ class ReaderViewModel @Inject constructor(
         if (newIndex !in 0..<spineSize) return
 
         val updatedProgress = currentState.readingProgress.copy(
-            lastChapterIndex = newIndex,
+            currentValue = newIndex,
             scrollPosition = 0f,
             lastReadAt = currentTimeProvider()
         )

@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.ui.home
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import android.content.Context
 import android.net.Uri
 import app.cash.turbine.test
@@ -271,9 +272,9 @@ class HomeViewModelTest {
             readingSpeed = 200
         )
         val readingProgress = ReadingProgress(
-            bookId = 1,
-            totalChapters = 20,
-            lastChapterIndex = 5,
+            bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+            totalValue = 20,
+            currentValue = 5,
             scrollPosition = 0.75f,
             lastReadAt = 100L
         )

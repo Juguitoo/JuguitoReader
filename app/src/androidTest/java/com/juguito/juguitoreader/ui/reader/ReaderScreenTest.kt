@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.ui.reader
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -24,7 +25,7 @@ class ReaderScreenTest {
 
         val book = Book(id = 1, title = "Moby Dick", author = "Melville", isPhysical = false)
         val epubContent = EpubContent(baseDir = baseDir, spine = listOf("ch1"), chaptersTree = emptyList())
-        val progress = ReadingProgress(bookId = 1, totalChapters = 10, lastChapterIndex = 0, scrollPosition = 0f, lastReadAt = 0L)
+        val progress = ReadingProgress(bookId = 1, progressUnit = ProgressUnit.DIGITAL, totalValue = 10, currentValue = 0, scrollPosition = 0f, lastReadAt = 0L)
         
         val successState = ReaderUiState.Success(
             book = book,

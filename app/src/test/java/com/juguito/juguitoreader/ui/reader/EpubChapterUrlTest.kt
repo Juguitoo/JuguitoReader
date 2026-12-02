@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.ui.reader
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.google.common.truth.Truth.assertThat
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.EpubContent
@@ -50,9 +51,9 @@ class EpubChapterUrlTest {
                 chaptersTree = emptyList()
             ),
             readingProgress = ReadingProgress(
-                bookId = 1,
-                totalChapters = 1,
-                lastChapterIndex = 0,
+                bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+                totalValue = 1,
+                currentValue = 0,
                 scrollPosition = 0f,
                 lastReadAt = 0L
             ),
