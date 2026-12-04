@@ -1,6 +1,6 @@
 # TAR-74 — Modo lectura para libros en físico
 
-- estado: pendiente
+- estado: hecho
 - version: v1.3.1
 - tipo: feat
 
@@ -10,16 +10,22 @@ Un libro físico tiene estado, fechas y nota, y no hay forma de contar el tiempo
 
 ## Decisión
 
-Pantalla con cronómetro para un libro físico. Al parar, los minutos de esa sentada se suman a la fila de `daily_reading` de ese libro y de ese día. Si el día ya tenía fila, se acumula el tiempo. No se abre otra sesión.
+«Iniciar cronómetro» aparece en la ficha de los libros físicos y en el libro físico destacado en Inicio. En Inicio, tocar la portada abre la ficha. La pantalla de sesión muestra la portada, el título, el autor y el progreso disponible.
 
-El cronómetro aporta el tiempo. No cambia el estado ni el porcentaje de la sesión: si la fila del día ya tenía porcentaje o velocidad, se quedan, y si es nueva no se inventan.
+El cronómetro empieza al abrir la pantalla. Se puede pausar, reanudar, finalizar o descartar desde el diálogo de salida. El tiempo solo avanza con la pantalla de sesión en primer plano y el cronómetro en marcha. El icono de sol o luna aplica una preferencia clara u oscura exclusiva de esta pantalla. Antes del primer cambio, se usa el tema de la app.
 
-Al parar, antes de cerrar, un diálogo breve pregunta por qué página va. Se puede omitir, y el tiempo se guarda igual. Si responde, esa página actualiza el progreso del físico (TAR-78). No pide capítulos ni totales: eso se edita en la ficha del libro.
+Al finalizar, se puede guardar solo el tiempo o actualizar el progreso. Si el libro ya tiene páginas o capítulos configurados, se muestra el valor anterior y el total, y se puede introducir un nuevo valor actual. Si falta configurar el progreso, el formulario opcional permite elegir la unidad e introducir el valor actual y el total.
 
-El cronómetro cuenta mientras la pantalla está abierta. No cambia el No molestar del sistema: eso pide un acceso especial en Ajustes y queda fuera. Una notificación con el tiempo en segundo plano es TAR-76.
+El tiempo se acumula en la fila de `daily_reading` del libro y la fecha local de finalización. Si la fila existe, conserva el porcentaje y la velocidad. El tiempo de los físicos suma en las estadísticas de lectura y queda fuera del cálculo de palabras por minuto. El progreso del libro se guarda en `reading_progress` sin cambiar el estado del libro. Si se guardan tiempo y progreso juntos, se confirman en una sola transacción.
 
-El registro a mano de un día, también de un digital, es TAR-75. Las dos escriben la misma fila.
+TAR-75 recoge el registro manual sobre la misma fila diaria. TAR-76 cubre el cronómetro en segundo plano y su notificación.
 
 ## Durante el desarrollo
 
+- Se conserva el esquema Room v15. El tiempo se guarda en milisegundos.
+- Se añadieron pruebas unitarias del cronómetro y el caso de uso, además de pruebas instrumentadas del guardado en Room y la interfaz.
+- Las 472 pruebas unitarias pasaron en JUnit. Se comprobó la actualización del tiempo en SQLite y se compilaron las pruebas instrumentadas. Queda pendiente su ejecución en un dispositivo o emulador.
+
 ## Resolución
+
+Sesión de lectura física con cronómetro desde la ficha y desde Inicio. Al finalizar se acumula el tiempo diario y se puede guardar el progreso por páginas o capítulos. La pantalla recuerda su tema claro u oscuro de forma independiente.

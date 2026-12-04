@@ -37,6 +37,7 @@ Organizada por feature:
 | `ui/library` | Biblioteca con filtros y carpetas |
 | `ui/registry` | Edición masiva de metadatos |
 | `ui/reader` | Lector EPUB (WebView) |
+| `ui/physicalsession` | Cronómetro y diálogo de progreso para libros físicos |
 | `ui/book` | Detalle (página de lectura + ficha) y alta de libros |
 | `ui/folder` | Crear/editar carpetas |
 | `ui/genre` | Diálogo de géneros |
@@ -128,7 +129,9 @@ El reader combina settings de DataStore (tema, zoom, brillo) con el estado del l
 AddBookScreen → AddBookUseCase(isPhysical = true, localFilePath = null)
 ```
 
-Aparece en Registry y Library pero no en listas de lectura de Home (filtra `!isPhysical && localFilePath != null`). Si hay libros pero ninguno es digital con EPUB, Home sigue en `Success` (no `Empty`) y la UI explica que Inicio no los muestra (UX-018). La UI de Add/Detail oculta el picker de EPUB si `isPhysical`. Al guardar un físico se fuerza `localFilePath = null` y se borra el fichero previo (si lo había). Un digital **puede** no tener EPUB todavía; Library abre detalle en vez del lector (UX-003).
+Aparece en Registro y Biblioteca. Inicio incluye los físicos en curso y ofrece el cronómetro en el libro físico destacado. La ficha de cualquier libro físico también abre el cronómetro. `SavePhysicalReadingSessionUseCase` acumula el tiempo diario y guarda el progreso opcional en una transacción de Room.
+
+La UI de Add/Detail oculta el selector de EPUB si `isPhysical`. Al guardar un físico se fuerza `localFilePath = null` y se borra el fichero previo (si lo había). Biblioteca abre la ficha de los digitales que todavía no tienen un EPUB (UX-003).
 
 ### Backup local (TAR-59)
 
@@ -181,6 +184,7 @@ Centralizada en `ui/navigation/JuguitoApp.kt`:
 | `add_book` | AddBookScreen |
 | `book_detail/{bookId}` | BookDetailScreen |
 | `reader/{bookId}` | ReaderScreen |
+| `physical_session/{bookId}` | PhysicalReadingSessionScreen |
 | `add_folder` / `edit_folder/{folderId}` | FolderScreen |
 | `settings` | SettingsScreen |
 | `about` | AboutScreen |

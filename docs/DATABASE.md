@@ -49,6 +49,8 @@ books (1) ──────< book_folders >────── (N) folders
 
 
 
+El cronómetro de los libros físicos acumula milisegundos en `daily_reading` por libro y fecha. Conserva el porcentaje y la velocidad de las filas existentes. Si se registra progreso al finalizar, la actualización de `reading_progress` se confirma en la misma transacción.
+
 ## Type converters
 
 `RoomConverters.kt` persiste enums como `String`:

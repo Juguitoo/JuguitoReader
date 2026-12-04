@@ -14,11 +14,6 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
 
 
 
-- [ ] TAR-74 Modo lectura para libros en físico
-  - version: v1.3.1
-  - tipo: feat
-  - ref: tasks/TAR-74.md
-
 - [ ] TAR-75 Registro de sesiones de lecturas para libros físicos y digitales
   - version: v1.3.1
   - tipo: feat

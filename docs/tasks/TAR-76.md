@@ -6,7 +6,7 @@
 
 ## Problema
 
-TAR-74 cuenta el tiempo de un físico solo con la pantalla abierta. Al salir de la app, la sentada desaparece y no hay forma de verla ni de seguirla.
+TAR-74 cuenta el tiempo de un físico con la pantalla de sesión en primer plano. Al salir de la app, el cronómetro se detiene hasta volver a la pantalla de sesión.
 
 ## Decisión
 
