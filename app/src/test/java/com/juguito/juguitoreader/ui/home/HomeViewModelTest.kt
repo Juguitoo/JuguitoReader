@@ -192,13 +192,13 @@ class HomeViewModelTest {
         viewModel.uiState.test {
             val success = awaitItem() as HomeUiState.Success
             assertThat(success.favouriteBooks.map { it.id }).containsExactly(2, 1).inOrder()
-            assertThat(success.readingBooks).isEmpty()
+            assertThat(success.readingBooks.map { it.id }).containsExactly(1)
             assertThat(success.pendingBooks.map { it.id }).containsExactly(2, 3)
         }
     }
 
     @Test
-    fun `physical books only emit Success with empty shelves not Empty`() = runTest {
+    fun `a physical book in progress is available as a featured reading`() = runTest {
         val books = listOf(
             Book(id = 1, title = "Paper", author = "A", isPhysical = true, status = BookStatus.READING)
         )
@@ -211,7 +211,7 @@ class HomeViewModelTest {
             assertThat(state).isInstanceOf(HomeUiState.Success::class.java)
             val success = state as HomeUiState.Success
             assertThat(success.stats.totalBooksCount).isEqualTo(1)
-            assertThat(success.readingBooks).isEmpty()
+            assertThat(success.readingBooks.map { it.id }).containsExactly(1)
             assertThat(success.pendingBooks).isEmpty()
         }
     }

@@ -13,6 +13,16 @@ interface DailyReadingDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(dailyReading: DailyReadingEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfMissing(dailyReading: DailyReadingEntity): Long
+
+    @Query("""
+        UPDATE daily_reading
+        SET time_spent_millis = MIN(time_spent_millis + :elapsedMillis, 2147483647)
+        WHERE book_id = :bookId AND date = :date
+    """)
+    suspend fun addElapsedTime(bookId: Int, date: String, elapsedMillis: Int)
+
     @Query("SELECT * FROM daily_reading WHERE book_id = :bookId")
     fun getAllBookDailyReadings(bookId: Int): Flow<List<DailyReadingEntity>>
 

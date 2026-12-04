@@ -65,6 +65,7 @@ import com.juguito.juguitoreader.ui.onboarding.OnboardingScreen
 import com.juguito.juguitoreader.ui.onboarding.OnboardingUiState
 import com.juguito.juguitoreader.ui.onboarding.OnboardingViewModel
 import com.juguito.juguitoreader.ui.reader.ReaderScreen
+import com.juguito.juguitoreader.ui.physicalsession.PhysicalReadingSessionScreen
 import com.juguito.juguitoreader.ui.registry.RegistryScreen
 import com.juguito.juguitoreader.ui.settings.SettingsScreen
 import com.juguito.juguitoreader.ui.stats.StatsScreen
@@ -154,6 +155,9 @@ fun JuguitoApp(
                     onNavigateToReadBook = { bookId ->
                         navController.navigate("reader/$bookId")
                     },
+                    onNavigateToPhysicalSession = { bookId ->
+                        navController.navigate("physical_session/$bookId") { launchSingleTop = true }
+                    },
                     onNavigateToSettings = {
                         navController.navigate("settings")
                     },
@@ -228,12 +232,22 @@ fun JuguitoApp(
             composable(
                 route = "book_detail/{bookId}",
                 arguments = listOf(navArgument("bookId") { type = NavType.IntType })
-            ) {
+            ) { entry ->
+                val refreshAfterSession by entry.savedStateHandle
+                    .getStateFlow("physical_session_result", false)
+                    .collectAsState()
                 BookDetailScreen(
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToAddFolder = { navController.navigate("add_folder") },
                     onNavigateToReadBook = { bookId ->
                         navController.navigate("reader/$bookId")
+                    },
+                    onNavigateToPhysicalSession = { bookId ->
+                        navController.navigate("physical_session/$bookId") { launchSingleTop = true }
+                    },
+                    refreshAfterSession = refreshAfterSession,
+                    onSessionRefreshHandled = {
+                        entry.savedStateHandle["physical_session_result"] = false
                     }
                 )
             }
@@ -303,6 +317,21 @@ fun JuguitoApp(
             ) {
                 ReaderScreen(
                     onNavigateBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(
+                route = "physical_session/{bookId}",
+                arguments = listOf(navArgument("bookId") { type = NavType.IntType })
+            ) {
+                PhysicalReadingSessionScreen(
+                    onNavigateBack = {
+                        val previous = navController.previousBackStackEntry
+                        if (previous?.destination?.route == "book_detail/{bookId}") {
+                            previous.savedStateHandle["physical_session_result"] = true
+                        }
+                        navController.popBackStack()
+                    }
                 )
             }
 

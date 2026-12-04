@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val JuguitoColorScheme = lightColorScheme(
+internal val JuguitoColorScheme = lightColorScheme(
     primary = JuguitoPrimary,
     onPrimary = JuguitoOnPrimary,
     primaryContainer = JuguitoPrimaryContainer,
@@ -109,7 +109,7 @@ private val PastelColorScheme = lightColorScheme(
     onTertiaryFixedVariant = PastelOnTertiary,
 )
 
-private val ClassicDarkColorScheme = darkColorScheme(
+internal val ClassicDarkColorScheme = darkColorScheme(
     primary = DarkPrimary,
     onPrimary = DarkOnPrimary,
     primaryContainer = DarkPrimaryContainer,

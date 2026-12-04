@@ -35,6 +35,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val READER_GUIDE_COMPLETED = booleanPreferencesKey("reader_guide_completed")
         val LIBRARY_LAYOUT_MODE = intPreferencesKey("library_layout_mode")
+        val PHYSICAL_SESSION_DARK_THEME = booleanPreferencesKey("physical_session_dark_theme")
     }
 
     override val textZoomFlow: Flow<Int> = context.dataStore.data.map { it[TEXT_ZOOM] ?: 100 }
@@ -49,6 +50,8 @@ class SettingsRepositoryImpl @Inject constructor(
     override val onboardingCompletedFlow: Flow<Boolean> = context.dataStore.data.map { it[ONBOARDING_COMPLETED] ?: false }
     override val readerGuideCompletedFlow: Flow<Boolean> = context.dataStore.data.map { it[READER_GUIDE_COMPLETED] ?: false }
     override val libraryLayoutModeFlow: Flow<Int> = context.dataStore.data.map { it[LIBRARY_LAYOUT_MODE] ?: 0 }
+    override val physicalSessionDarkThemeFlow: Flow<Boolean?> =
+        context.dataStore.data.map { it[PHYSICAL_SESSION_DARK_THEME] }
 
     override suspend fun saveTextZoom(textZoom: Int) {
         context.dataStore.edit { it[TEXT_ZOOM] = textZoom }
@@ -96,5 +99,9 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override suspend fun saveLibraryLayoutMode(layoutMode: Int) {
         context.dataStore.edit { it[LIBRARY_LAYOUT_MODE] = layoutMode }
+    }
+
+    override suspend fun savePhysicalSessionDarkTheme(dark: Boolean) {
+        context.dataStore.edit { it[PHYSICAL_SESSION_DARK_THEME] = dark }
     }
 }

@@ -20,7 +20,7 @@ class DailyRepositoryImplTest {
 
     @Before
     fun setup() {
-        repository = DailyReadingRepositoryImpl(dao)
+        repository = DailyReadingRepositoryImpl(dao, mockk(), mockk(), mockk())
     }
 
     @Test

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_start">Iniciar cronómetro</string>
+    <string name="session_title">Sesión de lectura</string>
+    <string name="session_reading">Leyendo ahora</string>
+    <string name="session_paused">En pausa</string>
+    <string name="session_pause">Pausar</string>
+    <string name="session_resume">Reanudar</string>
+    <string name="session_finish">Finalizar</string>
+    <string name="session_back">Volver</string>
+    <string name="session_light_theme">Usar tema claro en la sesión</string>
+    <string name="session_dark_theme">Usar tema oscuro en la sesión</string>
+    <string name="session_theme_error">No se pudo guardar el tema de la sesión.</string>
+    <string name="session_page_of">Pág. %1$d de %2$d</string>
+    <string name="session_chapter_of">Cap. %1$d de %2$d</string>
+    <string name="session_page">Página actual</string>
+    <string name="session_chapter">Capítulo actual</string>
+    <string name="session_total_pages">Total de páginas</string>
+    <string name="session_total_chapters">Total de capítulos</string>
+    <string name="session_previous_page">Ibas por la página %1$d de %2$d.</string>
+    <string name="session_previous_chapter">Ibas por el capítulo %1$d de %2$d.</string>
+    <string name="session_known_total_pages">%1$d páginas en total</string>
+    <string name="session_known_total_chapters">%1$d capítulos en total</string>
+    <string name="session_elapsed">Tiempo de lectura · %1$s</string>
+    <string name="session_add_progress">Añadir progreso</string>
+    <string name="session_save_progress">Guardar tiempo y progreso</string>
+    <string name="session_save_time">Guardar solo el tiempo</string>
+    <string name="session_invalid_progress">Introduce un valor entre 0 y un total mayor que 0.</string>
+    <string name="session_exit_title">¿Salir de la sesión?</string>
+    <string name="session_exit_message">Puedes volver al cronómetro, finalizar y guardar el tiempo o descartar la sesión.</string>
+    <string name="session_discard">Descartar sesión</string>
+    <string name="session_saving">Guardando sesión</string>
+</resources>

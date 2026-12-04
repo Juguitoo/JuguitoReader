@@ -40,6 +40,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,9 +79,19 @@ fun BookDetailScreen(
     onNavigateBack: () -> Unit,
     onNavigateToAddFolder: () -> Unit,
     onNavigateToReadBook: (Int) -> Unit,
+    onNavigateToPhysicalSession: (Int) -> Unit,
+    refreshAfterSession: Boolean,
+    onSessionRefreshHandled: () -> Unit,
     viewModel: BookDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+
+    LaunchedEffect(refreshAfterSession) {
+        if (refreshAfterSession) {
+            viewModel.loadBook()
+            onSessionRefreshHandled()
+        }
+    }
 
     BookDetailContent(
         state = state,
@@ -88,6 +99,7 @@ fun BookDetailScreen(
         onNavigateBack = onNavigateBack,
         onNavigateToAddFolder = onNavigateToAddFolder,
         onNavigateToReadBook = onNavigateToReadBook,
+        onNavigateToPhysicalSession = onNavigateToPhysicalSession,
         onLoadBook = viewModel::loadBook,
         effect = viewModel.effect
     )
@@ -100,6 +112,7 @@ fun BookDetailContent(
     onNavigateBack: () -> Unit,
     onNavigateToAddFolder: () -> Unit,
     onNavigateToReadBook: (Int) -> Unit,
+    onNavigateToPhysicalSession: (Int) -> Unit,
     onLoadBook: () -> Unit,
     effect: Flow<UiEffect>
 ) {
@@ -390,7 +403,11 @@ fun BookDetailContent(
                                 Spacer(Modifier.height(2.dp))
                                 BookHero(
                                     state = state,
-                                    onReadClick = { onNavigateToReadBook(state.book.id) }
+                                    onReadClick = {
+                                        val book = state.book
+                                        if (book.isPhysical) onNavigateToPhysicalSession(book.id)
+                                        else onNavigateToReadBook(book.id)
+                                    }
                                 )
                                 if (state.book.isPhysical) {
                                     HorizontalDivider()

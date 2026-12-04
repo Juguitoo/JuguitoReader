@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.juguito.juguitoreader.R
@@ -11,6 +12,7 @@ import com.juguito.juguitoreader.domain.enums.BookStatus
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.ui.theme.JuguitoReaderTheme
 import kotlinx.coroutines.flow.emptyFlow
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -30,6 +32,7 @@ class HomeScreenTest {
                     onNavigateToAddBook = {},
                     onNavigateToBookDetail = {},
                     onNavigateToReadBook = {},
+                    onNavigateToPhysicalSession = {},
                     onNavigateToSettings = {},
                     onEvent = {},
                     effect = emptyFlow()
@@ -49,6 +52,7 @@ class HomeScreenTest {
                     onNavigateToAddBook = {},
                     onNavigateToBookDetail = {},
                     onNavigateToReadBook = {},
+                    onNavigateToPhysicalSession = {},
                     onNavigateToSettings = {},
                     onEvent = {},
                     effect = emptyFlow()
@@ -74,6 +78,7 @@ class HomeScreenTest {
                     onNavigateToAddBook = {},
                     onNavigateToBookDetail = {},
                     onNavigateToReadBook = {},
+                    onNavigateToPhysicalSession = {},
                     onNavigateToSettings = {},
                     onEvent = {},
                     effect = emptyFlow()
@@ -116,6 +121,7 @@ class HomeScreenTest {
                     onNavigateToAddBook = {},
                     onNavigateToBookDetail = {},
                     onNavigateToReadBook = {},
+                    onNavigateToPhysicalSession = {},
                     onNavigateToSettings = {},
                     onEvent = {},
                     effect = emptyFlow()
@@ -134,6 +140,32 @@ class HomeScreenTest {
         composeTestRule.onNodeWithText("Luego").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.add_book)).performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.import_epub)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun featuredPhysicalBookStartsItsTimerDirectly() {
+        val book = Book(19, "Paper book", "Author", isPhysical = true, status = BookStatus.READING)
+        var timerBookId: Int? = null
+        composeTestRule.setContent {
+            JuguitoReaderTheme {
+                HomeContent(
+                    state = HomeUiState.Success(readingBooks = listOf(book), pendingBooks = emptyList(), stats = StatsUiState()),
+                    snackbarMessage = null,
+                    onClearSnackbarMessage = {},
+                    onNavigateToAddBook = {},
+                    onNavigateToBookDetail = {},
+                    onNavigateToReadBook = {},
+                    onNavigateToPhysicalSession = { timerBookId = it },
+                    onNavigateToSettings = {},
+                    onEvent = {},
+                    effect = emptyFlow()
+                )
+            }
+        }
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        composeTestRule.onNodeWithText(context.getString(R.string.session_start)).performClick()
+        composeTestRule.runOnIdle { assertEquals(book.id, timerBookId) }
     }
 
     @Test
@@ -177,6 +209,7 @@ class HomeScreenTest {
                     onNavigateToAddBook = {},
                     onNavigateToBookDetail = {},
                     onNavigateToReadBook = {},
+                    onNavigateToPhysicalSession = {},
                     onNavigateToSettings = {},
                     onEvent = {},
                     effect = emptyFlow()

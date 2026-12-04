@@ -1,6 +1,7 @@
 package com.juguito.juguitoreader.domain.repository
 
 import com.juguito.juguitoreader.domain.model.DailyReading
+import com.juguito.juguitoreader.domain.model.ReadingProgress
 import kotlinx.coroutines.flow.Flow
 
 interface DailyReadingRepository {
@@ -9,6 +10,7 @@ interface DailyReadingRepository {
     fun getAllDailyReadings(): Flow<List<DailyReading>>
     suspend fun getDailyReadingByIdAndDate(bookId: Int, date: String): DailyReading?
     suspend fun saveDailyReading(dailyReading: DailyReading): Long
+    suspend fun savePhysicalReadingSession(dailyReading: DailyReading, progress: ReadingProgress?)
     suspend fun deleteBookDailyReadings(bookId: Int)
     suspend fun deleteBookDailyReading(bookId: Int, date: String)
 }

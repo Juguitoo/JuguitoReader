@@ -3,6 +3,7 @@ package com.juguito.juguitoreader.ui.book.detail
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.model.Book
@@ -11,6 +12,7 @@ import com.juguito.juguitoreader.ui.theme.JuguitoReaderTheme
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
 import org.junit.Test
+import org.junit.Assert.assertEquals
 
 class BookDetailScreenTest {
 
@@ -19,6 +21,7 @@ class BookDetailScreenTest {
 
     @Test
     fun bookDetailScreen_shows_book_info_in_success_state() {
+        var timerBookId: Int? = null
         val book = Book(id = 1, title = "Don Quijote", author = "Cervantes", isPhysical = true)
         val successState = BookDetailUiState.Success(
             book = book,
@@ -33,6 +36,7 @@ class BookDetailScreenTest {
                     onNavigateBack = {},
                     onNavigateToAddFolder = {},
                     onNavigateToReadBook = {},
+                    onNavigateToPhysicalSession = { timerBookId = it },
                     onLoadBook = {},
                     effect = emptyFlow()
                 )
@@ -42,6 +46,8 @@ class BookDetailScreenTest {
         composeTestRule.onNodeWithText("Cervantes", useUnmergedTree = true, substring = true).assertExists()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeTestRule.onNodeWithText(context.getString(R.string.notes_autosave)).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.session_start)).performClick()
+        composeTestRule.runOnIdle { assertEquals(book.id, timerBookId) }
     }
 
     @Test
@@ -61,6 +67,7 @@ class BookDetailScreenTest {
                     onNavigateBack = {},
                     onNavigateToAddFolder = {},
                     onNavigateToReadBook = {},
+                    onNavigateToPhysicalSession = {},
                     onLoadBook = {},
                     effect = emptyFlow()
                 )

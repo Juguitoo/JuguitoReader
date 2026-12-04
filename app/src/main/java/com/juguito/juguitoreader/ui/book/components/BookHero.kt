@@ -163,18 +163,20 @@ fun BookHero(
             }
         }
 
-        if (canRead) {
+        if (canRead || draft.isPhysical) {
             Button(
                 onClick = onReadClick,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    text = if ((progress ?: 0) > 0) {
-                        stringResource(R.string.continue_reading)
-                    } else {
-                        stringResource(R.string.read_book)
-                    }
+                    text = stringResource(
+                        when {
+                            draft.isPhysical -> R.string.session_start
+                            (progress ?: 0) > 0 -> R.string.continue_reading
+                            else -> R.string.read_book
+                        }
+                    )
                 )
             }
         }

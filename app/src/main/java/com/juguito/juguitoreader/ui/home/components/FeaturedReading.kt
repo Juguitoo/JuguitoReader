@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -57,6 +58,7 @@ fun FeaturedReading(
     book: Book,
     onOpen: () -> Unit,
     onRead: () -> Unit,
+    onStartTimer: () -> Unit,
     onDetails: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
@@ -244,6 +246,16 @@ fun FeaturedReading(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
+                        }
+                    } else if (book.isPhysical) {
+                        Button(
+                            onClick = onStartTimer,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Default.Timer, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.session_start))
                         }
                     }
                 }

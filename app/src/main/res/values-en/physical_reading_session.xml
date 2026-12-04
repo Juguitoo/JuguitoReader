@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_start">Start timer</string>
+    <string name="session_title">Reading session</string>
+    <string name="session_reading">Reading now</string>
+    <string name="session_paused">Paused</string>
+    <string name="session_pause">Pause</string>
+    <string name="session_resume">Resume</string>
+    <string name="session_finish">Finish</string>
+    <string name="session_back">Go back</string>
+    <string name="session_light_theme">Use light theme for the session</string>
+    <string name="session_dark_theme">Use dark theme for the session</string>
+    <string name="session_theme_error">The session theme could not be saved.</string>
+    <string name="session_page_of">Page %1$d of %2$d</string>
+    <string name="session_chapter_of">Ch. %1$d of %2$d</string>
+    <string name="session_page">Current page</string>
+    <string name="session_chapter">Current chapter</string>
+    <string name="session_total_pages">Total pages</string>
+    <string name="session_total_chapters">Total chapters</string>
+    <string name="session_previous_page">You were on page %1$d of %2$d.</string>
+    <string name="session_previous_chapter">You were on chapter %1$d of %2$d.</string>
+    <string name="session_known_total_pages">%1$d pages in total</string>
+    <string name="session_known_total_chapters">%1$d chapters in total</string>
+    <string name="session_elapsed">Reading time · %1$s</string>
+    <string name="session_add_progress">Add progress</string>
+    <string name="session_save_progress">Save time and progress</string>
+    <string name="session_save_time">Save time only</string>
+    <string name="session_invalid_progress">Enter a value between 0 and a total greater than 0.</string>
+    <string name="session_exit_title">Leave the session?</string>
+    <string name="session_exit_message">You can go back to the timer, finish and save your time, or discard the session.</string>
+    <string name="session_discard">Discard session</string>
+    <string name="session_saving">Saving session</string>
+</resources>
