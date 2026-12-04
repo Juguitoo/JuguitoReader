@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.juguito.juguitoreader.R
+import com.juguito.juguitoreader.ui.book.components.BookDetailPhysicalProgress
 import com.juguito.juguitoreader.ui.book.components.BookDetailsMenu
 import com.juguito.juguitoreader.ui.book.components.BookHero
 import com.juguito.juguitoreader.ui.book.components.BookInfoTab
@@ -69,6 +70,7 @@ import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 import com.juguito.juguitoreader.ui.theme.chromeIconColor
 import com.juguito.juguitoreader.utils.FileUtils
+import kotlinx.coroutines.flow.Flow
 import java.io.File
 
 @Composable
@@ -99,7 +101,7 @@ fun BookDetailContent(
     onNavigateToAddFolder: () -> Unit,
     onNavigateToReadBook: (Int) -> Unit,
     onLoadBook: () -> Unit,
-    effect: kotlinx.coroutines.flow.Flow<UiEffect>
+    effect: Flow<UiEffect>
 ) {
     val context = LocalContext.current
     var showStartDatePicker by remember { mutableStateOf(false) }
@@ -390,6 +392,13 @@ fun BookDetailContent(
                                     state = state,
                                     onReadClick = { onNavigateToReadBook(state.book.id) }
                                 )
+                                if (state.book.isPhysical) {
+                                    HorizontalDivider()
+                                    BookDetailPhysicalProgress(
+                                        state = state,
+                                        onEvent = onEvent
+                                    )
+                                }
                                 HorizontalDivider()
                                 ReadingJournal(
                                     state = state,

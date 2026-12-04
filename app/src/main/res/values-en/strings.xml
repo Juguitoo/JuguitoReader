@@ -507,6 +507,17 @@
     <string name="bookmark_color_blue">Blue</string>
     <string name="bookmark_color_pink">Pink</string>
     <string name="bookmark_color_lilac">Lilac</string>
+    <string name="change_progress_unit_title">Are you sure you want to change the progress unit?</string>
+    <string name="change_progress_unit_message">If you change the progress unit, the existing progress will be completely erased. You will need to re-enter the total and current values.</string>
+    <string name="start_progress">Start progress</string>
+    <string name="reading_journal">Reading journal</string>
+    <string name="pages">Pages</string>
+    <string name="chapters">Chapters</string>
+    <string name="current_value">Current</string>
+    <string name="total_value">Total</string>
+    <string name="progress_unit_selector">Tracking: %1$s</string>
+    <string name="decrease_progress">Decrease current progress</string>
+    <string name="increase_progress">Increase current progress</string>
     <plurals name="stats_streak_active">
         <item quantity="one">%d day in a row</item>
         <item quantity="other">%d days in a row</item>

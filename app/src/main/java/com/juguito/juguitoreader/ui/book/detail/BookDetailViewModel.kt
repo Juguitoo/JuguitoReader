@@ -6,10 +6,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookStatus
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.exception.JuguitoException
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.Folder
 import com.juguito.juguitoreader.domain.model.Genre
+import com.juguito.juguitoreader.domain.model.ReadingProgress
 import com.juguito.juguitoreader.domain.model.copy
 import com.juguito.juguitoreader.domain.usecase.book.DeleteBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.GetBookByIdUseCase
@@ -17,6 +19,8 @@ import com.juguito.juguitoreader.domain.usecase.book.UpdateBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateFavouriteUseCase
 import com.juguito.juguitoreader.domain.usecase.folder.GetFoldersUseCase
 import com.juguito.juguitoreader.domain.usecase.genre.GetGenresUseCase
+import com.juguito.juguitoreader.domain.usecase.readingProgress.AddReadingProgressUseCase
+import com.juguito.juguitoreader.domain.usecase.readingProgress.UpdateReadingProgressUseCase
 import com.juguito.juguitoreader.ui.book.state.BookDraftState
 import com.juguito.juguitoreader.ui.common.UiText.StringResource
 import com.juguito.juguitoreader.ui.common.asUiText
@@ -47,6 +51,8 @@ class BookDetailViewModel @Inject constructor(
     private val getBookByIdUseCase: GetBookByIdUseCase,
     private val updateBookUseCase: UpdateBookUseCase,
     private val updateFavouriteUseCase: UpdateFavouriteUseCase,
+    private val updateReadingProgressUseCase: UpdateReadingProgressUseCase,
+    private val addReadingProgressUseCase: AddReadingProgressUseCase,
     private val getFoldersUseCase: GetFoldersUseCase,
     private val getGenresUseCase: GetGenresUseCase,
     private val deleteBookUseCase: DeleteBookUseCase,
@@ -65,6 +71,8 @@ class BookDetailViewModel @Inject constructor(
 
     private val persistMutex = Mutex()
     private var commentDebounceJob: Job? = null
+    private var persistedReadingProgress: ReadingProgress? = null
+    private var readingProgressRevision = 0L
 
     init {
         loadBook()
@@ -97,6 +105,7 @@ class BookDetailViewModel @Inject constructor(
                 getBookByIdUseCase(bookId)
             }.onSuccess { book ->
                 if (book != null) {
+                    persistedReadingProgress = book.readingProgress
                     _uiState.value = BookDetailUiState.Success(
                         book = book,
                         bookDraft = book.toDraft(),
@@ -105,6 +114,7 @@ class BookDetailViewModel @Inject constructor(
                         comment = book.comment,
                         startDate = book.startDate,
                         endDate = book.endDate,
+                        readingProgress = book.readingProgress,
                         availableFolders = availableFolders,
                         availableGenres = availableGenres
                     )
@@ -219,6 +229,57 @@ class BookDetailViewModel @Inject constructor(
                 } else {
                     leaveScreen()
                 }
+            }
+            BookDetailEvent.OnStartReadingProgress -> {
+                val progress = ReadingProgress(bookId, ProgressUnit.CHAPTERS, 0, 0, 0f,
+                    System.currentTimeMillis())
+                viewModelScope.launch {
+                    val result = addReadingProgressUseCase(progress)
+                    result.fold(
+                        onSuccess = {
+                            persistedReadingProgress = progress
+                            updateSuccessState { it.copy(readingProgress = progress) }
+                        },
+                        onFailure = {
+                            _effect.send(ShowSnackbar(StringResource(R.string.error_save_progress)))
+                        }
+                    )
+                }
+            }
+            is BookDetailEvent.OnProgressUnitChangeRequested -> {
+                val current = _uiState.value as? BookDetailUiState.Success ?: return
+                val progressUnit = (current.readingProgress ?: return).progressUnit
+                if (progressUnit != event.unit) {
+                    updateSuccessState { it.copy(pendingUnitProgress = event.unit) }
+                }
+            }
+            BookDetailEvent.OnConfirmProgressUnitChange -> {
+                val current = _uiState.value as? BookDetailUiState.Success ?: return
+                val newUnit = current.pendingUnitProgress ?: return
+                updateReadingProgress {
+                    it.copy(
+                        progressUnit = newUnit,
+                        totalValue = 0,
+                        currentValue = 0,
+                        lastReadAt = System.currentTimeMillis()
+                    )
+                }
+                updateSuccessState { it.copy(pendingUnitProgress = null) }
+            }
+            BookDetailEvent.OnCancelProgressUnitChange -> {
+                updateSuccessState { it.copy(pendingUnitProgress = null) }
+            }
+            is BookDetailEvent.OnCurrentValueChanged -> {
+                updateCurrentProgressValue(event.currentValue)
+            }
+            BookDetailEvent.OnCurrentValueIncremented -> {
+                adjustCurrentProgressValue(1)
+            }
+            BookDetailEvent.OnCurrentValueDecremented -> {
+                adjustCurrentProgressValue(-1)
+            }
+            is BookDetailEvent.OnTotalValueChanged -> {
+                updateTotalProgressValue(event.totalValue)
             }
         }
     }
@@ -419,9 +480,79 @@ class BookDetailViewModel @Inject constructor(
     }
 
     private inline fun updateSuccessState(crossinline block: (BookDetailUiState.Success) -> BookDetailUiState.Success) {
-        val current = _uiState.value
-        if (current is BookDetailUiState.Success) {
-            _uiState.value = block(current)
+        val current = _uiState.value as? BookDetailUiState.Success ?: return
+        _uiState.value = block(current)
+    }
+
+    private inline fun updateReadingProgress(crossinline block: (ReadingProgress) -> ReadingProgress) {
+        val current = _uiState.value as? BookDetailUiState.Success ?: return
+        val previousProgress = current.readingProgress ?: return
+        val updatedProgress = block(previousProgress)
+        val revision = ++readingProgressRevision
+
+        updateSuccessState { it.copy(readingProgress = updatedProgress) }
+
+        viewModelScope.launch {
+            persistMutex.withLock {
+                val result = updateReadingProgressUseCase(updatedProgress)
+                result.fold(
+                    onSuccess = {
+                        persistedReadingProgress = updatedProgress
+                        val refreshedStatus = runCatching {
+                            getBookByIdUseCase(bookId)?.status
+                        }.getOrNull()
+                        if (refreshedStatus != null) {
+                            updateSuccessState {
+                                it.copy(
+                                    book = it.book.copy(status = refreshedStatus),
+                                    status = refreshedStatus
+                                )
+                            }
+                        }
+                    },
+                    onFailure = {
+                        if (revision == readingProgressRevision) {
+                            updateSuccessState { it.copy(readingProgress = persistedReadingProgress ?: previousProgress) }
+                            _effect.send(ShowSnackbar(StringResource(R.string.error_update_progress)))
+                        }
+                    }
+                )
+            }
+        }
+    }
+
+    private fun updateCurrentProgressValue(currentValue: Int) {
+        val progress = (_uiState.value as? BookDetailUiState.Success)?.readingProgress ?: return
+        val totalValue = progress.totalValue ?: 0
+        if (currentValue !in 0..totalValue || currentValue == progress.currentValue) return
+
+        updateReadingProgress {
+            it.copy(currentValue = currentValue, lastReadAt = System.currentTimeMillis())
+        }
+    }
+
+    private fun adjustCurrentProgressValue(amount: Int) {
+        val progress = (_uiState.value as? BookDetailUiState.Success)?.readingProgress ?: return
+        val currentValue = progress.currentValue ?: 0
+        val newValue = currentValue.toLong() + amount
+        if (newValue !in 0..Int.MAX_VALUE.toLong()) return
+
+        updateCurrentProgressValue(newValue.toInt())
+    }
+
+    private fun updateTotalProgressValue(totalValue: Int) {
+        val progress = (_uiState.value as? BookDetailUiState.Success)?.readingProgress ?: return
+        if (totalValue < 0) return
+
+        val currentValue = progress.currentValue?.coerceAtMost(totalValue)
+        if (totalValue == progress.totalValue && currentValue == progress.currentValue) return
+
+        updateReadingProgress {
+            it.copy(
+                totalValue = totalValue,
+                currentValue = currentValue,
+                lastReadAt = System.currentTimeMillis()
+            )
         }
     }
 

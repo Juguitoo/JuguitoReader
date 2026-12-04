@@ -30,7 +30,7 @@ fun ReadingJournal(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = stringResource(R.string.reading_progress),
+            text = stringResource(R.string.reading_journal),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold
         )

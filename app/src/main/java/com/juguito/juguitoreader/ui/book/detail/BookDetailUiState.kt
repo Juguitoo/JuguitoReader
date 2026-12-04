@@ -1,9 +1,11 @@
 package com.juguito.juguitoreader.ui.book.detail
 
 import com.juguito.juguitoreader.domain.enums.BookStatus
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.Folder
 import com.juguito.juguitoreader.domain.model.Genre
+import com.juguito.juguitoreader.domain.model.ReadingProgress
 import com.juguito.juguitoreader.ui.book.state.BookDraftState
 
 sealed interface BookDetailUiState {
@@ -17,6 +19,8 @@ sealed interface BookDetailUiState {
         val comment: String? = null,
         val startDate: Long? = null,
         val endDate: Long? = null,
+        val readingProgress: ReadingProgress? = null,
+        val pendingUnitProgress: ProgressUnit? = null,
         val isEditMode: Boolean = false,
         val isActionLoading: Boolean = false,
         val availableFolders: List<Folder> = emptyList(),

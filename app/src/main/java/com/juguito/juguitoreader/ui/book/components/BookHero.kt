@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.juguito.juguitoreader.R
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.ui.book.detail.BookDetailUiState
 
 @Composable
@@ -42,7 +43,9 @@ fun BookHero(
 ) {
     val draft = state.bookDraft
     val canRead = !draft.isPhysical && !draft.localFilePath.isNullOrBlank()
-    val progress = state.book.readingProgress?.percentage
+    val progress = state.readingProgress?.percentage
+    val currentValue = state.readingProgress?.currentValue
+    val totalValue = state.readingProgress?.totalValue
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -127,7 +130,7 @@ fun BookHero(
             }
         }
 
-        if (canRead && progress != null) {
+        if (progress != null) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LinearProgressIndicator(
                     progress = { progress / 100f },
@@ -136,11 +139,27 @@ fun BookHero(
                         .height(6.dp)
                         .clip(RoundedCornerShape(4.dp))
                 )
-                Text(
-                    text = stringResource(R.string.progress_percent, progress),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.progress_percent, progress),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (
+                        state.readingProgress.progressUnit != ProgressUnit.DIGITAL &&
+                        currentValue != null &&
+                        totalValue != null
+                    ) {
+                        Text(
+                            text =  "$currentValue / $totalValue",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
 

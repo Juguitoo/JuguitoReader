@@ -2,6 +2,7 @@ package com.juguito.juguitoreader.ui.book.detail
 
 import android.net.Uri
 import com.juguito.juguitoreader.domain.enums.BookStatus
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.model.Folder
 import com.juguito.juguitoreader.domain.model.Genre
 
@@ -25,7 +26,15 @@ sealed interface BookDetailEvent {
     data class OnCommentChanged(val comment: String): BookDetailEvent
     data class OnStatusChanged(val status: BookStatus): BookDetailEvent
     data class OnEditModeChanged(val mode: Boolean): BookDetailEvent
+    data class OnProgressUnitChangeRequested(val unit: ProgressUnit): BookDetailEvent
+    data class OnTotalValueChanged(val totalValue: Int): BookDetailEvent
+    data class OnCurrentValueChanged(val currentValue: Int): BookDetailEvent
+    data object OnCurrentValueIncremented: BookDetailEvent
+    data object OnCurrentValueDecremented: BookDetailEvent
     data object OnSaveClick: BookDetailEvent
+    data object OnConfirmProgressUnitChange: BookDetailEvent
+    data object OnCancelProgressUnitChange: BookDetailEvent
+    data object OnStartReadingProgress: BookDetailEvent
     data object OnDeleteClick: BookDetailEvent
     data object OnDiscard: BookDetailEvent
     data object OnFlushJournal: BookDetailEvent

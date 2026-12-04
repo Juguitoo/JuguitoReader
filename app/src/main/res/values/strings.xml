@@ -509,6 +509,17 @@
     <string name="bookmark_color_blue">Azul</string>
     <string name="bookmark_color_pink">Rosa</string>
     <string name="bookmark_color_lilac">Lila</string>
+    <string name="change_progress_unit_title">¿Estás seguro que quieres cambiar la unidad de progreso?</string>
+    <string name="change_progress_unit_message">Al cambiar la unidad de progreso, el progreso existente se borrará completamente. Deberás ingresa nuevamente los valores totales y actual.</string>
+    <string name="start_progress">Iniciar progreso</string>
+    <string name="reading_journal">Diario de lectura</string>
+    <string name="pages">Páginas</string>
+    <string name="chapters">Capítulos</string>
+    <string name="current_value">Actual</string>
+    <string name="total_value">Total</string>
+    <string name="progress_unit_selector">Seguimiento: %1$s</string>
+    <string name="decrease_progress">Disminuir progreso actual</string>
+    <string name="increase_progress">Aumentar progreso actual</string>
     <plurals name="stats_streak_active">
         <item quantity="one">Llevas %d día seguido</item>
         <item quantity="other">Llevas %d días seguidos</item>
