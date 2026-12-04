@@ -39,7 +39,6 @@ internal data class PhysicalReadingSessionUiState(
 )
 
 internal sealed interface PhysicalReadingSessionEvent {
-    data class VisibilityChanged(val visible: Boolean) : PhysicalReadingSessionEvent
     data class ChangeTheme(val dark: Boolean) : PhysicalReadingSessionEvent
     data class SaveProgress(val unit: ProgressUnit, val current: Int, val total: Int) :
         PhysicalReadingSessionEvent
@@ -64,7 +63,6 @@ internal class PhysicalReadingSessionViewModel @Inject constructor(
     private val _effects = Channel<UiEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
 
-    private var visible = false
     private var wantsToRun = true
     private var finishedDate: LocalDate? = null
 
@@ -88,10 +86,6 @@ internal class PhysicalReadingSessionViewModel @Inject constructor(
 
     fun onEvent(event: PhysicalReadingSessionEvent) {
         when (event) {
-            is PhysicalReadingSessionEvent.VisibilityChanged -> {
-                visible = event.visible
-                updateClock()
-            }
             is PhysicalReadingSessionEvent.ChangeTheme -> changeTheme(event.dark)
             PhysicalReadingSessionEvent.TogglePause -> {
                 wantsToRun = !wantsToRun
@@ -116,7 +110,7 @@ internal class PhysicalReadingSessionViewModel @Inject constructor(
     private fun updateClock() {
         val now = SystemClock.elapsedRealtime()
         _uiState.update {
-            val running = visible && wantsToRun && it.book != null && it.dialog == null
+            val running = wantsToRun && it.book != null && it.dialog == null
             it.copy(clock = it.clock.withRunning(running, now))
         }
     }

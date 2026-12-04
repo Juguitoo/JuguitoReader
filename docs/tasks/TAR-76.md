@@ -6,15 +6,15 @@
 
 ## Problema
 
-TAR-74 cuenta el tiempo de un físico con la pantalla de sesión en primer plano. Al salir de la app, el cronómetro se detiene hasta volver a la pantalla de sesión.
+TAR-74 incluye el tiempo transcurrido en segundo plano o con el móvil bloqueado mientras la sesión abierta se conserva en memoria. Si Android cierra el proceso, la sesión en curso se pierde.
 
 ## Decisión
 
 Al dejar la app con el cronómetro en marcha, una notificación local muestra la sentada y el tiempo sigue contando. Al volver, es la misma sesión. Al parar, los minutos entran en la fila del día como en TAR-74.
 
-El permiso es el de notificaciones (`POST_NOTIFICATIONS`), el diálogo normal del sistema. Se pide cuando el usuario va a dejar el cronómetro corriendo fuera de la pantalla. Si lo rechaza, el cronómetro sigue valiendo con la pantalla abierta y, al salir, se pausa.
+El permiso es el de notificaciones (`POST_NOTIFICATIONS`), el diálogo normal del sistema. Se pide al ofrecer la notificación de la sesión. Si se rechaza, el cronómetro mantiene el comportamiento de TAR-74 mientras la sesión siga en memoria.
 
-Mantener el reloj con la app cerrada implica un servicio en primer plano. No es el acceso especial de No molestar, que sigue fuera. En Play, ese servicio hay que declararlo.
+Conservar la sesión tras perder el proceso requiere guardar y restaurar el estado del cronómetro. Si la notificación usa un servicio en primer plano, habrá que declararlo en Play.
 
 ## Durante el desarrollo
 

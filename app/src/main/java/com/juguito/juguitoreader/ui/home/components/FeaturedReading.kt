@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.juguito.juguitoreader.R
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.model.Book
 import androidx.compose.ui.platform.LocalLocale
 
@@ -65,8 +66,25 @@ fun FeaturedReading(
 ) {
     var showMenu by remember { mutableStateOf(false) }
     val canRead = !book.isPhysical && !book.localFilePath.isNullOrBlank()
-    val percentage = book.readingProgress?.percentage ?: 0
-    val chapter = book.readingProgress?.currentValue?.plus(1)
+    val progress = book.readingProgress
+    val percentage = progress?.percentage ?: 0
+    val physicalProgress = progress?.takeIf {
+        book.isPhysical && it.progressUnit != ProgressUnit.DIGITAL && it.percentage != null
+    }
+    val current = progress?.currentValue
+    val total = progress?.totalValue
+    val progressLabel = if (physicalProgress != null && current != null && total != null) {
+        stringResource(
+            if (physicalProgress.progressUnit == ProgressUnit.PAGES) R.string.session_page_of
+            else R.string.session_chapter_of,
+            current,
+            total
+        )
+    } else if (canRead && current != null) {
+        stringResource(R.string.epub_chapter_title, current + 1)
+    } else {
+        null
+    }
     val actionLabel = stringResource(
         when {
             !canRead -> R.string.details
@@ -128,7 +146,7 @@ fun FeaturedReading(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .height(154.dp)
+                        .heightIn(min = 154.dp)
                         .padding(vertical = 2.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -137,7 +155,7 @@ fun FeaturedReading(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column {
+                        Column(Modifier.weight(1f)) {
                             Text(
                                 text = book.title,
                                 style = homeSerif(size = 18.sp, lineHeight = 22.sp),
@@ -178,84 +196,34 @@ fun FeaturedReading(
                         }
                     }
 
-                    if (canRead) {
+                    if (canRead || book.isPhysical) {
                         Column(
-                            modifier = Modifier.fillMaxHeight().padding(top = 20.dp),
-                            verticalArrangement = Arrangement.SpaceBetween
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                if (chapter != null) {
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.epub_chapter_title, chapter),
-                                            modifier = Modifier.padding(
-                                                horizontal = 10.dp,
-                                                vertical = 4.dp
-                                            ),
-                                            style = homeSans(
-                                                size = 12.sp,
-                                                fontWeight = FontWeight.Medium
-                                            ),
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-
-                                Text(
-                                    text = stringResource(R.string.progress_read, percentage),
-                                    style = homeSans(size = 12.sp, fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
+                            if (canRead || physicalProgress != null) {
+                                FeaturedReadingProgress(percentage, progressLabel)
                             }
-
-                            LinearProgressIndicator(
-                                progress = { percentage / 100f },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(4.dp)
-                                    .clip(RoundedCornerShape(50)),
-                                color = MaterialTheme.colorScheme.primary,
-                                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
-                                drawStopIndicator = {}
-                            )
                             Button(
-                                onClick = onOpen,
+                                onClick = if (book.isPhysical) onStartTimer else onOpen,
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.PlayArrow,
+                                    imageVector = if (book.isPhysical) Icons.Default.Timer else Icons.Filled.PlayArrow,
                                     contentDescription = null,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = actionLabel,
+                                    text = if (book.isPhysical) stringResource(R.string.session_start) else actionLabel,
                                     style = homeSans(size = 14.sp, fontWeight = FontWeight.SemiBold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                        }
-                    } else if (book.isPhysical) {
-                        Button(
-                            onClick = onStartTimer,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(Icons.Default.Timer, contentDescription = null, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.session_start))
                         }
                     }
                 }
@@ -269,4 +237,43 @@ fun FeaturedReading(
             )
         }
     }
+}
+
+@Composable
+private fun FeaturedReadingProgress(percentage: Int, progressLabel: String?) {
+    val accent = MaterialTheme.colorScheme.primary
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        if (progressLabel != null) {
+            Surface(
+                modifier = Modifier.weight(1f, fill = false),
+                shape = RoundedCornerShape(50),
+                color = accent.copy(alpha = 0.15f),
+                border = BorderStroke(1.dp, accent)
+            ) {
+                Text(
+                    text = progressLabel,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = homeSans(size = 12.sp, fontWeight = FontWeight.Medium),
+                    color = accent
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.progress_read, percentage),
+            style = homeSans(size = 12.sp, fontWeight = FontWeight.Bold),
+            color = accent
+        )
+    }
+
+    LinearProgressIndicator(
+        progress = { percentage / 100f },
+        modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)),
+        color = accent,
+        trackColor = accent.copy(alpha = 0.10f),
+        drawStopIndicator = {}
+    )
 }

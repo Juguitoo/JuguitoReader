@@ -4,13 +4,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,35 +27,49 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.model.Book
+import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 
 @Composable
 internal fun ExitSessionDialog(onEvent: (PhysicalReadingSessionEvent) -> Unit) {
-    AlertDialog(
+    ReadingSessionDialog(
         onDismissRequest = { onEvent(PhysicalReadingSessionEvent.DismissDialog) },
-        title = { Text(stringResource(R.string.session_exit_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.session_exit_message))
-                TextButton(onClick = { onEvent(PhysicalReadingSessionEvent.Discard) }) {
-                    Text(stringResource(R.string.session_discard), color = MaterialTheme.colorScheme.error)
-                }
-            }
+        title = stringResource(R.string.session_exit_title),
+        icon = Icons.Default.Timer,
+        content = {
+            Text(
+                stringResource(R.string.session_exit_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         },
-        confirmButton = {
-            TextButton(onClick = { onEvent(PhysicalReadingSessionEvent.Finish) }) {
+        actions = {
+            Button(
+                onClick = { onEvent(PhysicalReadingSessionEvent.DismissDialog) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.session_back))
+            }
+            FilledTonalButton(
+                onClick = { onEvent(PhysicalReadingSessionEvent.Finish) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(stringResource(R.string.session_finish))
             }
-        },
-        dismissButton = {
-            TextButton(onClick = { onEvent(PhysicalReadingSessionEvent.DismissDialog) }) {
-                Text(stringResource(R.string.session_back))
+            TextButton(
+                onClick = { onEvent(PhysicalReadingSessionEvent.Discard) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.session_discard), color = MaterialTheme.colorScheme.error)
             }
         }
     )
@@ -74,15 +97,25 @@ internal fun FinishSessionDialog(
         (current != null && total != null && current > total)
     val pages = unit == ProgressUnit.PAGES
 
-    AlertDialog(
+    ReadingSessionDialog(
         onDismissRequest = { onEvent(PhysicalReadingSessionEvent.DismissDialog) },
-        title = { Text(stringResource(R.string.session_finish)) },
-        text = {
+        title = stringResource(R.string.session_finish),
+        icon = Icons.Default.Check,
+        content = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(stringResource(R.string.session_elapsed, formatSessionTime(state.clock.accumulatedMillis)))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    Text(
+                        stringResource(R.string.session_elapsed, formatSessionTime(state.clock.accumulatedMillis)),
+                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                }
                 if (previousTotal != null) {
                     Text(
                         if (previousCurrent != null) {
@@ -137,7 +170,11 @@ internal fun FinishSessionDialog(
                         Text(stringResource(R.string.session_invalid_progress), color = MaterialTheme.colorScheme.error)
                     }
                 } else {
-                    TextButton(onClick = { expanded = true }, enabled = !state.saving) {
+                    OutlinedButton(
+                        onClick = { expanded = true },
+                        enabled = !state.saving,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text(stringResource(R.string.session_add_progress))
                     }
                 }
@@ -147,29 +184,74 @@ internal fun FinishSessionDialog(
                 state.saveError?.let { Text(it.asString(), color = MaterialTheme.colorScheme.error) }
             }
         },
-        confirmButton = {
+        actions = {
+            val saveTime = { onEvent(PhysicalReadingSessionEvent.SaveTime) }
             if (expanded) {
-                TextButton(
+                Button(
                     onClick = {
                         if (current != null && total != null) {
                             onEvent(PhysicalReadingSessionEvent.SaveProgress(unit, current, total))
                         }
                     },
-                    enabled = valid && !state.saving
+                    enabled = valid && !state.saving,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(stringResource(R.string.session_save_progress))
                 }
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = { onEvent(PhysicalReadingSessionEvent.SaveTime) },
-                enabled = !state.saving
-            ) {
-                Text(stringResource(R.string.session_save_time))
+                OutlinedButton(onClick = saveTime, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.session_save_time))
+                }
+            } else {
+                Button(onClick = saveTime, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.session_save_time))
+                }
             }
         }
     )
+}
+
+@Composable
+private fun ReadingSessionDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    icon: ImageVector,
+    content: @Composable () -> Unit,
+    actions: @Composable () -> Unit
+) {
+    Dialog(onDismissRequest = onDismissRequest) {
+        Surface(
+            modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth(),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Icon(icon, contentDescription = null, modifier = Modifier.padding(10.dp))
+                    }
+                    Text(title, style = MaterialTheme.typography.titleLarge, fontFamily = LoraFontFamily)
+                }
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                ) {
+                    content()
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    actions()
+                }
+            }
+        }
+    }
 }
 
 @Composable

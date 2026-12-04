@@ -47,8 +47,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
@@ -92,10 +94,6 @@ internal fun PhysicalReadingSessionScreen(
         null -> inheritedColors
     }
 
-    LifecycleResumeEffect(viewModel) {
-        onEvent(PhysicalReadingSessionEvent.VisibilityChanged(true))
-        onPauseOrDispose { onEvent(PhysicalReadingSessionEvent.VisibilityChanged(false)) }
-    }
     if (state.clock.isRunning) {
         DisposableEffect(view) {
             val previous = view.keepScreenOn
@@ -285,11 +283,16 @@ private fun SessionBookCard(book: Book) {
 
 @Composable
 private fun SessionClock(clock: PhysicalReadingClock, modifier: Modifier = Modifier) {
-    val elapsed by produceState(clock.elapsedAt(SystemClock.elapsedRealtime()), clock) {
+    var visible by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(Unit) {
+        visible = true
+        onPauseOrDispose { visible = false }
+    }
+    val elapsed by produceState(clock.elapsedAt(SystemClock.elapsedRealtime()), clock, visible) {
         do {
             value = clock.elapsedAt(SystemClock.elapsedRealtime())
-            if (clock.isRunning) delay(1000 - value % 1000)
-        } while (clock.isRunning)
+            if (visible && clock.isRunning) delay(1000 - value % 1000)
+        } while (visible && clock.isRunning)
     }
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(modifier.widthIn(max = 340.dp).fillMaxWidth(0.82f), contentAlignment = Alignment.Center) {

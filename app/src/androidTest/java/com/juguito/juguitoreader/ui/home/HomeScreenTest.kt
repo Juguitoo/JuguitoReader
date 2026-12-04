@@ -1,5 +1,8 @@
 package com.juguito.juguitoreader.ui.home
 
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -9,7 +12,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookStatus
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.model.Book
+import com.juguito.juguitoreader.domain.model.ReadingProgress
 import com.juguito.juguitoreader.ui.theme.JuguitoReaderTheme
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Assert.assertEquals
@@ -143,8 +148,15 @@ class HomeScreenTest {
     }
 
     @Test
-    fun featuredPhysicalBookStartsItsTimerDirectly() {
-        val book = Book(19, "Paper book", "Author", isPhysical = true, status = BookStatus.READING)
+    fun featuredPhysicalBookShowsProgressAndStartsItsTimerDirectly() {
+        val book = Book(
+            id = 19,
+            title = "Paper book",
+            author = "Author",
+            isPhysical = true,
+            status = BookStatus.READING,
+            readingProgress = ReadingProgress(19, ProgressUnit.PAGES, 320, 80, 0f, 0L)
+        )
         var timerBookId: Int? = null
         composeTestRule.setContent {
             JuguitoReaderTheme {
@@ -164,6 +176,10 @@ class HomeScreenTest {
         }
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        composeTestRule.onNodeWithText(context.getString(R.string.session_page_of, 80, 320)).assertIsDisplayed()
+        composeTestRule.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo(0.25f, 0f..1f))
+        ).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.session_start)).performClick()
         composeTestRule.runOnIdle { assertEquals(book.id, timerBookId) }
     }
