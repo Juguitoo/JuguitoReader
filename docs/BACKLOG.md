@@ -6,11 +6,6 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
 
 ## En curso
 
-- [ ] TAR-78 Progreso opcional de un libro físico
-  - version: v1.3.1
-  - tipo: feat
-  - ref: tasks/TAR-78.md
-
 ## Pendiente
 
 ### v1.3.1
@@ -120,3 +115,4 @@ docs: move closed v1.2.0 work to archive
 | v1.2.2          | [archive/v1.2.2.md](archive/v1.2.2.md) |
 | v1.2.3          | [archive/v1.2.3.md](archive/v1.2.3.md) |
 | v1.3.0          | [archive/v1.3.0.md](archive/v1.3.0.md) |
+| v1.3.1          | [archive/v1.3.1.md](archive/v1.3.1.md) |

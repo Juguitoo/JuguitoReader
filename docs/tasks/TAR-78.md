@@ -1,31 +1,34 @@
 # TAR-78 — Progreso opcional de un libro físico
 
-- estado: en curso
+- estado: hecho
 - version: v1.3.1
 - tipo: feat
 
 ## Problema
 
-Un físico guarda título, autor, estado, fechas y nota. No hay sitio para el número de páginas, los capítulos o la página por la que se va. Quien quiera ese detalle no puede, y quien no quiera no debería tener que rellenarlo.
+Un libro físico podía guardar título, autor, estado, fechas y nota, pero no su avance opcional por páginas o capítulos. El progreso EPUB, en cambio, ya se registraba automáticamente desde el lector.
 
-El porcentaje que muestran el inicio y la biblioteca sale de `reading_progress`: índice de capítulo y scroll dentro del capítulo. En un físico esa fila no existe. La biblioteca oculta el porcentaje. El libro en curso del inicio, si no hay fila, enseña 0 %.
+El progreso físico debe poder iniciarse sin obligar a añadir datos. Si falta el valor total, no se puede calcular un porcentaje.
 
 ## Decisión
 
-El progreso de papel es opcional y vive en `reading_progress`, la misma fila 1:1 del libro. No se crea otra tabla y no se parte `books`. El físico sigue siendo un libro con `is_physical`. Una tabla aparte también podría ocultar el `if` detrás de un tipo común. Se deja una sola porque el progreso ya es una fila por libro, y el DAO y el deshacer siguen teniendo un solo sitio.
+El progreso físico opcional vive en `reading_progress`, la misma fila 1:1 del libro. No se crea otra tabla ni se modifica `books`. La fila guarda una unidad (`DIGITAL`, `CHAPTERS` o `PAGES`), el valor actual y el total. Un libro físico elige páginas o capítulos; no registra ambas unidades a la vez.
 
-Se añaden columnas nulables: valor total y valor actual. El índice de capítulo, el scroll y el total de capítulos del EPUB no cambian de significado. Una fila ya guardada de un EPUB se redistribuye para cumplir con las columnas actuales. Si el físico no rellena nada, puede no tener fila, como un EPUB que aún no se ha abierto.
+La migración 14→15 conserva las filas EPUB, traduce el total y capítulo actual a los nuevos valores y mantiene el scroll y la fecha. Un físico sin progreso no necesita una fila. Si no hay valores suficientes o el total es cero, no se muestra porcentaje.
 
-En dominio, `ReadingProgress` tiene tres opciones para registrar el progreso: digital, capítulos y páginas. El porcentaje se calcula en base a los nuevos atributos `total_value` y `current_value` y el tipo de progreso que sea. En caso de DIGITAL se calcula sumando el `scroll_position`. Si no existen los valores necesarios para calcular el porcentaje, este no se muestra.
+El lector sigue creando y actualizando progreso `DIGITAL` automáticamente. Su porcentaje combina el capítulo actual con el scroll dentro del capítulo. En un físico, la pantalla de detalle ofrece una sección opcional: se puede iniciar con capítulos y valores 0/0, elegir páginas o capítulos, editar el actual y el total directamente, y ajustar el actual con botones. Los cambios se guardan automáticamente; cambiar la unidad pide confirmación y reinicia ambos valores. El actual no puede ser negativo ni superar el total, y se ajusta si se reduce el total por debajo de él.
 
-El lector construye la forma del EPUB `DIGITAL`, porque esa pantalla solo abre un EPUB. El formulario del físico construye las otras formas a elección del usuario, `CAPÍTULOS` o `PÁGINAS` . Todo se guarda en Room con una única tabla unificada. El mapper solo se ocupa de traducir las columnas a los atributos y reversa.
+`BookHero` muestra la barra y el porcentaje. Para progreso físico también enseña actual/total; en EPUB solo se muestra la barra y el porcentaje.
 
-Hay dos sitios para escribirlo. En la ficha del libro se editan página actual, páginas totales o capítulo actual, capítulos totales, junto a las sesiones de TAR-75. Al parar el cronómetro (TAR-74), un diálogo breve pregunta solo por la página actual o el capítulo actual. Se puede omitir. Si responde, se guarda ese valor y nada más: los totales no se piden ahí.
-
-Guardar pasa por el mismo caso de uso que ya actualiza `reading_progress`. Si el porcentaje llega a 100 y la opción de terminar al acabar está activa, el libro puede pasar a terminado, igual que un EPUB.
-
-El tiempo del cronómetro y el registro del día siguen en `daily_reading`. Ese porcentaje es la foto de la sesión, no el avance de páginas.
+La tarea no modifica sesiones ni cronómetro: siguen perteneciendo a TAR-74 y TAR-75 y se guardan en `daily_reading`.
 
 ## Durante el desarrollo
 
+- `ReadingProgress` y Room usan el mismo modelo unificado; Room pasa a la versión 15.
+- Se conserva la actualización digital existente y se prueban los valores, porcentaje y migración.
+- La edición de detalle guarda en serie, valida límites, actualiza `lastReadAt` y refleja los cambios automáticos de estado en la UI.
+- Verificación final: pasan 464 pruebas unitarias y 55 instrumentadas.
+
 ## Resolución
+
+El progreso físico opcional queda disponible en la ficha del libro con una única unidad editable y autoguardado. La barra del EPUB conserva su comportamiento automático. Los datos antiguos se migran sin perder el progreso ni el scroll.
