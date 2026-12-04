@@ -40,6 +40,7 @@ fun aggregateReadingStats(
         dailyReadings
     }
     val minutesByDay = minutesByDay(dailyReadingsInPeriod)
+    val physicalBookIds = books.filter { it.isPhysical }.map { it.id }.toSet()
 
     return ReadingStats(
         totalFinished = totalFinished.size,
@@ -52,7 +53,7 @@ fun aggregateReadingStats(
             previousMinutes = previousSliceMinutes(dailyReadings, today, period)
         ),
         daysReadInPeriod = readingDays(dailyReadingsInPeriod).size,
-        readingAverageVelocity = readingAverageVelocity(dailyReadingsInPeriod),
+        readingAverageVelocity = readingAverageVelocity(dailyReadingsInPeriod, physicalBookIds),
         averageFinishedRating = averageFinishedRating(totalFinished),
         mostAllReadGenre = mostReadGenre(totalFinished),
         mostReadGenreInPeriod = mostReadGenre(finishedInPeriod)
@@ -170,8 +171,8 @@ private fun readingMinutes(
     return buckets
 }
 
-private fun readingAverageVelocity(dailyReadings: List<DailyReading>): Int {
-    val counted = dailyReadings.filter { it.timeSpentMillis > 0 }
+private fun readingAverageVelocity(dailyReadings: List<DailyReading>, physicalBookIds: Set<Int>): Int {
+    val counted = dailyReadings.filter { it.timeSpentMillis > 0 && it.bookId !in physicalBookIds }
     if (counted.isEmpty()) return 0
     val sumVelocity = counted.sumOf { it.readingSpeed.toLong() * it.timeSpentMillis.toLong() }
     val sumTimes = counted.sumOf { it.timeSpentMillis.toLong() }

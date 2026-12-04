@@ -45,7 +45,7 @@ class DailyReadingRepositoryImpl @Inject constructor(
     override suspend fun savePhysicalReadingSession(dailyReading: DailyReading, progress: ReadingProgress?) {
         database.withTransaction {
             val bookId = dailyReading.bookId
-            if (bookDAO.getBookById(bookId)?.toDomain()?.isPhysical != true) {
+            if (bookDAO.getBookById(bookId)?.book?.isPhysical != true) {
                 throw JuguitoException(R.string.error_book_not_found)
             }
 

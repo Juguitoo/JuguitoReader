@@ -99,6 +99,25 @@ class AggregateReadingStatsTest {
     }
 
     @Test
+    fun `physical reading adds minutes without diluting the measured reading speed`() {
+        val stats = aggregateReadingStats(
+            books = listOf(
+                book(1, BookStatus.READING, null),
+                book(2, BookStatus.READING, null, physical = true)
+            ),
+            dailyReadings = listOf(
+                session(1, wednesday, millis = 120_000, speed = 200),
+                session(2, wednesday, millis = 180_000, speed = 0)
+            ),
+            period = StatsPeriod.WEEK,
+            today = wednesday
+        )
+
+        assertThat(stats.readingTimeComparison.currentMinutes).isEqualTo(5)
+        assertThat(stats.readingAverageVelocity).isEqualTo(200)
+    }
+
+    @Test
     fun `minutes round each day up and sum two sessions of the same day once`() {
         val stats = aggregateReadingStats(
             books = emptyList(),
