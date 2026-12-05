@@ -51,7 +51,7 @@ class PhysicalReadingSessionDialogTest {
         composeTestRule.onNodeWithText(context.getString(R.string.session_previous_chapter, 7, 20))
             .assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.session_total_chapters)).assertDoesNotExist()
-        val chapter = composeTestRule.onNodeWithText(context.getString(R.string.session_chapter))
+        val chapter = composeTestRule.onNodeWithContentDescription(context.getString(R.string.session_chapter))
         chapter.performScrollTo().performTextReplacement("8")
         composeTestRule.onNodeWithText(context.getString(R.string.session_save_progress)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.session_save_time)).assertDoesNotExist()
@@ -72,15 +72,15 @@ class PhysicalReadingSessionDialogTest {
 
         val discard = composeTestRule.onNodeWithText(context.getString(R.string.session_exit_without_saving))
         discard.assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.session_add_progress)).performClick()
-        composeTestRule.onNodeWithText(context.getString(R.string.session_page)).performScrollTo().performTextInput("42")
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.session_page))
+            .performScrollTo().performTextInput("42")
         discard.performClick()
 
         composeTestRule.runOnIdle { assertEquals(PhysicalReadingSessionEvent.Discard, event) }
     }
 
     @Test
-    fun configuresProgressOnlyAfterExpandingTheForm() {
+    fun configuresProgressImmediatelyWhenNoProgressExists() {
         var event: PhysicalReadingSessionEvent? = null
         composeTestRule.setContent {
             JuguitoReaderTheme {
@@ -88,11 +88,13 @@ class PhysicalReadingSessionDialogTest {
             }
         }
 
-        composeTestRule.onNodeWithText(context.getString(R.string.session_page)).assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.session_page)).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.session_total_pages)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.session_save_time)).assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.session_add_progress)).performClick()
-        composeTestRule.onNodeWithText(context.getString(R.string.session_page)).performScrollTo().performTextInput("42")
-        composeTestRule.onNodeWithText(context.getString(R.string.session_total_pages)).performScrollTo().performTextInput("320")
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.session_page))
+            .performScrollTo().performTextInput("42")
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.session_total_pages))
+            .performScrollTo().performTextInput("320")
         composeTestRule.onNodeWithText(context.getString(R.string.session_save_progress)).performClick()
         composeTestRule.runOnIdle {
             assertEquals(PhysicalReadingSessionEvent.SaveProgress(ProgressUnit.PAGES, 42, 320), event)

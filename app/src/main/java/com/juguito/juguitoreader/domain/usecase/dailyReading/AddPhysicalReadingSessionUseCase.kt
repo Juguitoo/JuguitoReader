@@ -10,7 +10,7 @@ import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
 import javax.inject.Inject
 
-class SavePhysicalReadingSessionUseCase @Inject constructor(
+class AddPhysicalReadingSessionUseCase @Inject constructor(
     private val repository: DailyReadingRepository
 ) {
     suspend operator fun invoke(

@@ -1,6 +1,6 @@
 package com.juguito.juguitoreader.ui.physicalsession
 
-internal data class PhysicalReadingClock(
+data class PhysicalReadingClock(
     val accumulatedMillis: Long = 0,
     val startedAtMillis: Long? = null
 ) {

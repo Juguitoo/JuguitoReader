@@ -518,6 +518,7 @@
     <string name="progress_unit_selector">Tracking: %1$s</string>
     <string name="decrease_progress">Decrease current progress</string>
     <string name="increase_progress">Increase current progress</string>
+    <string name="progress_unit_label">Progress unit</string>
     <plurals name="stats_streak_active">
         <item quantity="one">%d day in a row</item>
         <item quantity="other">%d days in a row</item>

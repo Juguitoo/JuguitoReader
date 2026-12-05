@@ -15,7 +15,6 @@ interface SettingsRepository {
     val onboardingCompletedFlow: Flow<Boolean>
     val readerGuideCompletedFlow: Flow<Boolean>
     val libraryLayoutModeFlow: Flow<Int>
-    val physicalSessionDarkThemeFlow: Flow<Boolean?>
 
     suspend fun saveTextZoom(textZoom: Int)
     suspend fun saveReaderTheme(readerTheme: String)
@@ -29,5 +28,4 @@ interface SettingsRepository {
     suspend fun saveOnboardingCompleted(completed: Boolean)
     suspend fun saveReaderGuideCompleted(completed: Boolean)
     suspend fun saveLibraryLayoutMode(layoutMode: Int)
-    suspend fun savePhysicalSessionDarkTheme(dark: Boolean)
 }

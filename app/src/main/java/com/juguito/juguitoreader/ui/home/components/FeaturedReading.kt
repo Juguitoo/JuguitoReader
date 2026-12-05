@@ -219,7 +219,7 @@ fun FeaturedReading(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = if (book.isPhysical) stringResource(R.string.session_start) else actionLabel,
-                                    style = homeSans(size = 14.sp, fontWeight = FontWeight.SemiBold),
+                                    style = homeSans(size = 14.sp, fontWeight = FontWeight.Medium),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )

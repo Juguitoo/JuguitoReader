@@ -79,18 +79,6 @@ class SettingsRepositoryImplTest {
     }
 
     @Test
-    fun `session theme inherits initially and stores a separate override`() = runTest {
-        assertThat(repository.physicalSessionDarkThemeFlow.first()).isNull()
-        repository.saveAppTheme("NEON")
-
-        repository.savePhysicalSessionDarkTheme(false)
-        assertThat(repository.physicalSessionDarkThemeFlow.first()).isFalse()
-        repository.savePhysicalSessionDarkTheme(true)
-        assertThat(repository.physicalSessionDarkThemeFlow.first()).isTrue()
-        assertThat(repository.appThemeFlow.first()).isEqualTo("NEON")
-    }
-
-    @Test
     fun `readerBrightnessFlow returns default value when empty`() = runTest {
         assertThat(repository.readerBrightnessFlow.first()).isEqualTo(0.5f)
     }

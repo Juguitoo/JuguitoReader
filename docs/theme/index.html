@@ -398,7 +398,7 @@
     </header>
     <nav class="tabs" role="tablist" aria-label="Paletas" id="tabs"></nav>
     <main id="panel" role="tabpanel" tabindex="-1"></main>
-    <p class="foot">Foto tomada de <code>Color.kt</code>, <code>Theme.kt</code> y <code>Type.kt</code>, con Material 3 1.4.0. Si cambias un color en el theme, este archivo no se actualiza solo. Los tonos de carpeta no entran: no forman parte del <code>colorScheme</code>. Las fuentes de la muestra llegan de Google Fonts; sin red, el navegador usa un serif y un sans del sistema.</p>
+    <p class="foot">Foto tomada de <code>Color.kt</code>, <code>Theme.kt</code> y <code>Type.kt</code>, con Material 3 1.4.0. Si cambias un color en el theme, este archivo no se actualiza solo. La sesión física hereda la paleta activa de la app. Los tonos de carpeta no entran: no forman parte del <code>colorScheme</code>. Las fuentes de la muestra llegan de Google Fonts; sin red, el navegador usa un serif y un sans del sistema.</p>
   </div>
   <script>
     const TABS = [
@@ -803,8 +803,8 @@
         lede: "Classic Dark, la noche editorial cálida. Este scheme sí está rellenado: acentos, superficies, error, bordes, inversos y roles fixed. Cubre todos los roles que las pantallas leen hoy.",
         preview: {
           bg: "#111316", ink: "#E2E2E6", card: "#282A2D", muted: "#DEC0B7", border: "#57423B",
-          primary: "#FFB59C", onPrimary: "#5C1900",
-          primaryContainer: "#E36F46", onPrimaryContainer: "#511500",
+          primary: "#F0A48D", onPrimary: "#512317",
+          primaryContainer: "#704438", onPrimaryContainer: "#FFDAD0",
           secondary: "#FFB95F", onSecondary: "#472A00",
           tertiary: "#61D7E0", onTertiary: "#00373A",
           error: "#FFB4AB", icon: "#E2E2E6", nav: "#A58B83"
@@ -814,8 +814,8 @@
           ["Tarjeta", "surfaceContainerHigh", "DarkSurfaceContainerHigh", "#282A2D"],
           ["Título", "onSurface", "DarkOnSurface", "#E2E2E6"],
           ["Autor", "onSurfaceVariant", "DarkOnSurfaceVariant", "#DEC0B7"],
-          ["Botón Seguir", "primary / onPrimary", "DarkPrimary · DarkOnPrimary", "#FFB59C"],
-          ["Botón tonal", "primaryContainer / onPrimaryContainer", "DarkPrimaryContainer · DarkOnPrimaryContainer", "#E36F46"],
+          ["Botón Seguir", "primary / onPrimary", "DarkPrimary · DarkOnPrimary", "#F0A48D"],
+          ["Botón tonal", "primaryContainer / onPrimaryContainer", "DarkPrimaryContainer · DarkOnPrimaryContainer", "#704438"],
           ["Pastilla secundaria", "secondary / onSecondary", "DarkSecondary · DarkOnSecondary", "#FFB95F"],
           ["Pastilla terciaria", "tertiary / onTertiary", "DarkTertiary · DarkOnTertiary", "#61D7E0"],
           ["Aviso", "error", "DarkError", "#FFB4AB"],
@@ -827,22 +827,22 @@
           {
             title: "Principal",
             items: [
-              { name: "DarkPrimary", hex: "#FFB59C", roles: [
+              { name: "DarkPrimary", hex: "#F0A48D", roles: [
                 { role: "primary", use: "Botón principal, control activo y destino seleccionado." }
               ]},
-              { name: "DarkOnPrimary", hex: "#5C1900", roles: [
-                { role: "onPrimary", use: "Texto e icono encima de primary.", against: "#FFB59C", againstName: "primary" }
+              { name: "DarkOnPrimary", hex: "#512317", roles: [
+                { role: "onPrimary", use: "Texto e icono encima de primary.", against: "#F0A48D", againstName: "primary" }
               ]},
-              { name: "DarkPrimaryContainer", hex: "#E36F46", roles: [
-                { role: "primaryContainer", use: "Relleno de menor énfasis del coral oscuro." }
+              { name: "DarkPrimaryContainer", hex: "#704438", roles: [
+                { role: "primaryContainer", use: "Contenedor de menor énfasis: coral apagado sobre una superficie oscura." }
               ]},
-              { name: "DarkOnPrimaryContainer", hex: "#511500", roles: [
-                { role: "onPrimaryContainer", use: "Texto e icono encima de primaryContainer.", against: "#E36F46", againstName: "primaryContainer" }
+              { name: "DarkOnPrimaryContainer", hex: "#FFDAD0", roles: [
+                { role: "onPrimaryContainer", use: "Texto e icono encima de primaryContainer.", against: "#704438", againstName: "primaryContainer" }
               ]},
               { name: "DarkInversePrimary", hex: "#A23F1A", roles: [
                 { role: "inversePrimary", use: "Acento pensado para ir sobre inverseSurface. Las snackbars de la app pintan la acción con primary, así que este rol está definido y hoy no se lee." }
               ]},
-              { name: "DarkSurfaceTint", hex: "#FFB59C", same: "Mismo hex que DarkPrimary.", roles: [
+              { name: "DarkSurfaceTint", hex: "#F0A48D", same: "Mismo hex que DarkPrimary.", roles: [
                 { role: "surfaceTint", use: "Tinte de elevación de Material. Definido, y ninguna pantalla lo lee directo." }
               ]}
             ]
@@ -973,7 +973,7 @@
             hint: "Pensados para verse igual si el componente no cambia entre claro y oscuro. Ninguna pantalla los lee ahora. primaryFixedDim, secondaryFixedDim y tertiaryFixedDim repiten el hex del acento suelto.",
             items: [
               { name: "DarkPrimaryFixed", hex: "#FFDBCF", roles: [{ role: "primaryFixed", use: "Versión clara del primario." }]},
-              { name: "DarkPrimaryFixedDim", hex: "#FFB59C", same: "Mismo hex que DarkPrimary.", roles: [{ role: "primaryFixedDim", use: "Versión atenuada de primaryFixed." }]},
+              { name: "DarkPrimaryFixedDim", hex: "#F0A48D", same: "Mismo hex que DarkPrimary.", roles: [{ role: "primaryFixedDim", use: "Versión atenuada de primaryFixed." }]},
               { name: "DarkOnPrimaryFixed", hex: "#390C00", roles: [{ role: "onPrimaryFixed", use: "Texto sobre primaryFixed.", against: "#FFDBCF", againstName: "primaryFixed" }]},
               { name: "DarkOnPrimaryFixedVariant", hex: "#812803", roles: [{ role: "onPrimaryFixedVariant", use: "Texto de menor énfasis sobre primaryFixed.", against: "#FFDBCF", againstName: "primaryFixed" }]},
               { name: "DarkSecondaryFixed", hex: "#FFDDB8", roles: [{ role: "secondaryFixed", use: "Versión clara del secundario." }]},

@@ -14,16 +14,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
-class SavePhysicalReadingSessionUseCaseTest {
+class AddPhysicalReadingSessionUseCaseTest {
     private val repository = mockk<DailyReadingRepository>()
-    private val saveSession = SavePhysicalReadingSessionUseCase(repository)
+    private val addSession = AddPhysicalReadingSessionUseCase(repository)
     private val date = LocalDate.of(2026, 12, 4)
 
     @Test
     fun `saves exact elapsed milliseconds without digital metrics or optional progress`() = runTest {
         coEvery { repository.savePhysicalReadingSession(any(), null) } returns Unit
 
-        assertTrue(saveSession(5, date, 90_750, null).isSuccess)
+        assertTrue(addSession(5, date, 90_750, null).isSuccess)
         coVerify(exactly = 1) {
             repository.savePhysicalReadingSession(
                 match {
@@ -40,7 +40,7 @@ class SavePhysicalReadingSessionUseCaseTest {
         val progress = ReadingProgress(5, ProgressUnit.CHAPTERS, 20, 7, 0f, 100)
         coEvery { repository.savePhysicalReadingSession(any(), progress) } returns Unit
 
-        assertTrue(saveSession(5, date, 1_000, progress).isSuccess)
+        assertTrue(addSession(5, date, 1_000, progress).isSuccess)
         coVerify(exactly = 1) { repository.savePhysicalReadingSession(any(), progress) }
     }
 
@@ -52,7 +52,7 @@ class SavePhysicalReadingSessionUseCaseTest {
             ReadingProgress(5, ProgressUnit.DIGITAL, 10, 2, 0f, 100)
         )
         invalidProgress.forEach { progress ->
-            val error = saveSession(5, date, 1_000, progress).exceptionOrNull() as JuguitoException
+            val error = addSession(5, date, 1_000, progress).exceptionOrNull() as JuguitoException
             assertEquals(R.string.session_invalid_progress, error.resId)
         }
         coVerify(exactly = 0) { repository.savePhysicalReadingSession(any(), any()) }
@@ -62,7 +62,7 @@ class SavePhysicalReadingSessionUseCaseTest {
     fun `reports a storage failure so the session can be retried`() = runTest {
         coEvery { repository.savePhysicalReadingSession(any(), null) } throws IllegalStateException()
 
-        val error = saveSession(5, date, 1_000, null).exceptionOrNull() as JuguitoException
+        val error = addSession(5, date, 1_000, null).exceptionOrNull() as JuguitoException
         assertEquals(R.string.error_save_reading_session, error.resId)
     }
 }

@@ -12,7 +12,7 @@ Un libro físico tiene estado, fechas y nota, y no hay forma de contar el tiempo
 
 «Iniciar cronómetro» aparece en la ficha de los libros físicos y en el libro físico destacado en Inicio. En Inicio, tocar la portada abre la ficha. Si el progreso tiene valor actual y total, el destacado muestra la barra, el porcentaje y la página o el capítulo actual. La pantalla de sesión muestra la portada, el título, el autor y el progreso disponible.
 
-El cronómetro empieza al abrir la pantalla. Se puede pausar, reanudar, finalizar o descartar desde la hoja de salida. Si sigue en marcha al cambiar de app o bloquear el móvil, al volver incluye el tiempo transcurrido mientras la sesión siga abierta. Las pausas manuales y el tiempo con las hojas de salida o guardado abiertas quedan fuera del registro. Cerrar una hoja devuelve el cronómetro a su estado anterior. El icono de sol o luna aplica una preferencia clara u oscura exclusiva de esta pantalla. Antes del primer cambio, se usa el tema de la app.
+El cronómetro empieza al abrir la pantalla. Se puede pausar, reanudar, finalizar o descartar desde la hoja de salida. Si sigue en marcha al cambiar de app o bloquear el móvil, al volver incluye el tiempo transcurrido mientras la sesión siga abierta. Las pausas manuales y el tiempo con las hojas de salida o guardado abiertas quedan fuera del registro. Cerrar una hoja devuelve el cronómetro a su estado anterior. La pantalla hereda el tema global elegido para la app, incluidos los colores de las barras del sistema.
 
 La hoja de finalización tiene un solo botón de guardado. Dice «Guardar tiempo» si se conserva el progreso anterior y «Guardar tiempo y progreso» si hay un cambio válido. La opción «Salir sin guardar» descarta la sesión. Si el libro ya tiene páginas o capítulos configurados, se muestra el valor anterior y el total. Si falta configurar el progreso, el formulario opcional permite elegir la unidad e introducir el valor actual y el total.
 
@@ -29,4 +29,4 @@ TAR-75 recoge el registro manual sobre la misma fila diaria. TAR-76 cubre la not
 
 ## Resolución
 
-Sesión de lectura física con cronómetro desde la ficha y desde Inicio. Al finalizar se acumula el tiempo diario y se puede guardar el progreso por páginas o capítulos. La pantalla recuerda su tema claro u oscuro de forma independiente.
+Sesión de lectura física con cronómetro desde la ficha y desde Inicio. Al finalizar se acumula el tiempo diario y se puede guardar el progreso por páginas o capítulos. La pantalla hereda el tema global de la app.

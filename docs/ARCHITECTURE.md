@@ -129,7 +129,7 @@ El reader combina settings de DataStore (tema, zoom, brillo) con el estado del l
 AddBookScreen → AddBookUseCase(isPhysical = true, localFilePath = null)
 ```
 
-Aparece en Registro y Biblioteca. Inicio incluye los físicos en curso y ofrece el cronómetro en el libro físico destacado. La ficha de cualquier libro físico también abre el cronómetro. `SavePhysicalReadingSessionUseCase` acumula el tiempo diario y guarda el progreso opcional en una transacción de Room.
+Aparece en Registro y Biblioteca. Inicio incluye los físicos en curso y ofrece el cronómetro en el libro físico destacado. La ficha de cualquier libro físico también abre el cronómetro. `AddPhysicalReadingSessionUseCase` acumula el tiempo diario y guarda el progreso opcional en una transacción de Room.
 
 La UI de Add/Detail oculta el selector de EPUB si `isPhysical`. Al guardar un físico se fuerza `localFilePath = null` y se borra el fichero previo (si lo había). Biblioteca abre la ficha de los digitales que todavía no tienen un EPUB (UX-003).
 

@@ -11,7 +11,7 @@ import com.juguito.juguitoreader.domain.enums.BookStatus
 import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.model.DailyReading
 import com.juguito.juguitoreader.domain.model.ReadingProgress
-import com.juguito.juguitoreader.domain.usecase.dailyReading.SavePhysicalReadingSessionUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.AddPhysicalReadingSessionUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
@@ -26,7 +26,7 @@ import java.time.LocalDate
 class PhysicalReadingSessionTest {
     private lateinit var database: JuguitoReaderDatabase
     private lateinit var repository: DailyReadingRepositoryImpl
-    private lateinit var saveSession: SavePhysicalReadingSessionUseCase
+    private lateinit var addSession: AddPhysicalReadingSessionUseCase
     private val date = LocalDate.of(2026, 12, 4)
 
     @Before
@@ -38,7 +38,7 @@ class PhysicalReadingSessionTest {
         repository = DailyReadingRepositoryImpl(
             database.dailyReadingDAO, database, database.bookDAO, database.readingProgressDAO
         )
-        saveSession = SavePhysicalReadingSessionUseCase(repository)
+        addSession = AddPhysicalReadingSessionUseCase(repository)
         runBlocking {
             database.bookDAO.insertBook(
                 BookEntity(id = 1, title = "Book", author = "Author", isPhysical = true, createdAt = 0L)
@@ -56,7 +56,7 @@ class PhysicalReadingSessionTest {
         repository.saveDailyReading(DailyReading(1, date.toString(), 10_000, 32f, 250))
 
         val results = listOf(20_000L, 30_000L).map { elapsed ->
-            async { saveSession(1, date, elapsed, null) }
+            async { addSession(1, date, elapsed, null) }
         }.awaitAll()
 
         assertThat(results.all { it.isSuccess }).isTrue()
@@ -71,7 +71,7 @@ class PhysicalReadingSessionTest {
     fun savesProgressSeparatelyFromDailyMetricsAndBookStatus() = runBlocking {
         val progress = ReadingProgress(1, ProgressUnit.PAGES, 320, 320, 0f, 100L)
 
-        assertThat(saveSession(1, date, 10_000, progress).isSuccess).isTrue()
+        assertThat(addSession(1, date, 10_000, progress).isSuccess).isTrue()
         assertThat(database.readingProgressDAO.getReadingProgressById(1)?.currentValue).isEqualTo(320)
         assertThat(repository.getDailyReadingByIdAndDate(1, date.toString())?.reachedPercentage).isEqualTo(0f)
         assertThat(database.bookDAO.getBookById(1)?.book?.status).isEqualTo(BookStatus.PENDING)
@@ -81,11 +81,11 @@ class PhysicalReadingSessionTest {
     fun rollsBackTimeIfProgressConfigurationChangedBeforeSaving() = runBlocking {
         val pages = ReadingProgress(1, ProgressUnit.PAGES, 100, 40, 0f, 100L)
         val chapters = ReadingProgress(1, ProgressUnit.CHAPTERS, 10, 4, 0f, 200L)
-        assertThat(saveSession(1, date, 10_000, pages).isSuccess).isTrue()
+        assertThat(addSession(1, date, 10_000, pages).isSuccess).isTrue()
 
-        assertThat(saveSession(1, date, 15_000, chapters).isFailure).isTrue()
+        assertThat(addSession(1, date, 15_000, chapters).isFailure).isTrue()
         assertThat(repository.getDailyReadingByIdAndDate(1, date.toString())?.timeSpentMillis).isEqualTo(10_000)
-        assertThat(saveSession(1, date, 15_000, null).isSuccess).isTrue()
+        assertThat(addSession(1, date, 15_000, null).isSuccess).isTrue()
         assertThat(repository.getDailyReadingByIdAndDate(1, date.toString())?.timeSpentMillis).isEqualTo(25_000)
     }
 }
