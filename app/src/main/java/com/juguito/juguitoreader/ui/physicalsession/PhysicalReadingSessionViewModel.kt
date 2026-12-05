@@ -99,7 +99,9 @@ internal class PhysicalReadingSessionViewModel @Inject constructor(
                 if (_uiState.value.book == null) navigateBack() else setDialog(SessionDialog.EXIT)
             }
             PhysicalReadingSessionEvent.DismissDialog -> setDialog(null)
-            PhysicalReadingSessionEvent.Discard -> navigateBack()
+            PhysicalReadingSessionEvent.Discard -> {
+                if (!_uiState.value.saving) navigateBack()
+            }
             PhysicalReadingSessionEvent.SaveTime -> save(null)
             is PhysicalReadingSessionEvent.SaveProgress -> save(
                 ReadingProgress(bookId, event.unit, event.total, event.current, 0f, System.currentTimeMillis())

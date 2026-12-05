@@ -149,8 +149,8 @@ internal fun PhysicalReadingSessionScreen(
             if (book != null) {
                 SessionContent(book, state.clock, onEvent, Modifier.padding(padding))
                 when (state.dialog) {
-                    SessionDialog.EXIT -> ExitSessionDialog(onEvent)
-                    SessionDialog.FINISH -> FinishSessionDialog(state, book, onEvent)
+                    SessionDialog.EXIT -> ExitSessionSheet(onEvent)
+                    SessionDialog.FINISH -> FinishSessionSheet(state, book, onEvent)
                     null -> Unit
                 }
             } else {

@@ -21,13 +21,15 @@
     <string name="session_previous_chapter">You were on chapter %1$d of %2$d.</string>
     <string name="session_known_total_pages">%1$d pages in total</string>
     <string name="session_known_total_chapters">%1$d chapters in total</string>
-    <string name="session_elapsed">Reading time · %1$s</string>
+    <string name="session_elapsed">Reading time</string>
     <string name="session_add_progress">Add progress</string>
     <string name="session_save_progress">Save time and progress</string>
-    <string name="session_save_time">Save time only</string>
+    <string name="session_save_time">Save time</string>
+    <string name="session_skip_progress">Skip progress</string>
     <string name="session_invalid_progress">Enter a value between 0 and a total greater than 0.</string>
     <string name="session_exit_title">Leave the session?</string>
     <string name="session_exit_message">You can go back to the timer, finish and save your time, or discard the session.</string>
     <string name="session_discard">Discard session</string>
+    <string name="session_exit_without_saving">Exit without saving</string>
     <string name="session_saving">Saving session</string>
 </resources>

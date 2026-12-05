@@ -2,10 +2,12 @@ package com.juguito.juguitoreader.ui.physicalsession
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.ProgressUnit
@@ -23,34 +25,58 @@ class PhysicalReadingSessionDialogTest {
     private val book = Book(1, "Book", "Author", isPhysical = true)
 
     @Test
-    fun exitDialogCanReturnToTheSession() {
+    fun exitSheetCanReturnToTheSession() {
         var event: PhysicalReadingSessionEvent? = null
         composeTestRule.setContent {
             JuguitoReaderTheme {
-                ExitSessionDialog { event = it }
+                ExitSessionSheet { event = it }
             }
         }
 
         composeTestRule.onNodeWithText(context.getString(R.string.session_discard)).assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.session_back)).performClick()
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.close)).performClick()
         composeTestRule.runOnIdle { assertEquals(PhysicalReadingSessionEvent.DismissDialog, event) }
     }
 
     @Test
-    fun showsConfiguredChapterTotalAndAllowsSavingOnlyTime() {
+    fun restoringTheOriginalChapterSavesOnlyTime() {
         val configuredBook = book.copy(readingProgress = ReadingProgress(1, ProgressUnit.CHAPTERS, 20, 7, 0f, 0))
         var event: PhysicalReadingSessionEvent? = null
         composeTestRule.setContent {
             JuguitoReaderTheme {
-                FinishSessionDialog(PhysicalReadingSessionUiState(), configuredBook) { event = it }
+                FinishSessionSheet(PhysicalReadingSessionUiState(), configuredBook) { event = it }
             }
         }
 
         composeTestRule.onNodeWithText(context.getString(R.string.session_previous_chapter, 7, 20))
             .assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.session_total_chapters)).assertDoesNotExist()
+        val chapter = composeTestRule.onNodeWithText(context.getString(R.string.session_chapter))
+        chapter.performScrollTo().performTextReplacement("8")
+        composeTestRule.onNodeWithText(context.getString(R.string.session_save_progress)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.session_save_time)).assertDoesNotExist()
+        chapter.performTextReplacement("7")
+        composeTestRule.onNodeWithText(context.getString(R.string.session_save_progress)).assertDoesNotExist()
         composeTestRule.onNodeWithText(context.getString(R.string.session_save_time)).performClick()
         composeTestRule.runOnIdle { assertEquals(PhysicalReadingSessionEvent.SaveTime, event) }
+    }
+
+    @Test
+    fun finishSheetCanDiscardEnteredProgressWithoutSavingTime() {
+        var event: PhysicalReadingSessionEvent? = null
+        composeTestRule.setContent {
+            JuguitoReaderTheme {
+                FinishSessionSheet(PhysicalReadingSessionUiState(), book) { event = it }
+            }
+        }
+
+        val discard = composeTestRule.onNodeWithText(context.getString(R.string.session_exit_without_saving))
+        discard.assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.session_add_progress)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.session_page)).performScrollTo().performTextInput("42")
+        discard.performClick()
+
+        composeTestRule.runOnIdle { assertEquals(PhysicalReadingSessionEvent.Discard, event) }
     }
 
     @Test
@@ -58,11 +84,12 @@ class PhysicalReadingSessionDialogTest {
         var event: PhysicalReadingSessionEvent? = null
         composeTestRule.setContent {
             JuguitoReaderTheme {
-                FinishSessionDialog(PhysicalReadingSessionUiState(), book) { event = it }
+                FinishSessionSheet(PhysicalReadingSessionUiState(), book) { event = it }
             }
         }
 
         composeTestRule.onNodeWithText(context.getString(R.string.session_page)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(context.getString(R.string.session_save_time)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.session_add_progress)).performClick()
         composeTestRule.onNodeWithText(context.getString(R.string.session_page)).performScrollTo().performTextInput("42")
         composeTestRule.onNodeWithText(context.getString(R.string.session_total_pages)).performScrollTo().performTextInput("320")
