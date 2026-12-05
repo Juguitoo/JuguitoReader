@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.sp
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.ui.book.components.formatRating
-import java.util.Locale
 
 @Composable
 fun FavouriteBooksSection(
