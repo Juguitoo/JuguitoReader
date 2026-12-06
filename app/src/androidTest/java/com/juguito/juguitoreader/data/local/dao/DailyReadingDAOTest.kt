@@ -1,0 +1,78 @@
+package com.juguito.juguitoreader.data.local.dao
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.common.truth.Truth.assertThat
+import com.juguito.juguitoreader.data.local.JuguitoReaderDatabase
+import com.juguito.juguitoreader.data.local.entity.BookEntity
+import com.juguito.juguitoreader.data.local.entity.DailyReadingEntity
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class DailyReadingDAOTest {
+    private lateinit var database: JuguitoReaderDatabase
+    private lateinit var dao: DailyReadingDAO
+
+    @Before
+    fun setup() {
+        database = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            JuguitoReaderDatabase::class.java
+        ).build()
+        dao = database.dailyReadingDAO
+        runBlocking {
+            database.bookDAO.insertBook(
+                BookEntity(id = 1, title = "Book", author = "Author", isPhysical = false, createdAt = 0L)
+            )
+        }
+    }
+
+    @After
+    fun teardown() {
+        database.close()
+    }
+
+    @Test
+    fun updateReadingTimeChangesOnlyTimeForMatchingBookAndDate() = runBlocking {
+        val reading = DailyReadingEntity(
+            bookId = 1,
+            date = "2026-12-06",
+            timeSpentMillis = 300_000,
+            reachedPercentage = 42f,
+            readingSpeed = 235
+        )
+        dao.insert(reading)
+
+        val updatedRows = dao.updateReadingTime(1, "2026-12-06", 900_000)
+        val updated = dao.getDailyReadingByIdAndDate(1, "2026-12-06")
+
+        assertThat(updatedRows).isEqualTo(1)
+        assertThat(updated?.timeSpentMillis).isEqualTo(900_000)
+        assertThat(updated?.reachedPercentage).isEqualTo(42f)
+        assertThat(updated?.readingSpeed).isEqualTo(235)
+    }
+
+    @Test
+    fun updateReadingTimeReturnsZeroWhenBookAndDateDoNotMatch() = runBlocking {
+        dao.insert(
+            DailyReadingEntity(
+                bookId = 1,
+                date = "2026-12-06",
+                timeSpentMillis = 300_000,
+                reachedPercentage = 42f,
+                readingSpeed = 235
+            )
+        )
+
+        val updatedRows = dao.updateReadingTime(1, "2026-12-07", 900_000)
+        val existing = dao.getDailyReadingByIdAndDate(1, "2026-12-06")
+
+        assertThat(updatedRows).isEqualTo(0)
+        assertThat(existing?.timeSpentMillis).isEqualTo(300_000)
+    }
+}

@@ -76,6 +76,10 @@ class DailyReadingRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun updateDailyReading(bookId: Int, date: String, totalMillis: Int): Boolean {
+        return dailyReadingDAO.updateReadingTime(bookId, date, totalMillis) > 0
+    }
+
     override suspend fun deleteBookDailyReadings(bookId: Int) {
         dailyReadingDAO.deleteBookDailyReadings(bookId)
     }

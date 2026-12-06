@@ -521,6 +521,8 @@
     <string name="decrease_progress">Disminuir progreso actual</string>
     <string name="increase_progress">Aumentar progreso actual</string>
     <string name="progress_unit_label">Unidad del progreso</string>
+    <string name="daily_reading_not_found">Registro no encontrado</string>
+    <string name="error_update_daily_reading">Error al actualizar el registro</string>
     <plurals name="stats_streak_active">
         <item quantity="one">Llevas %d día seguido</item>
         <item quantity="other">Llevas %d días seguidos</item>

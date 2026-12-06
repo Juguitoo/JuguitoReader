@@ -18,6 +18,13 @@ interface DailyReadingDAO {
 
     @Query("""
         UPDATE daily_reading
+        SET time_spent_millis = :totalMillis
+        WHERE book_id = :bookId AND date = :date
+    """)
+    suspend fun updateReadingTime(bookId: Int, date: String, totalMillis: Int): Int
+
+    @Query("""
+        UPDATE daily_reading
         SET time_spent_millis = MIN(time_spent_millis + :elapsedMillis, 2147483647)
         WHERE book_id = :bookId AND date = :date
     """)

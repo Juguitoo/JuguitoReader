@@ -74,6 +74,26 @@ class DailyRepositoryImplTest {
     }
 
     @Test
+    fun `updateDailyReading returns true when DAO updates a row`() = runTest {
+        coEvery { dao.updateReadingTime(1, "2026-12-06", 90_000) } returns 1
+
+        val result = repository.updateDailyReading(1, "2026-12-06", 90_000)
+
+        assertThat(result).isTrue()
+        coVerify(exactly = 1) { dao.updateReadingTime(1, "2026-12-06", 90_000) }
+    }
+
+    @Test
+    fun `updateDailyReading returns false when DAO finds no matching row`() = runTest {
+        coEvery { dao.updateReadingTime(1, "2026-12-06", 90_000) } returns 0
+
+        val result = repository.updateDailyReading(1, "2026-12-06", 90_000)
+
+        assertThat(result).isFalse()
+        coVerify(exactly = 1) { dao.updateReadingTime(1, "2026-12-06", 90_000) }
+    }
+
+    @Test
     fun `deleteBookDailyReadings calls deleteBookDailyReadings on DAO`() = runTest {
         coEvery { dao.deleteBookDailyReadings(1) } returns Unit
 

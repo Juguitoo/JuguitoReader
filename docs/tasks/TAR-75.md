@@ -1,6 +1,6 @@
 # TAR-75 — Registro de sesiones de lecturas para libros físicos y digitales
 
-- estado: pendiente
+- estado: en curso
 - version: v1.3.1
 - tipo: feat
 
