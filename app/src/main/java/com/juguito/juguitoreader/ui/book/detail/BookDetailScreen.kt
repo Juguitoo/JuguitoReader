@@ -55,19 +55,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.juguito.juguitoreader.R
-import com.juguito.juguitoreader.ui.book.components.BookDetailPhysicalProgress
 import com.juguito.juguitoreader.ui.book.components.BookDetailsMenu
 import com.juguito.juguitoreader.ui.book.components.BookHero
 import com.juguito.juguitoreader.ui.book.components.BookInfoTab
 import com.juguito.juguitoreader.ui.book.components.CatalogSummary
+import com.juguito.juguitoreader.ui.book.components.PhysicalProgress
 import com.juguito.juguitoreader.ui.book.components.ReadingJournal
-import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.components.DialogOptionCard
-import com.juguito.juguitoreader.ui.common.components.JuguitoDatePickerDialog
-import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
-import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
 import com.juguito.juguitoreader.ui.common.components.ErrorView
 import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
+import com.juguito.juguitoreader.ui.common.components.JuguitoDatePickerDialog
+import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
+import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
+import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
+import com.juguito.juguitoreader.ui.readingactivity.components.ReadingSessionsSheet
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 import com.juguito.juguitoreader.ui.theme.chromeIconColor
 import com.juguito.juguitoreader.utils.FileUtils
@@ -248,6 +249,17 @@ fun BookDetailContent(
         )
     }
 
+    if (state is BookDetailUiState.Success && state.showSessionsDialog) {
+        ReadingSessionsSheet(
+            sessions = state.dailySessions,
+            showDigitalMetrics = !state.book.isPhysical,
+            onDismiss = { onEvent(BookDetailEvent.OnToggleSessionsDialog) },
+            onDelete = { date -> onEvent(BookDetailEvent.OnDeleteDailySession(date)) },
+            onAdd = { date, millis -> onEvent(BookDetailEvent.OnAddDailySession(date, millis)) },
+            onEdit = { session, millis -> onEvent(BookDetailEvent.OnEditDailySession(session.date, millis)) }
+        )
+    }
+
     Scaffold(
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState) { data ->
@@ -411,7 +423,7 @@ fun BookDetailContent(
                                 )
                                 if (state.book.isPhysical) {
                                     HorizontalDivider()
-                                    BookDetailPhysicalProgress(
+                                    PhysicalProgress(
                                         state = state,
                                         onEvent = onEvent
                                     )

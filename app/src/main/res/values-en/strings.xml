@@ -127,14 +127,25 @@
     <string name="yes_change">Yes, change</string>
     <string name="keep_same">Keep same</string>
     <string name="your_reading_sessions">Your reading sessions</string>
-    <string name="daily_progress_message">Daily progress recorded in this book.</string>
-    <string name="no_sessions_saved">No sessions saved yet. Check back when you finish reading today.</string>
+    <string name="daily_progress_message">Each row stores the total reading time for one day.</string>
+    <string name="no_sessions_saved">No reading days have been recorded yet.</string>
     <string name="delete_daily_reading_title">Delete day</string>
     <string name="delete_daily_reading_confirmation">Day %1$s will be removed from this book. Your reading position stays, and this cannot be undone.</string>
     <string name="delete_daily_reading_cd">Delete day %1$s</string>
     <string name="session_duration_minutes">%d min</string>
     <string name="session_duration_hours">%d h</string>
-    <string name="session_duration_hours_minutes">%d h %d min</string>
+    <string name="session_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="edit_session">Edit reading time</string>
+    <string name="edit_session_cd">Edit reading time for %1$s</string>
+    <string name="session_date_value">Date: %1$s</string>
+    <string name="manual_session_add_hint">If that day already has a record, this time will be added to its total.</string>
+    <string name="session_duration_label">Reading time</string>
+    <string name="session_hours">Hours</string>
+    <string name="session_minutes">Minutes</string>
+    <string name="session_saved">Reading time added</string>
+    <string name="session_updated">Reading time updated</string>
+    <string name="session_invalid_duration">Enter a duration from 1 minute to 99 h 59 min.</string>
+    <string name="session_duration_input_hint">Scroll to adjust or tap the centered value to type it. The duration must be above zero.</string>
 
     <!-- Registry -->
     <string name="registry_title">Reading Log</string>
@@ -521,6 +532,10 @@
     <string name="progress_unit_label">Progress unit</string>
     <string name="daily_reading_not_found">Register not found</string>
     <string name="error_update_daily_reading">Error updating the register</string>
+    <string name="reading_history">Reading history</string>
+    <string name="last_session">Last session:</string>
+    <string name="last_session_summary">%1$s · %2$s</string>
+    <string name="add_session">Add session</string>
     <plurals name="stats_streak_active">
         <item quantity="one">%d day in a row</item>
         <item quantity="other">%d days in a row</item>

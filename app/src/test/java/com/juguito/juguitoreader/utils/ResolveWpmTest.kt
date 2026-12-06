@@ -28,7 +28,7 @@ class ResolveWpmTest {
         assertThat(resolveWpm(sessions)).isEqualTo(266)
     }
 
-    private fun session(timeSpentMillis: Int, readingSpeed: Int) = DailyReading(
+    private fun session(timeSpentMillis: Long, readingSpeed: Int) = DailyReading(
         bookId = 1,
         date = "2026-01-01",
         timeSpentMillis = timeSpentMillis,

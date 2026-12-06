@@ -23,6 +23,8 @@ sealed interface ReaderEvent {
     data class OnReportWordsRead(val words: Int, val chapterIndex: Int = -1): ReaderEvent
     data class OnChapterWordsBaseline(val words: Int, val chapterIndex: Int = -1): ReaderEvent
     data class OnDeleteDailyReading(val bookId: Int, val date: String): ReaderEvent
+    data class OnAddManualDailyReading(val date: String, val durationMillis: Long): ReaderEvent
+    data class OnEditDailyReading(val date: String, val totalMillis: Long): ReaderEvent
 
     data class OnOpenNote(val id: Int): ReaderEvent
     data object OnCloseNote: ReaderEvent

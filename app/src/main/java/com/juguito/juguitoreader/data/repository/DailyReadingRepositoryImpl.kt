@@ -42,6 +42,12 @@ class DailyReadingRepositoryImpl @Inject constructor(
         return dailyReadingDAO.insert(dailyReading.toEntity())
     }
 
+    override suspend fun addManualDailyReading(dailyReading: DailyReading) {
+        database.withTransaction {
+            insertOrAddElapsedTime(dailyReading)
+        }
+    }
+
     override suspend fun savePhysicalReadingSession(dailyReading: DailyReading, progress: ReadingProgress?) {
         database.withTransaction {
             val bookId = dailyReading.bookId
@@ -50,10 +56,7 @@ class DailyReadingRepositoryImpl @Inject constructor(
             }
 
             if (dailyReading.timeSpentMillis > 0) {
-                val inserted = dailyReadingDAO.insertIfMissing(dailyReading.toEntity())
-                if (inserted == -1L) {
-                    dailyReadingDAO.addElapsedTime(bookId, dailyReading.date, dailyReading.timeSpentMillis)
-                }
+                insertOrAddElapsedTime(dailyReading)
             }
 
             if (progress != null) {
@@ -76,8 +79,19 @@ class DailyReadingRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun updateDailyReading(bookId: Int, date: String, totalMillis: Int): Boolean {
+    override suspend fun updateDailyReading(bookId: Int, date: String, totalMillis: Long): Boolean {
         return dailyReadingDAO.updateReadingTime(bookId, date, totalMillis) > 0
+    }
+
+    private suspend fun insertOrAddElapsedTime(dailyReading: DailyReading) {
+        val inserted = dailyReadingDAO.insertIfMissing(dailyReading.toEntity())
+        if (inserted == -1L) {
+            dailyReadingDAO.addElapsedTime(
+                dailyReading.bookId,
+                dailyReading.date,
+                dailyReading.timeSpentMillis
+            )
+        }
     }
 
     override suspend fun deleteBookDailyReadings(bookId: Int) {

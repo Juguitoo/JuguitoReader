@@ -29,12 +29,16 @@ sealed interface BookDetailEvent {
     data class OnProgressUnitChangeRequested(val unit: ProgressUnit): BookDetailEvent
     data class OnTotalValueChanged(val totalValue: Int): BookDetailEvent
     data class OnCurrentValueChanged(val currentValue: Int): BookDetailEvent
+    data class OnDeleteDailySession(val date: String): BookDetailEvent
+    data class OnAddDailySession(val date: String, val durationMillis: Long): BookDetailEvent
+    data class OnEditDailySession(val date: String, val totalMillis: Long): BookDetailEvent
     data object OnCurrentValueIncremented: BookDetailEvent
     data object OnCurrentValueDecremented: BookDetailEvent
     data object OnSaveClick: BookDetailEvent
     data object OnConfirmProgressUnitChange: BookDetailEvent
     data object OnCancelProgressUnitChange: BookDetailEvent
     data object OnStartReadingProgress: BookDetailEvent
+    data object OnToggleSessionsDialog: BookDetailEvent
     data object OnDeleteClick: BookDetailEvent
     data object OnDiscard: BookDetailEvent
     data object OnFlushJournal: BookDetailEvent

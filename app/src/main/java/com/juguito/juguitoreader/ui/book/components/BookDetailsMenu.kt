@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -70,6 +71,16 @@ fun BookDetailsMenu(
                         onEvent(BookDetailEvent.OnEditModeChanged(true))
                     },
                     tint = MaterialTheme.colorScheme.primary
+                )
+
+                BookDetailsMenuItem(
+                    icon = Icons.Default.Schedule,
+                    text = stringResource(R.string.reading_history),
+                    onClick = {
+                        onDismiss()
+                        onEvent(BookDetailEvent.OnToggleSessionsDialog)
+                    },
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 BookDetailsMenuItem(

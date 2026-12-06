@@ -17,6 +17,10 @@ import com.juguito.juguitoreader.domain.usecase.book.DeleteBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.GetBookByIdUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateFavouriteUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.AddManualDailyReadingUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.DeleteBookDailyReadingUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.GetBookDailyReadingsUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.UpdateDailyReadingUseCase
 import com.juguito.juguitoreader.domain.usecase.folder.GetFoldersUseCase
 import com.juguito.juguitoreader.domain.usecase.genre.GetGenresUseCase
 import com.juguito.juguitoreader.domain.usecase.readingProgress.AddReadingProgressUseCase
@@ -49,6 +53,10 @@ import kotlin.time.Duration.Companion.milliseconds
 class BookDetailViewModel @Inject constructor(
     private val application: Application,
     private val getBookByIdUseCase: GetBookByIdUseCase,
+    private val getBookDailyReadingsUseCase: GetBookDailyReadingsUseCase,
+    private val addManualDailyReadingUseCase: AddManualDailyReadingUseCase,
+    private val updateDailyReadingUseCase: UpdateDailyReadingUseCase,
+    private val deleteBookDailyReadingUseCase: DeleteBookDailyReadingUseCase,
     private val updateBookUseCase: UpdateBookUseCase,
     private val updateFavouriteUseCase: UpdateFavouriteUseCase,
     private val updateReadingProgressUseCase: UpdateReadingProgressUseCase,
@@ -71,6 +79,7 @@ class BookDetailViewModel @Inject constructor(
 
     private val persistMutex = Mutex()
     private var commentDebounceJob: Job? = null
+    private var dailyReadingsJob: Job? = null
     private var persistedReadingProgress: ReadingProgress? = null
     private var readingProgressRevision = 0L
 
@@ -99,11 +108,13 @@ class BookDetailViewModel @Inject constructor(
     }
 
     fun loadBook() {
+        dailyReadingsJob?.cancel()
         viewModelScope.launch {
             _uiState.value = BookDetailUiState.Loading
             runCatching {
                 getBookByIdUseCase(bookId)
             }.onSuccess { book ->
+
                 if (book != null) {
                     persistedReadingProgress = book.readingProgress
                     _uiState.value = BookDetailUiState.Success(
@@ -118,6 +129,7 @@ class BookDetailViewModel @Inject constructor(
                         availableFolders = availableFolders,
                         availableGenres = availableGenres
                     )
+                    observeDailyReadings(book.id)
                 } else {
                     _uiState.value = BookDetailUiState.Error(StringResource(R.string.error_book_not_found).asString(application))
                 }
@@ -125,6 +137,17 @@ class BookDetailViewModel @Inject constructor(
                 exception.printStackTrace()
                 _uiState.value = BookDetailUiState.Error(StringResource(R.string.error_loading_data).asString(application))
             }
+        }
+    }
+
+    private fun observeDailyReadings(id: Int) {
+        dailyReadingsJob?.cancel()
+        dailyReadingsJob = viewModelScope.launch {
+            getBookDailyReadingsUseCase(id)
+                .catch { error -> _effect.send(ShowSnackbar(error.asUiText())) }
+                .collect { sessions ->
+                    updateSuccessState { it.copy(dailySessions = sessions) }
+                }
         }
     }
 
@@ -280,6 +303,30 @@ class BookDetailViewModel @Inject constructor(
             }
             is BookDetailEvent.OnTotalValueChanged -> {
                 updateTotalProgressValue(event.totalValue)
+            }
+
+            is BookDetailEvent.OnDeleteDailySession -> {
+                viewModelScope.launch {
+                    deleteBookDailyReadingUseCase(bookId, event.date)
+                        .onFailure { _effect.send(ShowSnackbar(it.asUiText())) }
+                }
+            }
+            is BookDetailEvent.OnAddDailySession -> {
+                viewModelScope.launch {
+                    addManualDailyReadingUseCase(bookId, event.date, event.durationMillis)
+                        .onFailure { _effect.send(ShowSnackbar(it.asUiText())) }
+                        .onSuccess { _effect.send(ShowSnackbar(StringResource(R.string.session_saved))) }
+                }
+            }
+            is BookDetailEvent.OnEditDailySession -> {
+                viewModelScope.launch {
+                    updateDailyReadingUseCase(bookId, event.date, event.totalMillis)
+                        .onFailure { _effect.send(ShowSnackbar(it.asUiText())) }
+                        .onSuccess { _effect.send(ShowSnackbar(StringResource(R.string.session_updated))) }
+                }
+            }
+            BookDetailEvent.OnToggleSessionsDialog -> {
+                updateSuccessState { it.copy(showSessionsDialog = !it.showSessionsDialog) }
             }
         }
     }

@@ -23,8 +23,10 @@ import com.juguito.juguitoreader.domain.usecase.bookmark.GetBookBookmarksUseCase
 import com.juguito.juguitoreader.domain.usecase.bookmark.NewBookmark
 import com.juguito.juguitoreader.domain.usecase.bookmark.UpdateBookmarkUseCase
 import com.juguito.juguitoreader.domain.usecase.dailyReading.AddDailyReadingUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.AddManualDailyReadingUseCase
 import com.juguito.juguitoreader.domain.usecase.dailyReading.DeleteBookDailyReadingUseCase
 import com.juguito.juguitoreader.domain.usecase.dailyReading.GetBookDailyReadingsUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.UpdateDailyReadingUseCase
 import com.juguito.juguitoreader.domain.usecase.reader.ParseEpubUseCase
 import com.juguito.juguitoreader.domain.usecase.readingProgress.AddReadingProgressUseCase
 import com.juguito.juguitoreader.domain.usecase.readingProgress.GetReadingProgressByIdUseCase
@@ -67,6 +69,8 @@ class ReaderViewModelTest {
     private val updateReadingProgressUseCase = mockk<UpdateReadingProgressUseCase>()
     private val addReadingProgressUseCase = mockk<AddReadingProgressUseCase>()
     private val addDailyReadingUseCase = mockk<AddDailyReadingUseCase>()
+    private val addManualDailyReadingUseCase = mockk<AddManualDailyReadingUseCase>()
+    private val updateDailyReadingUseCase = mockk<UpdateDailyReadingUseCase>()
     private val addBookmarkUseCase = mockk<AddBookmarkUseCase>()
     private val updateBookmarkUseCase = mockk<UpdateBookmarkUseCase>()
     private val deleteBookDailyReadingUseCase = mockk<DeleteBookDailyReadingUseCase>()
@@ -93,6 +97,8 @@ class ReaderViewModelTest {
         coEvery { updateReadingProgressUseCase(any()) } returns Result.success(Unit)
         coEvery { addReadingProgressUseCase(any()) } returns Result.success(Unit)
         coEvery { addDailyReadingUseCase(any()) } returns Result.success(Unit)
+        coEvery { addManualDailyReadingUseCase(any(), any(), any()) } returns Result.success(Unit)
+        coEvery { updateDailyReadingUseCase(any(), any(), any()) } returns Result.success(Unit)
         coEvery { deleteBookDailyReadingUseCase(any(), any()) } returns Result.success(Unit)
         coEvery { updateBookUseCase(any()) } returns Result.success(Unit)
         coEvery { getBookDailyReadingsUseCase(any()) } returns flowOf(listOf(DailyReading(1, "0000-00-00", 300, 10f, readingSpeed = 0)))
@@ -111,6 +117,8 @@ class ReaderViewModelTest {
         getBookBookmarksUseCase,
         addReadingProgressUseCase,
         addDailyReadingUseCase,
+        addManualDailyReadingUseCase,
+        updateDailyReadingUseCase,
         addBookmarkUseCase,
         updateReadingProgressUseCase,
         updateBookmarkUseCase,

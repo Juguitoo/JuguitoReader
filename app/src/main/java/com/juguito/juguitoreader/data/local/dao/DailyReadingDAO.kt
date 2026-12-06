@@ -21,14 +21,18 @@ interface DailyReadingDAO {
         SET time_spent_millis = :totalMillis
         WHERE book_id = :bookId AND date = :date
     """)
-    suspend fun updateReadingTime(bookId: Int, date: String, totalMillis: Int): Int
+    suspend fun updateReadingTime(bookId: Int, date: String, totalMillis: Long): Int
 
     @Query("""
         UPDATE daily_reading
-        SET time_spent_millis = MIN(time_spent_millis + :elapsedMillis, 2147483647)
+        SET time_spent_millis = CASE
+            WHEN :elapsedMillis > 0 AND time_spent_millis > 9223372036854775807 - :elapsedMillis
+            THEN 9223372036854775807
+            ELSE time_spent_millis + :elapsedMillis
+        END
         WHERE book_id = :bookId AND date = :date
     """)
-    suspend fun addElapsedTime(bookId: Int, date: String, elapsedMillis: Int)
+    suspend fun addElapsedTime(bookId: Int, date: String, elapsedMillis: Long)
 
     @Query("SELECT * FROM daily_reading WHERE book_id = :bookId")
     fun getAllBookDailyReadings(bookId: Int): Flow<List<DailyReadingEntity>>

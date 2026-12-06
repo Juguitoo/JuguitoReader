@@ -34,7 +34,7 @@ class AddPhysicalReadingSessionUseCase @Inject constructor(
                 DailyReading(
                     bookId = bookId,
                     date = date.toString(),
-                    timeSpentMillis = elapsedMillis.coerceIn(0, Int.MAX_VALUE.toLong()).toInt(),
+                    timeSpentMillis = elapsedMillis.coerceAtLeast(0L),
                     reachedPercentage = 0f,
                     readingSpeed = 0
                 ),

@@ -23,7 +23,7 @@ import androidx.room.Index
 data class DailyReadingEntity (
     @ColumnInfo(name = "book_id") val bookId: Int,
     val date: String,
-    @ColumnInfo(name = "time_spent_millis") val timeSpentMillis: Int,
+    @ColumnInfo(name = "time_spent_millis") val timeSpentMillis: Long,
     @ColumnInfo(name = "reached_percentage") val reachedPercentage: Float,
     @ColumnInfo(name = "reading_speed") val readingSpeed: Int
 )

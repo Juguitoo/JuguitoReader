@@ -22,19 +22,19 @@ class UpdateDailyReadingUseCaseTest {
 
     @Test
     fun `invoke updates the total time for the requested book and date`() = runTest {
-        coEvery { repository.updateDailyReading(7, "2026-12-06", 900_000) } returns true
+        coEvery { repository.updateDailyReading(7, "2026-12-06", 900_000L) } returns true
 
-        val result = useCase(7, "2026-12-06", 900_000)
+        val result = useCase(7, "2026-12-06", 900_000L)
 
         assertThat(result.isSuccess).isTrue()
-        coVerify(exactly = 1) { repository.updateDailyReading(7, "2026-12-06", 900_000) }
+        coVerify(exactly = 1) { repository.updateDailyReading(7, "2026-12-06", 900_000L) }
     }
 
     @Test
     fun `invoke returns not found when no row was updated`() = runTest {
-        coEvery { repository.updateDailyReading(7, "2026-12-06", 900_000) } returns false
+        coEvery { repository.updateDailyReading(7, "2026-12-06", 900_000L) } returns false
 
-        val result = useCase(7, "2026-12-06", 900_000)
+        val result = useCase(7, "2026-12-06", 900_000L)
 
         assertThat(result.isFailure).isTrue()
         assertThat((result.exceptionOrNull() as JuguitoException).resId)
@@ -43,10 +43,10 @@ class UpdateDailyReadingUseCaseTest {
 
     @Test
     fun `invoke returns update error when repository throws`() = runTest {
-        coEvery { repository.updateDailyReading(7, "2026-12-06", 900_000) } throws
+        coEvery { repository.updateDailyReading(7, "2026-12-06", 900_000L) } throws
             IllegalStateException("database error")
 
-        val result = useCase(7, "2026-12-06", 900_000)
+        val result = useCase(7, "2026-12-06", 900_000L)
 
         assertThat(result.isFailure).isTrue()
         assertThat((result.exceptionOrNull() as JuguitoException).resId)

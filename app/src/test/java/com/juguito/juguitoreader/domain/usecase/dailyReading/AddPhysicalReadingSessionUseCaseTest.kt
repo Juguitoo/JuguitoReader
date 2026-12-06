@@ -27,7 +27,7 @@ class AddPhysicalReadingSessionUseCaseTest {
         coVerify(exactly = 1) {
             repository.savePhysicalReadingSession(
                 match {
-                    it.bookId == 5 && it.date == "2026-12-04" && it.timeSpentMillis == 90_750 &&
+                    it.bookId == 5 && it.date == "2026-12-04" && it.timeSpentMillis == 90_750L &&
                         it.reachedPercentage == 0f && it.readingSpeed == 0
                 },
                 null

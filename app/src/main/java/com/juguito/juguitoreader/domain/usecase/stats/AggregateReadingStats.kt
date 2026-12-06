@@ -139,7 +139,7 @@ private fun previousSliceMinutes(
 
 private fun minutesByDay(readings: List<DailyReading>): Map<LocalDate, Int> {
     return readings.groupBy { LocalDate.parse(it.date) }.mapValues { (_, day) ->
-        val millis = day.sumOf { it.timeSpentMillis.toLong() }
+        val millis = day.sumOf { it.timeSpentMillis }
         ceil(millis / 60_000.0).toInt()
     }
 }
@@ -174,8 +174,8 @@ private fun readingMinutes(
 private fun readingAverageVelocity(dailyReadings: List<DailyReading>, physicalBookIds: Set<Int>): Int {
     val counted = dailyReadings.filter { it.timeSpentMillis > 0 && it.bookId !in physicalBookIds }
     if (counted.isEmpty()) return 0
-    val sumVelocity = counted.sumOf { it.readingSpeed.toLong() * it.timeSpentMillis.toLong() }
-    val sumTimes = counted.sumOf { it.timeSpentMillis.toLong() }
+    val sumVelocity = counted.sumOf { it.readingSpeed.toLong() * it.timeSpentMillis }
+    val sumTimes = counted.sumOf { it.timeSpentMillis }
     return (sumVelocity / sumTimes).toInt()
 }
 

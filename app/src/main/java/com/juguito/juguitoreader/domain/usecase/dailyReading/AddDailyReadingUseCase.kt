@@ -15,7 +15,7 @@ class AddDailyReadingUseCase @Inject constructor(
 
         val dailyReadingToSave = if (todayDailyReading != null) {
             val newVelocity =
-                (((todayDailyReading.readingSpeed.toLong() * todayDailyReading.timeSpentMillis.toLong()) + (dailyReading.readingSpeed.toLong() * dailyReading.timeSpentMillis.toLong())) / (todayDailyReading.timeSpentMillis.toLong() + dailyReading.timeSpentMillis.toLong())).toInt()
+                (((todayDailyReading.readingSpeed.toLong() * todayDailyReading.timeSpentMillis) + (dailyReading.readingSpeed.toLong() * dailyReading.timeSpentMillis)) / (todayDailyReading.timeSpentMillis + dailyReading.timeSpentMillis)).toInt()
             dailyReading.copy(
                 timeSpentMillis = dailyReading.timeSpentMillis + todayDailyReading.timeSpentMillis,
                 readingSpeed = newVelocity

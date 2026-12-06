@@ -21,8 +21,10 @@ import com.juguito.juguitoreader.domain.usecase.bookmark.GetBookBookmarksUseCase
 import com.juguito.juguitoreader.domain.usecase.bookmark.NewBookmark
 import com.juguito.juguitoreader.domain.usecase.bookmark.UpdateBookmarkUseCase
 import com.juguito.juguitoreader.domain.usecase.dailyReading.AddDailyReadingUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.AddManualDailyReadingUseCase
 import com.juguito.juguitoreader.domain.usecase.dailyReading.DeleteBookDailyReadingUseCase
 import com.juguito.juguitoreader.domain.usecase.dailyReading.GetBookDailyReadingsUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.UpdateDailyReadingUseCase
 import com.juguito.juguitoreader.domain.usecase.reader.ParseEpubUseCase
 import com.juguito.juguitoreader.domain.usecase.readingProgress.AddReadingProgressUseCase
 import com.juguito.juguitoreader.domain.usecase.readingProgress.GetReadingProgressByIdUseCase
@@ -78,6 +80,8 @@ class ReaderViewModel @Inject constructor(
     private val getBookBookmarksUseCase: GetBookBookmarksUseCase,
     private val addReadingProgressUseCase: AddReadingProgressUseCase,
     private val addDailyReadingUseCase: AddDailyReadingUseCase,
+    private val addManualDailyReadingUseCase: AddManualDailyReadingUseCase,
+    private val updateDailyReadingUseCase: UpdateDailyReadingUseCase,
     private val addBookmarkUseCase: AddBookmarkUseCase,
     private val updateReadingProgressUseCase: UpdateReadingProgressUseCase,
     private val updateBookmarkUseCase: UpdateBookmarkUseCase,
@@ -292,6 +296,20 @@ class ReaderViewModel @Inject constructor(
                 viewModelScope.launch {
                     deleteBookDailyReadingUseCase(currentState.book.id, event.date)
                         .onFailure { _effect.send(ShowSnackbar(it.asUiText())) }
+                }
+            }
+            is ReaderEvent.OnAddManualDailyReading -> {
+                viewModelScope.launch {
+                    addManualDailyReadingUseCase(currentState.book.id, event.date, event.durationMillis)
+                        .onFailure { _effect.send(ShowSnackbar(it.asUiText())) }
+                        .onSuccess { _effect.send(ShowSnackbar(UiText.StringResource(R.string.session_saved))) }
+                }
+            }
+            is ReaderEvent.OnEditDailyReading -> {
+                viewModelScope.launch {
+                    updateDailyReadingUseCase(currentState.book.id, event.date, event.totalMillis)
+                        .onFailure { _effect.send(ShowSnackbar(it.asUiText())) }
+                        .onSuccess { _effect.send(ShowSnackbar(UiText.StringResource(R.string.session_updated))) }
                 }
             }
             is ReaderEvent.OnAddBookmark -> addBookmark(currentState, event.bookmark)
@@ -572,7 +590,7 @@ class ReaderViewModel @Inject constructor(
         val dailyReading = DailyReading(
             bookId = currentState.book.id,
             date = LocalDate.now().toString(),
-            timeSpentMillis = sessionDuration.toInt(),
+            timeSpentMillis = sessionDuration,
             reachedPercentage = currentState.readingProgress.percentage?.toFloat() ?: 0f,
             readingSpeed = (currentState.accumulatedReadWords / sessionMinutes).toInt()
         )

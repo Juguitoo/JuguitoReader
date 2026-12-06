@@ -6,9 +6,9 @@ private const val FALLBACK_WPM = 250
 private const val MIN_HISTORY_MILLIS = 5 * 60_000L
 
 fun resolveWpm(sessions: List<DailyReading>): Int {
-    val totalMillis = sessions.sumOf { it.timeSpentMillis.toLong() }
+    val totalMillis = sessions.sumOf { it.timeSpentMillis }
     if (totalMillis < MIN_HISTORY_MILLIS) return FALLBACK_WPM
 
-    val weighted = sessions.sumOf { it.readingSpeed.toLong() * it.timeSpentMillis.toLong() }
+    val weighted = sessions.sumOf { it.readingSpeed.toLong() * it.timeSpentMillis }
     return (weighted / totalMillis).toInt().coerceAtLeast(1)
 }

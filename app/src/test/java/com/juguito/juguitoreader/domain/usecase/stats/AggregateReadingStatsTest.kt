@@ -395,7 +395,7 @@ class AggregateReadingStatsTest {
     private fun session(
         bookId: Int,
         date: LocalDate,
-        millis: Int = 60_000,
+        millis: Long = 60_000L,
         speed: Int = 200,
     ) = DailyReading(
         bookId = bookId,

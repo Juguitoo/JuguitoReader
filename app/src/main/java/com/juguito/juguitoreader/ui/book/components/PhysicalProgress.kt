@@ -52,7 +52,7 @@ import com.juguito.juguitoreader.ui.book.detail.BookDetailUiState
 import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 
 @Composable
-fun BookDetailPhysicalProgress(
+fun PhysicalProgress(
     state: BookDetailUiState.Success,
     onEvent: (BookDetailEvent) -> Unit,
     modifier: Modifier = Modifier

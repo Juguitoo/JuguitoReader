@@ -7,6 +7,8 @@ import com.google.common.truth.Truth.assertThat
 import com.juguito.juguitoreader.data.local.JuguitoReaderDatabase
 import com.juguito.juguitoreader.data.local.entity.BookEntity
 import com.juguito.juguitoreader.data.local.entity.DailyReadingEntity
+import com.juguito.juguitoreader.data.repository.DailyReadingRepositoryImpl
+import com.juguito.juguitoreader.domain.model.DailyReading
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -17,6 +19,7 @@ import org.junit.runner.RunWith
 class DailyReadingDAOTest {
     private lateinit var database: JuguitoReaderDatabase
     private lateinit var dao: DailyReadingDAO
+    private lateinit var repository: DailyReadingRepositoryImpl
 
     @Before
     fun setup() {
@@ -25,6 +28,12 @@ class DailyReadingDAOTest {
             JuguitoReaderDatabase::class.java
         ).build()
         dao = database.dailyReadingDAO
+        repository = DailyReadingRepositoryImpl(
+            dao,
+            database,
+            database.bookDAO,
+            database.readingProgressDAO
+        )
         runBlocking {
             database.bookDAO.insertBook(
                 BookEntity(id = 1, title = "Book", author = "Author", isPhysical = false, createdAt = 0L)
@@ -74,5 +83,21 @@ class DailyReadingDAOTest {
 
         assertThat(updatedRows).isEqualTo(0)
         assertThat(existing?.timeSpentMillis).isEqualTo(300_000)
+    }
+
+    @Test
+    fun addManualDailyReadingAddsTimeToExistingDateAndPreservesDigitalMetrics() = runBlocking {
+        repository.saveDailyReading(
+            DailyReading(1, "2026-12-06", 300_000, 42f, 235)
+        )
+
+        repository.addManualDailyReading(
+            DailyReading(1, "2026-12-06", 3_600_000, 0f, 0)
+        )
+
+        val reading = repository.getDailyReadingByIdAndDate(1, "2026-12-06")
+        assertThat(reading?.timeSpentMillis).isEqualTo(3_900_000L)
+        assertThat(reading?.reachedPercentage).isEqualTo(42f)
+        assertThat(reading?.readingSpeed).isEqualTo(235)
     }
 }

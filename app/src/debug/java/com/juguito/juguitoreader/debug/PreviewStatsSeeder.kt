@@ -113,7 +113,7 @@ class PreviewStatsSeeder @Inject constructor(
             DailyReading(
                 bookId = bookId,
                 date = day.toString(),
-                timeSpentMillis = minutes * 60_000,
+                timeSpentMillis = minutes * 60_000L,
                 reachedPercentage = 35f,
                 readingSpeed = speed,
             )

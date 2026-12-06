@@ -71,7 +71,7 @@ import com.juguito.juguitoreader.ui.reader.components.EpubWebView
 import com.juguito.juguitoreader.ui.reader.components.OverscrollIndicators
 import com.juguito.juguitoreader.ui.reader.components.ReaderControls
 import com.juguito.juguitoreader.ui.reader.components.ReaderFooter
-import com.juguito.juguitoreader.ui.reader.components.ReadingSessionsSheet
+import com.juguito.juguitoreader.ui.readingactivity.components.ReadingSessionsSheet
 import com.juguito.juguitoreader.ui.reader.guide.ReaderGuideDialog
 import com.juguito.juguitoreader.ui.reader.guide.ReaderGuideEvent
 import com.juguito.juguitoreader.ui.reader.guide.ReaderGuideUiState
@@ -301,12 +301,25 @@ fun ReaderContent(
 
             ReaderFooter(
                 state = currentState.value,
-                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp)
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
             )
 
             val readerState = currentState.value
             if (state.showStatusPrompt) ChangeStatusPromptDialog(onEvent)
-            if (state.showSessionsDialog) ReadingSessionsSheet(state = readerState, onEvent = onEvent)
+            if (state.showSessionsDialog) {
+                val sessions = state.bookSessions
+                ReadingSessionsSheet(
+                    sessions = sessions,
+                    showDigitalMetrics = true,
+                    onDismiss = { onEvent(ReaderEvent.OnToggleSessionsDialog) },
+                    onDelete = { date -> onEvent(ReaderEvent.OnDeleteDailyReading(state.book.id, date)) },
+                    onAdd = { date, millis -> onEvent(ReaderEvent.OnAddManualDailyReading(date, millis)) },
+                    onEdit = { session, millis -> onEvent(ReaderEvent.OnEditDailyReading(session.date, millis)) }
+                )
+            }
             if (readerState.showBookmarkList) BookmarksSheet(state = readerState, onEvent = onEvent)
             if (!readerState.showBookmarkList && readerState.openImageId != null) {
                 PinnedImageViewer(

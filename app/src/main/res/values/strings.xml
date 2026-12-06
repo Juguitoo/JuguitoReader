@@ -127,14 +127,25 @@
     <string name="yes_change">Sí, cambiar</string>
     <string name="keep_same">Dejar igual</string>
     <string name="your_reading_sessions">Tus sesiones de lectura</string>
-    <string name="daily_progress_message">Progreso diario registrado en este libro.</string>
-    <string name="no_sessions_saved">Aún no hay sesiones guardadas. Vuelve a visitarlo cuando termines de leer hoy.</string>
+    <string name="daily_progress_message">Cada fila guarda el tiempo total de lectura de un día.</string>
+    <string name="no_sessions_saved">Aún no hay días de lectura registrados.</string>
     <string name="delete_daily_reading_title">Eliminar día</string>
     <string name="delete_daily_reading_confirmation">Se eliminará el día %1$s de este libro. El punto de lectura no cambia y no se puede deshacer.</string>
     <string name="delete_daily_reading_cd">Eliminar el día %1$s</string>
     <string name="session_duration_minutes">%d min</string>
     <string name="session_duration_hours">%d h</string>
-    <string name="session_duration_hours_minutes">%d h %d min</string>
+    <string name="session_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="edit_session">Editar tiempo de lectura</string>
+    <string name="edit_session_cd">Editar tiempo de lectura del %1$s</string>
+    <string name="session_date_value">Fecha: %1$s</string>
+    <string name="manual_session_add_hint">Si ya existe un registro para ese día, el tiempo se sumará al total.</string>
+    <string name="session_duration_label">Tiempo de lectura</string>
+    <string name="session_hours">Horas</string>
+    <string name="session_minutes">Minutos</string>
+    <string name="session_saved">Tiempo de lectura añadido</string>
+    <string name="session_updated">Tiempo de lectura actualizado</string>
+    <string name="session_invalid_duration">Introduce un tiempo entre 1 minuto y 99 h 59 min.</string>
+    <string name="session_duration_input_hint">Desliza para ajustar o pulsa el valor central para escribirlo. El tiempo debe ser mayor que cero.</string>
 
     <!-- Registry -->
     <string name="registry_title">Registro</string>
@@ -523,6 +534,10 @@
     <string name="progress_unit_label">Unidad del progreso</string>
     <string name="daily_reading_not_found">Registro no encontrado</string>
     <string name="error_update_daily_reading">Error al actualizar el registro</string>
+    <string name="reading_history">Historial de lectura</string>
+    <string name="last_session">Última sesión:</string>
+    <string name="last_session_summary">%1$s · %2$s</string>
+    <string name="add_session">Añadir sesión</string>
     <plurals name="stats_streak_active">
         <item quantity="one">Llevas %d día seguido</item>
         <item quantity="other">Llevas %d días seguidos</item>

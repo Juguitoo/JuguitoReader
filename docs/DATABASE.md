@@ -43,13 +43,13 @@ books (1) ──────< book_folders >────── (N) folders
 | `book_folders`     | Junction M:N libro ↔ carpeta (FK CASCADE ambos lados)                            |
 | `book_genres`      | Junction M:N libro ↔ género (FK CASCADE ambos lados)                             |
 | `reading_progress` | Unidad y valores del progreso, scroll y última lectura |
-| `daily_reading`    | Sesiones diarias: tiempo, % alcanzado, WPM (`reading_speed`)                     |
+| `daily_reading`    | Un total por libro y fecha: duración en milisegundos, % alcanzado y WPM             |
 | `bookmark`         | Marcas del EPUB: posición, subrayado y nota. Ancla de texto o `image_src`       |
 
 
 
 
-El cronómetro de los libros físicos acumula milisegundos en `daily_reading` por libro y fecha. Conserva el porcentaje y la velocidad de las filas existentes. Si se registra progreso al finalizar, la actualización de `reading_progress` se confirma en la misma transacción.
+`daily_reading` guarda una fila por libro y fecha. La duración es `Long` en Kotlin (`INTEGER` en SQLite). El cronómetro físico y el registro manual acumulan tiempo sin borrar el porcentaje ni la velocidad de una fila existente; la edición del tiempo actualiza solo esa columna. Si se registra progreso físico al finalizar el cronómetro, la actualización de `reading_progress` se confirma en la misma transacción. El tipo de la columna SQLite no cambió y no requiere migración.
 
 ## Type converters
 

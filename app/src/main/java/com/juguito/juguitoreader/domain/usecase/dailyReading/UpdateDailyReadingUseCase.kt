@@ -8,7 +8,11 @@ import javax.inject.Inject
 class UpdateDailyReadingUseCase @Inject constructor(
     private val repository: DailyReadingRepository
 ) {
-    suspend operator fun invoke(bookId: Int, date: String, totalMillis: Int): Result<Unit> {
+    suspend operator fun invoke(bookId: Int, date: String, totalMillis: Long): Result<Unit> {
+        if (totalMillis <= 0L) {
+            return Result.failure(JuguitoException(R.string.session_invalid_duration))
+        }
+
         return try {
             val result = repository.updateDailyReading(bookId, date, totalMillis)
             if (result) {

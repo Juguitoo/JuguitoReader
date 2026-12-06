@@ -18,6 +18,10 @@ import com.juguito.juguitoreader.domain.usecase.book.DeleteBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.GetBookByIdUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateFavouriteUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.AddManualDailyReadingUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.DeleteBookDailyReadingUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.GetBookDailyReadingsUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.UpdateDailyReadingUseCase
 import com.juguito.juguitoreader.domain.usecase.folder.GetFoldersUseCase
 import com.juguito.juguitoreader.domain.usecase.genre.GetGenresUseCase
 import com.juguito.juguitoreader.domain.usecase.readingProgress.AddReadingProgressUseCase
@@ -61,6 +65,10 @@ class BookDetailViewModelTest {
     private lateinit var viewModel: BookDetailViewModel
     private val application = mockk<Application>(relaxed = true)
     private val getBookByIdUseCase = mockk<GetBookByIdUseCase>()
+    private val getBookDailyReadingsUseCase = mockk<GetBookDailyReadingsUseCase>()
+    private val addManualDailyReadingUseCase = mockk<AddManualDailyReadingUseCase>()
+    private val updateDailyReadingUseCase = mockk<UpdateDailyReadingUseCase>()
+    private val deleteBookDailyReadingUseCase = mockk<DeleteBookDailyReadingUseCase>()
     private val updateBookUseCase = mockk<UpdateBookUseCase>()
     private val updateFavouriteUseCase = mockk<UpdateFavouriteUseCase>()
     private val updateReadingProgressUseCase = mockk<UpdateReadingProgressUseCase>()
@@ -87,6 +95,10 @@ class BookDetailViewModelTest {
 
         every { getFoldersUseCase() } returns flowOf(emptyList())
         every { getGenresUseCase() } returns flowOf(emptyList())
+        coEvery { getBookDailyReadingsUseCase(any()) } returns flowOf(emptyList())
+        coEvery { addManualDailyReadingUseCase(any(), any(), any()) } returns Result.success(Unit)
+        coEvery { updateDailyReadingUseCase(any(), any(), any()) } returns Result.success(Unit)
+        coEvery { deleteBookDailyReadingUseCase(any(), any()) } returns Result.success(Unit)
         coEvery { updateBookUseCase(any()) } returns Result.success(Unit)
         coEvery { updateFavouriteUseCase(any(), any()) } returns Unit
         coEvery { updateReadingProgressUseCase(any()) } returns Result.success(Unit)
@@ -101,6 +113,10 @@ class BookDetailViewModelTest {
         viewModel = BookDetailViewModel(
             application,
             getBookByIdUseCase,
+            getBookDailyReadingsUseCase,
+            addManualDailyReadingUseCase,
+            updateDailyReadingUseCase,
+            deleteBookDailyReadingUseCase,
             updateBookUseCase,
             updateFavouriteUseCase,
             updateReadingProgressUseCase,
