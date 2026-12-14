@@ -22,7 +22,7 @@ class SyncStatusRemovalMigrationTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val helper = FrameworkSQLiteOpenHelperFactory().create(
             SupportSQLiteOpenHelper.Configuration.builder(context)
-                .name("sync-status-removal-migration-test")
+                .name(null)
                 .callback(object : SupportSQLiteOpenHelper.Callback(11) {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         db.execSQL(

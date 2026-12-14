@@ -23,7 +23,7 @@ class BookmarkMigrationTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val helper = FrameworkSQLiteOpenHelperFactory().create(
             SupportSQLiteOpenHelper.Configuration.builder(context)
-                .name("bookmark-migration-13-14")
+                .name(null)
                 .callback(object : SupportSQLiteOpenHelper.Callback(13) {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         db.execSQL(

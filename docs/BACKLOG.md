@@ -15,11 +15,6 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
   - tipo: enhance
   - ref: tasks/UX-029.md
 
-- [ ] TAR-67 Lista TBR
-  - version: v1.3.1
-  - tipo: feat
-  - ref: tasks/TAR-67.md
-
 - [ ] TAR-72 Sistema de randomización de siguiente lectura en TBR
   - version: v1.3.1
   - tipo: feat

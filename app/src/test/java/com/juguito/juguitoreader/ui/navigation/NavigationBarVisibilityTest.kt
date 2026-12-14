@@ -8,6 +8,7 @@ class NavigationBarVisibilityTest {
     @Test
     fun `navigation bar shows on top-level destinations`() {
         assertThat(shouldShowNavigationBar("home")).isTrue()
+        assertThat(shouldShowNavigationBar("tbr")).isTrue()
         assertThat(shouldShowNavigationBar("registry")).isTrue()
         assertThat(shouldShowNavigationBar("library")).isTrue()
         assertThat(shouldShowNavigationBar("library?favourites={favourites}&status={status}")).isTrue()

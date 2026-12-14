@@ -9,6 +9,7 @@ import com.juguito.juguitoreader.data.local.dao.DailyReadingDAO
 import com.juguito.juguitoreader.data.local.dao.FolderDAO
 import com.juguito.juguitoreader.data.local.dao.GenreDAO
 import com.juguito.juguitoreader.data.local.dao.ReadingProgressDAO
+import com.juguito.juguitoreader.data.local.dao.TbrDAO
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -37,7 +38,9 @@ object DatabaseModule {
                 JuguitoReaderDatabase.MIGRATION_12_13,
                 JuguitoReaderDatabase.MIGRATION_13_14,
                 JuguitoReaderDatabase.MIGRATION_14_15,
-                JuguitoReaderDatabase.MIGRATION_15_16
+                JuguitoReaderDatabase.MIGRATION_15_16,
+                JuguitoReaderDatabase.MIGRATION_16_17,
+                JuguitoReaderDatabase.MIGRATION_17_18
             )
             .build()
     }
@@ -77,4 +80,8 @@ object DatabaseModule {
     fun provideBookmarkDao(database: JuguitoReaderDatabase): BookmarkDAO {
         return database.bookmarkDAO
     }
+
+    @Provides
+    @Singleton
+    fun provideTbrDao(database: JuguitoReaderDatabase): TbrDAO = database.tbrDAO
 }

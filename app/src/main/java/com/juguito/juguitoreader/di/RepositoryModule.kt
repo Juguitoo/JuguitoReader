@@ -8,6 +8,7 @@ import com.juguito.juguitoreader.data.repository.FolderRepositoryImpl
 import com.juguito.juguitoreader.data.repository.GenreRepositoryImpl
 import com.juguito.juguitoreader.data.repository.ReadingProgressRepositoryImpl
 import com.juguito.juguitoreader.data.repository.SettingsRepositoryImpl
+import com.juguito.juguitoreader.data.repository.TbrRepositoryImpl
 import com.juguito.juguitoreader.domain.repository.BackupRepository
 import com.juguito.juguitoreader.domain.repository.BookRepository
 import com.juguito.juguitoreader.domain.repository.BookmarkRepository
@@ -16,6 +17,7 @@ import com.juguito.juguitoreader.domain.repository.FolderRepository
 import com.juguito.juguitoreader.domain.repository.GenreRepository
 import com.juguito.juguitoreader.domain.repository.ReadingProgressRepository
 import com.juguito.juguitoreader.domain.repository.SettingsRepository
+import com.juguito.juguitoreader.domain.repository.TbrRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,6 +27,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds
+    @Singleton
+    abstract fun bindTbrRepository(implementation: TbrRepositoryImpl): TbrRepository
 
     @Binds
     @Singleton

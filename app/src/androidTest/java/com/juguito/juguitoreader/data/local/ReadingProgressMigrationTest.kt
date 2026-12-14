@@ -23,7 +23,7 @@ class ReadingProgressMigrationTest {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val helper = FrameworkSQLiteOpenHelperFactory().create(
             SupportSQLiteOpenHelper.Configuration.builder(context)
-                .name("reading-progress-migration-test")
+                .name(null)
                 .callback(object : SupportSQLiteOpenHelper.Callback(10) {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         db.execSQL(

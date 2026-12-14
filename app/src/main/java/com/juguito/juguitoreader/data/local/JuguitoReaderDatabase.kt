@@ -11,6 +11,7 @@ import com.juguito.juguitoreader.data.local.dao.DailyReadingDAO
 import com.juguito.juguitoreader.data.local.dao.FolderDAO
 import com.juguito.juguitoreader.data.local.dao.GenreDAO
 import com.juguito.juguitoreader.data.local.dao.ReadingProgressDAO
+import com.juguito.juguitoreader.data.local.dao.TbrDAO
 import com.juguito.juguitoreader.data.local.entity.BookEntity
 import com.juguito.juguitoreader.data.local.entity.FolderEntity
 import com.juguito.juguitoreader.data.local.entity.GenreEntity
@@ -19,6 +20,7 @@ import com.juguito.juguitoreader.data.local.entity.BookGenreCrossRef
 import com.juguito.juguitoreader.data.local.entity.BookmarkEntity
 import com.juguito.juguitoreader.data.local.entity.DailyReadingEntity
 import com.juguito.juguitoreader.data.local.entity.ReadingProgressEntity
+import com.juguito.juguitoreader.data.local.entity.TbrEntryEntity
 
 @Database(
     entities = [
@@ -29,9 +31,10 @@ import com.juguito.juguitoreader.data.local.entity.ReadingProgressEntity
         DailyReadingEntity::class,
         BookFolderCrossRef::class,
         BookGenreCrossRef::class,
-        BookmarkEntity::class
+        BookmarkEntity::class,
+        TbrEntryEntity::class
     ],
-    version = 16,
+    version = 18,
     exportSchema = true
 )
 
@@ -43,6 +46,7 @@ abstract class JuguitoReaderDatabase : RoomDatabase() {
     abstract val readingProgressDAO: ReadingProgressDAO
     abstract val dailyReadingDAO: DailyReadingDAO
     abstract val bookmarkDAO: BookmarkDAO
+    abstract val tbrDAO: TbrDAO
 
     companion object {
         val MIGRATION_6_7 = object : Migration(6, 7) {
@@ -297,6 +301,26 @@ abstract class JuguitoReaderDatabase : RoomDatabase() {
                     CREATE INDEX IF NOT EXISTS index_reading_progress_book_id
                     ON reading_progress(book_id)
                 """.trimIndent())
+            }
+        }
+
+        val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE tbr_entries (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        title TEXT NOT NULL,
+                        author TEXT NOT NULL,
+                        series TEXT NOT NULL,
+                        genre TEXT NOT NULL
+                    )
+                """.trimIndent())
+            }
+        }
+
+        val MIGRATION_17_18 = object : Migration(17, 18) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tbr_entries ADD COLUMN cover_name TEXT")
             }
         }
     }

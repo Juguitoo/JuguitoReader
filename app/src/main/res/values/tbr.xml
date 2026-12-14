@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tbr_label" translatable="false">TBR</string>
+    <string name="tbr_clear_cover">Quitar portada</string>
+    <string name="tbr_title">Quiero leer</string>
+    <string name="tbr_description">Lista independiente para apuntar libros que te gustaría leer sin añadirlos a la biblioteca.</string>
+    <string name="tbr_empty">Aún no tienes libros en tu lista.</string>
+    <string name="tbr_add">Añadir libro</string>
+    <string name="tbr_edit">Editar libro</string>
+    <string name="tbr_remove">Quitar de la lista</string>
+    <string name="tbr_remove_message">¿Quitar %1$s de la lista? Esto no afecta a la biblioteca.</string>
+    <string name="tbr_book_title">Título (obligatorio)</string>
+    <string name="tbr_author">Autor</string>
+    <string name="tbr_series">Saga</string>
+    <string name="tbr_genre">Género</string>
+    <string name="tbr_search">Buscar en la lista</string>
+    <string name="tbr_no_matches">No hay coincidencias.</string>
+    <string name="tbr_load_error">No se pudo cargar la lista.</string>
+    <string name="tbr_save_error">No se pudo guardar el libro.</string>
+    <string name="tbr_remove_error">No se pudo quitar el libro de la lista.</string>
+    <string name="tbr_saved">Libro guardado en Quiero leer.</string>
+    <string name="tbr_removed">Libro quitado de la lista.</string>
+</resources>

@@ -2,7 +2,7 @@
 
 ## Motor y configuración
 
-- **Room** 2.8.4, base de datos `juguito_db`, **versión 16**.
+- **Room** 2.8.4, base de datos `juguito_db`, **versión 18**.
 - Schemas exportados en `app/schemas/com.juguito.juguitoreader.data.local.JuguitoReaderDatabase/`.
 - Config KSP: `room.schemaLocation = $projectDir/schemas`.
 - Se exigen migraciones explícitas. Si falta una, la apertura falla y se conserva la biblioteca.
@@ -28,6 +28,8 @@ books (1) ──────< book_folders >────── (N) folders
   ├──────< daily_reading        [FK CASCADE a books]
   │
   └──────< bookmark             [FK CASCADE a books]
+
+tbr_entries                     [independiente]
 ```
 
 
@@ -40,6 +42,7 @@ books (1) ──────< book_folders >────── (N) folders
 | `books`            | Metadatos del libro: título, autor, estado, fechas, rating, paths, `is_physical` |
 | `folders`          | Carpetas de organización (`name` UNIQUE)                                         |
 | `genres`           | Etiquetas/géneros (`name` UNIQUE)                                                |
+| `tbr_entries`      | Quiero leer. ID autogenerado, título obligatorio, autor, saga, género y `cover_name` opcional. Sin relaciones con libros o géneros. |
 | `book_folders`     | Junction M:N libro ↔ carpeta (FK CASCADE ambos lados)                            |
 | `book_genres`      | Junction M:N libro ↔ género (FK CASCADE ambos lados)                             |
 | `reading_progress` | Unidad y valores del progreso, scroll y última lectura |
@@ -65,7 +68,7 @@ El tiempo total (`time_spent_millis`) cuenta para las estadísticas y las rachas
 
 ## Migraciones definidas
 
-Solo existen migraciones **6 → 16**:
+Solo existen migraciones **6 → 18**:
 
 
 | Migración | Cambio                                                 |
@@ -80,6 +83,8 @@ Solo existen migraciones **6 → 16**:
 | 13→14     | Tabla `bookmark` (marcas del lector, FK CASCADE) |
 | 14→15     | Generaliza reading_progress para unidad y valores del progreso |
 | 15→16     | Añade `measured_millis` a `daily_reading` para ponderar la velocidad |
+| 16→17     | Crea `tbr_entries` vacía y conserva las tablas de la biblioteca |
+| 17→18     | Añade `cover_name` nullable. Las entradas previas usan la cubierta generada. |
 
 
 

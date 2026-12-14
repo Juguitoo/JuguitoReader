@@ -35,6 +35,7 @@ Organizada por feature:
 |---------|-----------------|
 | `ui/home` | Dashboard, importación rápida, libros recientes |
 | `ui/library` | Biblioteca con filtros y carpetas |
+| `ui/tbr` | Lista «Quiero leer» con búsqueda y edición, independiente de la biblioteca |
 | `ui/registry` | Edición masiva de metadatos |
 | `ui/reader` | Lector EPUB (WebView) |
 | `ui/physicalsession` | Cronómetro y diálogo de progreso para libros físicos |
@@ -185,6 +186,7 @@ Centralizada en `ui/navigation/JuguitoApp.kt`:
 |------|----------|
 | `home` | HomeScreen |
 | `library` | LibraryScreen |
+| `tbr` | TbrScreen en la pestaña central TBR de la barra inferior |
 | `registry` | RegistryScreen |
 | `management` | ManagementScreen |
 | `add_book` | AddBookScreen |

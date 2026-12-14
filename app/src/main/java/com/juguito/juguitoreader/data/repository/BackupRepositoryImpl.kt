@@ -66,7 +66,8 @@ class BackupRepositoryImpl @Inject constructor(
                     File(path)
                 }
 
-                val files = (epubFiles + coverFiles).distinct()
+                val tbrCovers = database.tbrDAO.coverNames().mapNotNull { context.tbrCoverFile(it)?.takeIf(File::isFile) }
+                val files = (epubFiles + coverFiles + tbrCovers).distinct()
 
                 val settingsJson = JSONObject()
                     .put("textZoom", settingsRepository.textZoomFlow.first())
@@ -89,7 +90,7 @@ class BackupRepositoryImpl @Inject constructor(
                     dbVersion = database.openHelper.writableDatabase.version,
                     createdAtEpochMs = System.currentTimeMillis(),
                     bookFileCount = epubFiles.count(),
-                    coverFileCount = coverFiles.count()
+                    coverFileCount = coverFiles.size + tbrCovers.size
                 ).toJson()
 
                 val outputStream = context.contentResolver.openOutputStream(destinationUri.toUri()) ?: throw JuguitoException(R.string.error_backup_export)

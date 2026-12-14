@@ -9,6 +9,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AppRegistration
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -43,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -66,6 +70,7 @@ import com.juguito.juguitoreader.ui.changelog.WhatsNewViewModel
 import com.juguito.juguitoreader.ui.folder.FolderScreen
 import com.juguito.juguitoreader.ui.home.HomeScreen
 import com.juguito.juguitoreader.ui.library.LibraryScreen
+import com.juguito.juguitoreader.ui.tbr.TbrScreen
 import com.juguito.juguitoreader.ui.management.ManagementScreen
 import com.juguito.juguitoreader.ui.onboarding.OnboardingEvent
 import com.juguito.juguitoreader.ui.onboarding.OnboardingScreen
@@ -124,6 +129,7 @@ fun JuguitoApp(
                                 navController.navigateToTopLevel("library")
                             }
                         },
+                        onTbrClick = { navController.navigateToTopLevel("tbr") },
                         onRegistryClick = {
                             scope.launch {
                                 navController.navigateToTopLevel("registry")
@@ -354,6 +360,10 @@ fun JuguitoApp(
                 )
             }
 
+            composable(route = "tbr") {
+                TbrScreen()
+            }
+
             composable(route = "about") {
                 AboutScreen(
                     onNavigateBack = { navController.popBackStack() },
@@ -389,6 +399,7 @@ fun JuguitoApp(
 
 internal fun shouldShowNavigationBar(route: String?): Boolean {
     return route != null && (route == "home" ||
+            route == "tbr" ||
             route == "registry" ||
             route == "statistics" ||
             route.matchesTopLevel("library"))
@@ -407,11 +418,14 @@ private fun NavHostController.navigateToTopLevel(route: String) {
     }
 }
 
+private data class NavTab(val route: String, val label: String, val icon: ImageVector, val onClick: () -> Unit)
+
 @Composable
-private fun JuguitoNavigationBar(
+internal fun JuguitoNavigationBar(
     currentRoute: String?,
     onHomeClick: () -> Unit,
     onLibraryClick: () -> Unit,
+    onTbrClick: () -> Unit,
     onRegistryClick: () -> Unit,
     onStatsClick: () -> Unit,
 ) {
@@ -421,36 +435,40 @@ private fun JuguitoNavigationBar(
                 thickness = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(NavigationBarDefaults.windowInsets),
-                verticalAlignment = Alignment.CenterVertically
+            BoxWithConstraints(
+                Modifier.fillMaxWidth().windowInsetsPadding(NavigationBarDefaults.windowInsets)
             ) {
-                JuguitoNavigationBarItem(
-                    selected = currentRoute == "home",
-                    icon = Icons.Default.Home,
-                    label = stringResource(R.string.home_label),
-                    onClick = onHomeClick
+                val tabs = listOf(
+                    NavTab("home", stringResource(R.string.home_label), Icons.Default.Home, onHomeClick),
+                    NavTab("library", stringResource(R.string.library_label), Icons.Default.AutoStories, onLibraryClick),
+                    NavTab("tbr", stringResource(R.string.tbr_label), Icons.Default.Bookmarks, onTbrClick),
+                    NavTab("registry", stringResource(R.string.registry_label), Icons.Default.AppRegistration, onRegistryClick),
+                    NavTab("statistics", stringResource(R.string.stats), Icons.Default.BarChart, onStatsClick)
                 )
-                JuguitoNavigationBarItem(
-                    selected = currentRoute.matchesTopLevel("library"),
-                    icon = Icons.Default.AutoStories,
-                    label = stringResource(R.string.library_label),
-                    onClick = onLibraryClick
-                )
-                JuguitoNavigationBarItem(
-                    selected = currentRoute == "registry",
-                    icon = Icons.Default.AppRegistration,
-                    label = stringResource(R.string.registry_label),
-                    onClick = onRegistryClick
-                )
-                JuguitoNavigationBarItem(
-                    selected = currentRoute == "statistics",
-                    icon = Icons.Default.BarChart,
-                    label = stringResource(R.string.stats),
-                    onClick = onStatsClick
-                )
+                val measurer = rememberTextMeasurer()
+                val style = MaterialTheme.typography.labelMedium
+                val widths = tabs.map { tab ->
+                    val textWidth = measurer.measure(tab.label, style, maxLines = 1).size.width
+                    with(LocalDensity.current) { (textWidth.toDp() + 8.dp).coerceAtLeast(48.dp) }
+                }
+                val required = widths.reduce { total, width -> total + width }
+                val compact = required > maxWidth
+                val available = maxWidth
+                val others = tabs.size - 1
+                val activeWidth = (available - 48.dp * others).coerceIn(48.dp, (available * 0.4f).coerceAtLeast(48.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    tabs.forEachIndexed { index, tab ->
+                        val selected = currentRoute.matchesTopLevel(tab.route)
+                        // Leave more room for long labels while keeping all five targets reachable.
+                        val width = when {
+                            compact && selected -> activeWidth
+                            compact -> (available - activeWidth) / others
+                            else -> widths[index] + (available - required) / tabs.size
+                        }
+                        JuguitoNavigationBarItem(selected, tab.icon, tab.label, tab.onClick,
+                            showLabel = !compact || selected, itemWeight = width.value.coerceAtLeast(1f))
+                    }
+                }
             }
         }
     }
@@ -462,6 +480,8 @@ private fun RowScope.JuguitoNavigationBarItem(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
+    showLabel: Boolean,
+    itemWeight: Float,
 ) {
     val color = if (selected) {
         MaterialTheme.colorScheme.primary
@@ -470,7 +490,8 @@ private fun RowScope.JuguitoNavigationBarItem(
     }
     Column(
         modifier = Modifier
-            .weight(1f)
+            .weight(itemWeight)
+            .heightIn(min = 48.dp)
             .selectable(
                 selected = selected,
                 onClick = onClick,
@@ -478,15 +499,15 @@ private fun RowScope.JuguitoNavigationBarItem(
             )
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = null,
+            contentDescription = if (showLabel) null else label,
             tint = color,
             modifier = Modifier.size(24.dp)
         )
-        Text(
+        if (showLabel) Text(
             text = label,
             color = color,
             style = MaterialTheme.typography.labelMedium,

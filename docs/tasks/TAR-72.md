@@ -16,4 +16,6 @@ Filtros por género, pesos o excluir el último salen después, cuando TAR-67 ci
 
 ## Durante el desarrollo
 
+Propuesta visual de Hugo para el sorteo: ruleta de portadas y resultado con la cubierta grande y el título debajo. Reutilizar `TbrCover` para incluir también los libros sin imagen.
+
 ## Resolución

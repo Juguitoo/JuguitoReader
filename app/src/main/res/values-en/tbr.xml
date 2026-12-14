@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tbr_clear_cover">Remove cover</string>
+    <string name="tbr_title">Want to read</string>
+    <string name="tbr_description">A separate list for books you’d like to read without adding them to your library.</string>
+    <string name="tbr_empty">You don’t have any books on your list yet.</string>
+    <string name="tbr_add">Add a book</string>
+    <string name="tbr_edit">Edit book</string>
+    <string name="tbr_remove">Remove from list</string>
+    <string name="tbr_remove_message">Remove %1$s from the list? This does not affect your library.</string>
+    <string name="tbr_book_title">Title (required)</string>
+    <string name="tbr_author">Author</string>
+    <string name="tbr_series">Series</string>
+    <string name="tbr_genre">Genre</string>
+    <string name="tbr_search">Search list</string>
+    <string name="tbr_no_matches">No matches found.</string>
+    <string name="tbr_load_error">Couldn’t load the list.</string>
+    <string name="tbr_save_error">Couldn’t save the book.</string>
+    <string name="tbr_remove_error">Couldn’t remove the book from the list.</string>
+    <string name="tbr_saved">Book saved to Want to read.</string>
+    <string name="tbr_removed">Book removed from the list.</string>
+</resources>
