@@ -26,6 +26,7 @@ internal enum class SessionDialog { EXIT, FINISH }
 internal class PhysicalReadingSessionViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     getBookById: GetBookByIdUseCase,
+    private val notifications: ReadingTimerNotifications,
     private val addPhysicalReadingSessionUseCase: AddPhysicalReadingSessionUseCase
 ) : ViewModel() {
     private val bookId = checkNotNull(savedStateHandle.get<Int>("bookId"))
@@ -34,7 +35,11 @@ internal class PhysicalReadingSessionViewModel @Inject constructor(
     private val _effects = Channel<UiEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
 
-    private var wantsToRun = true
+    private val restoredClock = notifications.restore(bookId)
+    internal var elapsedRealtime: () -> Long = SystemClock::elapsedRealtime
+    private var wantsToRun = restoredClock?.isRunning ?: true
+    private var inBackground = false
+    private var closed = false
     private var finishedDate: LocalDate? = null
 
     init {
@@ -46,13 +51,26 @@ internal class PhysicalReadingSessionViewModel @Inject constructor(
             } catch (_: Exception) {
                 null
             }
-            _uiState.update { it.copy(book = book, loading = false) }
+            _uiState.update {
+                it.copy(book = book, loading = false, clock = restoredClock ?: PhysicalReadingClock())
+            }
             updateClock()
+            if (inBackground) showBackgroundTimer()
         }
     }
 
     fun onEvent(event: PhysicalReadingSessionEvent) {
+        if (closed) return
         when (event) {
+            PhysicalReadingSessionEvent.Foreground -> {
+                inBackground = false
+                notifications.clear()
+                _uiState.update { it.copy(notificationsEnabled = notifications.canNotify()) }
+            }
+            PhysicalReadingSessionEvent.Background -> {
+                inBackground = true
+                showBackgroundTimer()
+            }
             PhysicalReadingSessionEvent.TogglePause -> {
                 wantsToRun = !wantsToRun
                 updateClock()
@@ -75,8 +93,14 @@ internal class PhysicalReadingSessionViewModel @Inject constructor(
         }
     }
 
+    private fun showBackgroundTimer() {
+        val state = _uiState.value
+        val book = state.book ?: return
+        if (!closed && !state.saving) notifications.background(bookId, book.title, state.clock)
+    }
+
     private fun updateClock() {
-        val now = SystemClock.elapsedRealtime()
+        val now = elapsedRealtime()
         _uiState.update {
             val running = wantsToRun && it.book != null && it.dialog == null
             it.copy(clock = it.clock.withRunning(running, now))
@@ -105,6 +129,8 @@ internal class PhysicalReadingSessionViewModel @Inject constructor(
     }
 
     private fun navigateBack() {
+        closed = true
+        notifications.clear()
         _effects.trySend(UiEffect.NavigateBack)
     }
 }

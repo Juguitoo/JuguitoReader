@@ -30,4 +30,7 @@
     <string name="session_discard">Discard session</string>
     <string name="session_exit_without_saving">Exit without saving</string>
     <string name="session_saving">Saving session</string>
+    <string name="session_notification_channel">Reading timer</string>
+    <string name="session_notification_text">Tap to return to the session</string>
+    <string name="session_notification_permission">Show the timer in notifications</string>
 </resources>

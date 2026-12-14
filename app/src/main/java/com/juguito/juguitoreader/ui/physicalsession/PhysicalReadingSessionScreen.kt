@@ -1,6 +1,13 @@
 package com.juguito.juguitoreader.ui.physicalsession
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -30,17 +37,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.model.Book
@@ -60,6 +73,11 @@ internal fun PhysicalReadingSessionScreen(
     val onEvent = viewModel::onEvent
     val view = LocalView.current
     val colors = MaterialTheme.colorScheme
+
+    LifecycleStartEffect(viewModel) {
+        onEvent(PhysicalReadingSessionEvent.Foreground)
+        onStopOrDispose { onEvent(PhysicalReadingSessionEvent.Background) }
+    }
 
     if (state.clock.isRunning) {
         DisposableEffect(view) {
@@ -98,7 +116,7 @@ internal fun PhysicalReadingSessionScreen(
     ) { padding ->
         val book = state.book
         if (book != null) {
-            SessionContent(book, state.clock, onEvent, Modifier.padding(padding))
+            SessionContent(book, state, onEvent, Modifier.padding(padding))
             when (state.dialog) {
                 SessionDialog.EXIT -> ExitSessionSheet(onEvent)
                 SessionDialog.FINISH -> FinishSessionSheet(state, book, onEvent)
@@ -119,10 +137,11 @@ internal fun PhysicalReadingSessionScreen(
 @Composable
 private fun SessionContent(
     book: Book,
-    clock: PhysicalReadingClock,
+    state: PhysicalReadingSessionUiState,
     onEvent: (PhysicalReadingSessionEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val clock = state.clock
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val height = maxHeight
         Column(
@@ -136,29 +155,60 @@ private fun SessionContent(
         ) {
             SessionBookCard(book)
             SessionClock(clock, Modifier.padding(vertical = 32.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Button(
-                    onClick = { onEvent(PhysicalReadingSessionEvent.TogglePause) },
-                    modifier = Modifier.weight(1f).heightIn(min = 50.dp),
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Icon(if (clock.isRunning) Icons.Default.Pause else Icons.Default.PlayArrow, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(if (clock.isRunning) R.string.session_pause else R.string.session_resume))
-                }
-                OutlinedButton(
-                    onClick = { onEvent(PhysicalReadingSessionEvent.Finish) },
-                    modifier = Modifier.weight(1f).heightIn(min = 50.dp),
-                    shape = MaterialTheme.shapes.medium
-                ) {
-                    Icon(Icons.Default.Check, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.session_finish))
-                }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                SessionActions(clock, onEvent)
+                if (!state.notificationsEnabled) NotificationPermissionButton(onEvent)
             }
+        }
+    }
+}
+
+@Composable
+private fun NotificationPermissionButton(onEvent: (PhysicalReadingSessionEvent) -> Unit) {
+    val context = LocalContext.current
+    var requested by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        onEvent(PhysicalReadingSessionEvent.Foreground)
+    }
+    TextButton(onClick = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !requested &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requested = true
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            })
+        }
+    }) {
+        Text(stringResource(R.string.session_notification_permission))
+    }
+}
+
+@Composable
+private fun SessionActions(clock: PhysicalReadingClock, onEvent: (PhysicalReadingSessionEvent) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Button(
+            onClick = { onEvent(PhysicalReadingSessionEvent.TogglePause) },
+            modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+            shape = MaterialTheme.shapes.medium
+        ) {
+            Icon(if (clock.isRunning) Icons.Default.Pause else Icons.Default.PlayArrow, null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(if (clock.isRunning) R.string.session_pause else R.string.session_resume))
+        }
+        OutlinedButton(
+            onClick = { onEvent(PhysicalReadingSessionEvent.Finish) },
+            modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+            shape = MaterialTheme.shapes.medium
+        ) {
+            Icon(Icons.Default.Check, null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.session_finish))
         }
     }
 }

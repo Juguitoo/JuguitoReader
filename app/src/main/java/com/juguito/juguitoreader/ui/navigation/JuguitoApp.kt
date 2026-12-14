@@ -1,5 +1,10 @@
 package com.juguito.juguitoreader.ui.navigation
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,12 +32,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -74,6 +81,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun JuguitoApp(
+    resumeBookId: Int? = null,
     whatsNewViewModel: WhatsNewViewModel = hiltViewModel(),
     onboardingViewModel: OnboardingViewModel = hiltViewModel()
 ) {
@@ -86,6 +94,8 @@ fun JuguitoApp(
     val onboardingState by onboardingViewModel.uiState.collectAsState()
     val isOnboardingVisible = onboardingState is OnboardingUiState.Visible
     val isWhatsNewVisible = whatsNewState is WhatsNewUiState.Visible && !isOnboardingVisible
+    val context = LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     if (isWhatsNewVisible) {
         WhatsNewDialog(
@@ -359,10 +369,21 @@ fun JuguitoApp(
         }
     }
 
+    LaunchedEffect(resumeBookId) {
+        if (resumeBookId != null && navController.currentDestination?.route == "home") {
+            navController.navigate("physical_session/$resumeBookId") { launchSingleTop = true }
+        }
+    }
+
     if (isOnboardingVisible) {
-        OnboardingScreen(
-            onFinished = { onboardingViewModel.onEvent(OnboardingEvent.OnFinished) }
-        )
+        OnboardingScreen(onFinished = {
+            onboardingViewModel.onEvent(OnboardingEvent.OnFinished)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        })
     }
 }
 

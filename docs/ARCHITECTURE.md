@@ -135,6 +135,10 @@ Aparece en Registro y Biblioteca. Inicio incluye los físicos en curso y ofrece 
 
 La UI de Add/Detail oculta el selector de EPUB si `isPhysical`. Al guardar un físico se fuerza `localFilePath = null` y se borra el fichero previo (si lo había). Biblioteca abre la ficha de los digitales que todavía no tienen un EPUB (UX-003).
 
+Con las notificaciones habilitadas, `ReadingTimerNotifications` guarda una copia temporal del cronómetro al salir de la app y publica un aviso con el cronómetro del sistema si está en marcha. El tiempo se calcula con `elapsedRealtime`. En un arranque en frío, `MainActivity` pasa a `JuguitoApp` el libro pendiente para reabrir la sesión. La copia temporal vive en preferencias privadas, fuera del backup, y solo es válida durante el mismo arranque del dispositivo. El historial se escribe al confirmar el guardado.
+
+En Android 13 y posteriores, `JuguitoApp` solicita el permiso de notificaciones al terminar o saltar la bienvenida. Si las notificaciones siguen desactivadas, la pantalla de lectura física ofrece activarlas manualmente.
+
 ### Backup local (TAR-59)
 
 ```

@@ -10,15 +10,10 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
 
 ### v1.3.1
 
-
-
-
-
-
-- [ ] TAR-76 Notificación del cronómetro en segundo plano
+- [ ] UX-029 Repaso visual de texto e iconos blancos sobre naranja
   - version: v1.3.1
-  - tipo: feat
-  - ref: tasks/TAR-76.md
+  - tipo: enhance
+  - ref: tasks/UX-029.md
 
 - [ ] TAR-67 Lista TBR
   - version: v1.3.1

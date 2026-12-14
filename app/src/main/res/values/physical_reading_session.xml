@@ -30,4 +30,7 @@
     <string name="session_discard">Descartar sesión</string>
     <string name="session_exit_without_saving">Salir sin guardar</string>
     <string name="session_saving">Guardando sesión</string>
+    <string name="session_notification_channel">Cronómetro de lectura</string>
+    <string name="session_notification_text">Toca para volver a la sesión</string>
+    <string name="session_notification_permission">Mostrar el cronómetro en notificaciones</string>
 </resources>
