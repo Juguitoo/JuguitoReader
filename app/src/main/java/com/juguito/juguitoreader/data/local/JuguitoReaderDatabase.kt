@@ -31,7 +31,7 @@ import com.juguito.juguitoreader.data.local.entity.ReadingProgressEntity
         BookGenreCrossRef::class,
         BookmarkEntity::class
     ],
-    version = 15,
+    version = 16,
     exportSchema = true
 )
 
@@ -249,6 +249,16 @@ abstract class JuguitoReaderDatabase : RoomDatabase() {
                 """.trimIndent())
                 db.execSQL("""
                     CREATE INDEX IF NOT EXISTS `index_bookmark_book_id` ON `bookmark` (`book_id`)
+                """.trimIndent())
+            }
+        }
+
+        val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE daily_reading ADD COLUMN measured_millis INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("""
+                    UPDATE daily_reading SET measured_millis = time_spent_millis
+                    WHERE reading_speed > 0 AND time_spent_millis > 0
                 """.trimIndent())
             }
         }

@@ -4,14 +4,18 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import com.juguito.juguitoreader.data.local.entity.DailyReadingEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DailyReadingDAO {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert
     suspend fun insert(dailyReading: DailyReadingEntity): Long
+
+    @Update
+    suspend fun update(dailyReading: DailyReadingEntity)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIfMissing(dailyReading: DailyReadingEntity): Long

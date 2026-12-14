@@ -8,6 +8,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -48,8 +49,15 @@ internal fun ReadingSessionDateField(
     }
 
     if (showDatePicker) {
+        val today = LocalDate.now()
+        val todayMillis = utcMidnightMillis(today)
         val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = utcMidnightMillis(LocalDate.parse(date))
+            initialSelectedDateMillis = utcMidnightMillis(LocalDate.parse(date)),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= todayMillis
+
+                override fun isSelectableYear(year: Int): Boolean = year <= today.year
+            }
         )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },

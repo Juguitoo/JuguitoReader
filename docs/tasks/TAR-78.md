@@ -26,6 +26,7 @@ La tarea no modifica sesiones ni cronómetro: siguen perteneciendo a TAR-74 y TA
 
 - `ReadingProgress` y Room usan el mismo modelo unificado; Room pasa a la versión 15.
 - Se conserva la actualización digital existente y se prueban los valores, porcentaje y migración.
+- El progreso físico incompleto conserva el redondeo, pero se limita a 99 % hasta alcanzar el total; solo el progreso completo llega a 100 % y puede activar el auto cierre.
 - La edición de detalle guarda en serie, valida límites, actualiza `lastReadAt` y refleja los cambios automáticos de estado en la UI.
 - Verificación final: pasan 464 pruebas unitarias y 55 instrumentadas.
 

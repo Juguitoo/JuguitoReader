@@ -528,22 +528,6 @@ private fun behaviorScript(scrollPosition: Float, wpm: Int, currentChapterIndex:
         return out.replace(/\u00ad/g, '').replace(/\s+/g, ' ').substring(0, 48);
     }
 
-    function textNodes() {
-        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-            acceptNode: function(node) {
-                var parent = node.parentElement;
-                if (!parent) return NodeFilter.FILTER_REJECT;
-                var tag = parent.tagName;
-                if (tag === 'SCRIPT' || tag === 'STYLE') return NodeFilter.FILTER_REJECT;
-                return NodeFilter.FILTER_ACCEPT;
-            }
-        });
-        var nodes = [];
-        var node;
-        while ((node = walker.nextNode())) nodes.push(node);
-        return nodes;
-    }
-
     function selectionHitsMark(range) {
         var marks = document.querySelectorAll('.jr-mark');
         for (var i = 0; i < marks.length; i++) {

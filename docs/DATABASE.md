@@ -2,14 +2,14 @@
 
 ## Motor y configuración
 
-- **Room** 2.8.4, base de datos `juguito_db`, **versión 15**.
+- **Room** 2.8.4, base de datos `juguito_db`, **versión 16**.
 - Schemas exportados en `app/schemas/com.juguito.juguitoreader.data.local.JuguitoReaderDatabase/`.
 - Config KSP: `room.schemaLocation = $projectDir/schemas`.
-- Política actual: `fallbackToDestructiveMigration(false)`.
+- Se exigen migraciones explícitas. Si falta una, la apertura falla y se conserva la biblioteca.
 
 ### Política de migraciones (DATA-006)
 
-Producción y pruebas cerradas usan la misma regla: **nunca** `fallbackToDestructiveMigration(true)`. Un mismatch de schema no puede borrar la biblioteca.
+Producción y pruebas cerradas mantienen desactivada la recreación destructiva de la base de datos.
 
 - Toda subida de `version` en `@Database` exige `MIGRATION_N_N+1` registrada, schema exportado en `app/schemas/`, y test de migración si el cambio toca datos.
 - No hay puente 1→6. Instalaciones o backups con schema < 6 no son soportados.
@@ -49,7 +49,9 @@ books (1) ──────< book_folders >────── (N) folders
 
 
 
-`daily_reading` guarda una fila por libro y fecha. La duración es `Long` en Kotlin (`INTEGER` en SQLite). El cronómetro físico y el registro manual acumulan tiempo sin borrar el porcentaje ni la velocidad de una fila existente; la edición del tiempo actualiza solo esa columna. Si se registra progreso físico al finalizar el cronómetro, la actualización de `reading_progress` se confirma en la misma transacción. El tipo de la columna SQLite no cambió y no requiere migración.
+`daily_reading` guarda una fila por libro y fecha. La duración es `Long` en Kotlin (`INTEGER` en SQLite). El cronómetro físico y el registro manual acumulan tiempo sin borrar el porcentaje ni la velocidad. Si se registra progreso físico al finalizar el cronómetro, la actualización de `reading_progress` se confirma en la misma transacción.
+
+El tiempo total (`time_spent_millis`) cuenta para las estadísticas y las rachas. Solo el tiempo con velocidad positiva medida por el lector (`measured_millis`) pondera la velocidad media y la estimación de tiempo restante. El lector acumula ambos en una transacción. Corregir el total manualmente conserva la muestra medida, incluso si el total corregido es menor. Al migrar desde v15, las filas con velocidad positiva usan su duración previa como muestra porque se desconoce qué parte se añadió a mano. Las demás parten de cero.
 
 ## Type converters
 
@@ -63,7 +65,7 @@ books (1) ──────< book_folders >────── (N) folders
 
 ## Migraciones definidas
 
-Solo existen migraciones **6 → 15**:
+Solo existen migraciones **6 → 16**:
 
 
 | Migración | Cambio                                                 |
@@ -77,6 +79,7 @@ Solo existen migraciones **6 → 15**:
 | 12→13     | Añadida columna `is_favourite` en `books`       |
 | 13→14     | Tabla `bookmark` (marcas del lector, FK CASCADE) |
 | 14→15     | Generaliza reading_progress para unidad y valores del progreso |
+| 15→16     | Añade `measured_millis` a `daily_reading` para ponderar la velocidad |
 
 
 

@@ -10,6 +10,7 @@ interface DailyReadingRepository {
     fun getAllDailyReadings(): Flow<List<DailyReading>>
     suspend fun getDailyReadingByIdAndDate(bookId: Int, date: String): DailyReading?
     suspend fun saveDailyReading(dailyReading: DailyReading): Long
+    suspend fun addReaderSession(session: DailyReading)
     suspend fun addManualDailyReading(dailyReading: DailyReading)
     suspend fun savePhysicalReadingSession(dailyReading: DailyReading, progress: ReadingProgress?)
     suspend fun updateDailyReading(bookId: Int, date: String, totalMillis: Long): Boolean

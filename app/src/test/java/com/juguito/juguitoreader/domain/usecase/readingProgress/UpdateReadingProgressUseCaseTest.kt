@@ -81,6 +81,50 @@ class UpdateReadingProgressUseCaseTest {
     }
 
     @Test
+    fun `Si el progreso fisico esta incompleto, no lo marca FINISHED`() = runTest {
+        val book = Book(id = 1, title = "Test", author = "Autor", isPhysical = true, status = BookStatus.READING)
+        val progress = ReadingProgress(
+            bookId = 1,
+            progressUnit = ProgressUnit.PAGES,
+            totalValue = 500,
+            currentValue = 499,
+            scrollPosition = 0f,
+            lastReadAt = 123L
+        )
+
+        coEvery { bookRepository.getBookById(1) } returns book
+        every { settingsRepository.autoStartReadingFlow } returns flowOf(true)
+        every { settingsRepository.autoFinishReadingFlow } returns flowOf(true)
+
+        useCase(progress)
+
+        coVerify(exactly = 0) { bookRepository.updateBook(any()) }
+    }
+
+    @Test
+    fun `Si el progreso fisico llega al total y autoFinish esta activado, lo marca FINISHED`() = runTest {
+        val book = Book(id = 1, title = "Test", author = "Autor", isPhysical = true, status = BookStatus.READING)
+        val progress = ReadingProgress(
+            bookId = 1,
+            progressUnit = ProgressUnit.PAGES,
+            totalValue = 500,
+            currentValue = 500,
+            scrollPosition = 0f,
+            lastReadAt = 123L
+        )
+
+        coEvery { bookRepository.getBookById(1) } returns book
+        every { settingsRepository.autoStartReadingFlow } returns flowOf(true)
+        every { settingsRepository.autoFinishReadingFlow } returns flowOf(true)
+
+        useCase(progress)
+
+        coVerify(exactly = 1) {
+            bookRepository.updateBook(match { it.status == BookStatus.FINISHED })
+        }
+    }
+
+    @Test
     fun `Si las automatizaciones estan desactivadas, el estado no cambia nunca`() = runTest {
         val book = Book(id = 1, title = "Test", author = "Autor", isPhysical = false, status = BookStatus.PENDING)
         val progress = ReadingProgress(bookId = 1, progressUnit = ProgressUnit.DIGITAL, totalValue = 10, currentValue = 9, scrollPosition = 1.0f, lastReadAt = 123L)

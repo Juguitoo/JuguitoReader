@@ -51,6 +51,20 @@ class ReadingProgressTest {
         assertThat(progress(total = 10, current = 11).percentage).isEqualTo(100)
     }
 
+    @Test
+    fun `incomplete physical progress never rounds up to complete`() {
+        assertThat(progress(unit = ProgressUnit.PAGES, total = 500, current = 498).percentage)
+            .isEqualTo(99)
+        assertThat(progress(unit = ProgressUnit.PAGES, total = 500, current = 499).percentage)
+            .isEqualTo(99)
+    }
+
+    @Test
+    fun `complete physical progress reaches one hundred percent`() {
+        assertThat(progress(unit = ProgressUnit.PAGES, total = 500, current = 500).percentage)
+            .isEqualTo(100)
+    }
+
     private fun progress(
         unit: ProgressUnit = ProgressUnit.DIGITAL,
         total: Int?,

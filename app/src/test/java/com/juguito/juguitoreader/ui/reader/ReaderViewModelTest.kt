@@ -717,6 +717,31 @@ class ReaderViewModelTest {
     }
 
     @Test
+    fun `resuming with history or images open excludes time until the sheet closes`() = runTest {
+        var now = 1_000L
+        viewModel = sessionReadyViewModel { now }
+        val saved = slot<DailyReading>()
+        coEvery { addDailyReadingUseCase(capture(saved)) } returns Result.success(Unit)
+
+        viewModel.onEvent(ReaderEvent.OnToggleSessionsDialog)
+        viewModel.onEvent(ReaderEvent.OnFinishReading)
+        viewModel.onEvent(ReaderEvent.OnStartReading)
+        now += 60_000L
+        viewModel.onEvent(ReaderEvent.OnToggleSessionsDialog)
+        viewModel.onEvent(ReaderEvent.OnToggleImageList)
+        viewModel.onEvent(ReaderEvent.OnFinishReading)
+        viewModel.onEvent(ReaderEvent.OnStartReading)
+        now += 60_000L
+        viewModel.onEvent(ReaderEvent.OnCloseLibrarySheet)
+        now += 20_000L
+        viewModel.onEvent(ReaderEvent.OnFinishReading)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { addDailyReadingUseCase(any()) }
+        assertThat(saved.captured.timeSpentMillis).isEqualTo(20_000L)
+    }
+
+    @Test
     fun `READER-011 saving a session resets accumulated words`() = runTest {
         var now = 1_000L
         viewModel = sessionReadyViewModel { now }

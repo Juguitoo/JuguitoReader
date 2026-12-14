@@ -9,7 +9,8 @@ fun DailyReadingEntity.toDomain(): DailyReading {
         date = date,
         timeSpentMillis = timeSpentMillis,
         reachedPercentage = reachedPercentage,
-        readingSpeed = readingSpeed
+        readingSpeed = readingSpeed,
+        measuredMillis = measuredMillis
     )
 }
 
@@ -19,6 +20,7 @@ fun DailyReading.toEntity(): DailyReadingEntity {
         date = date,
         timeSpentMillis = timeSpentMillis,
         reachedPercentage = reachedPercentage,
-        readingSpeed = readingSpeed
+        readingSpeed = readingSpeed,
+        measuredMillis = measuredMillis
     )
 }

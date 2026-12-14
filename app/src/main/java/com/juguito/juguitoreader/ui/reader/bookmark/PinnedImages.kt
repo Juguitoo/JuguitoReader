@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -116,7 +118,7 @@ private fun PinnedImageItem(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
+            IconButton(onClick = onEdit, modifier = Modifier.size(48.dp)) {
                 Icon(
                     Icons.Default.Edit,
                     contentDescription = stringResource(R.string.bookmark_image_caption),
@@ -124,7 +126,7 @@ private fun PinnedImageItem(
                     tint = JuguitoPrimary
                 )
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = stringResource(R.string.delete),
@@ -160,14 +162,13 @@ private fun PinnedImageItem(
 }
 
 @Composable
-fun PinnedImageViewer(
-    state: ReaderUiState.Success,
-    onEvent: (ReaderEvent) -> Unit,
-    modifier: Modifier = Modifier
+internal fun PinnedImageViewer(
+    mark: Bookmark,
+    baseDir: String,
+    onClose: () -> Unit
 ) {
-    val mark = state.bookmarks.firstOrNull { it.id == state.openImageId } ?: return
-    val file = remember(state.epubContent.baseDir, mark.chapterHref, mark.imageSrc) {
-        resolveEpubImage(state.epubContent.baseDir, mark.chapterHref, mark.imageSrc.orEmpty())
+    val file = remember(baseDir, mark.chapterHref, mark.imageSrc) {
+        resolveEpubImage(baseDir, mark.chapterHref, mark.imageSrc.orEmpty())
     }
     val bitmap by produceState<Bitmap?>(initialValue = null, file) {
         value = if (file != null && isPreviewableEpubImage(file)) {
@@ -177,7 +178,7 @@ fun PinnedImageViewer(
         }
     }
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(Color.Black)
     ) {
@@ -198,14 +199,17 @@ fun PinnedImageViewer(
             )
         }
         IconButton(
-            onClick = { onEvent(ReaderEvent.OnClosePinnedImage) },
+            onClick = onClose,
             modifier = Modifier
                 .align(Alignment.TopEnd)
+                .safeDrawingPadding()
                 .padding(12.dp)
+                .size(48.dp)
+                .background(Color.Black.copy(alpha = 0.65f), CircleShape)
         ) {
             Icon(
                 Icons.Default.Close,
-                contentDescription = stringResource(R.string.close),
+                contentDescription = stringResource(R.string.close_image),
                 tint = Color.White
             )
         }

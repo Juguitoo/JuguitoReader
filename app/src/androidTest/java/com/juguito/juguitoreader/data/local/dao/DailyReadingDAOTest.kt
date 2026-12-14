@@ -86,6 +86,22 @@ class DailyReadingDAOTest {
     }
 
     @Test
+    fun manualEntriesAndEditsDoNotAffectTheWeightOfReaderSessions() = runBlocking {
+        val date = "2026-12-06"
+        repository.addManualDailyReading(DailyReading(1, date, 600_000L, 0f, 0))
+        repository.addReaderSession(DailyReading(1, date, 120_000L, 20f, 200))
+        repository.addManualDailyReading(DailyReading(1, date, 600_000L, 0f, 0))
+        repository.updateDailyReading(1, date, 900_000L)
+        repository.addReaderSession(DailyReading(1, date, 60_000L, 30f, 350))
+
+        val result = checkNotNull(repository.getDailyReadingByIdAndDate(1, date))
+        assertThat(result.timeSpentMillis).isEqualTo(960_000L)
+        assertThat(result.measuredMillis).isEqualTo(180_000L)
+        assertThat(result.readingSpeed).isEqualTo(250)
+        assertThat(result.reachedPercentage).isEqualTo(30f)
+    }
+
+    @Test
     fun addManualDailyReadingAddsTimeToExistingDateAndPreservesDigitalMetrics() = runBlocking {
         repository.saveDailyReading(
             DailyReading(1, "2026-12-06", 300_000, 42f, 235)

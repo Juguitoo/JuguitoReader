@@ -20,12 +20,14 @@ El cronómetro en vivo es TAR-74. Esta tarea no cambia el estado del libro ni ab
 
 ## Durante el desarrollo
 
-- El historial compartido se abre desde la ficha y el lector. La ficha muestra solo la fecha y duración del último día registrado.
+- El historial compartido se abre desde la ficha y el lector. El cronómetro del lector sigue en pausa al volver del segundo plano con el historial o la lista de marcadores e imágenes abiertos.
 - El formulario crea registros con fecha y duración en horas/minutos. Si ya existe el día, una transacción suma el tiempo y conserva velocidad y porcentaje.
-- La edición cambia únicamente el tiempo total de ese día. La fecha no se mueve; para corregirla se borra el registro y se crea otro.
+- El alta acepta hoy y días anteriores. Tanto el calendario como el caso de uso rechazan fechas futuras.
+- La edición cambia únicamente el tiempo total de ese día. Guardar usa los valores escritos aunque el teclado siga abierto. Si se conservan las horas y los minutos mostrados, también se conservan los milisegundos originales. Para corregir la fecha se borra el registro y se crea otro.
 - `timeSpentMillis` pasó a `Long` para registrar duraciones mayores de 35 minutos. Room mantiene la columna SQLite `INTEGER`; no hizo falta migración.
-- Las pruebas unitarias pasan y las pruebas instrumentadas compilan. La ejecución instrumentada queda pendiente de un emulador conectado.
+- Room 16 separa los milisegundos medidos por el lector del total diario. Sumar o corregir tiempo manual mantiene la ponderación de la velocidad. El lector usa 250 palabras por minuto hasta reunir cinco minutos con velocidad medida.
+- Verificado en Android 17 con pruebas instrumentadas de guardado sin confirmar el teclado, rechazo de minutos fuera de rango y conservación de segundos al guardar sin cambios.
 
 ## Resolución
 
-Desde la ficha se abre el historial de lectura con un resumen compacto del último día. El mismo historial está disponible en el lector. Se pueden añadir días de lectura, sumar tiempo a un día ya registrado, corregir el total diario y borrar registros. Las métricas digitales existentes se conservan al añadir o editar tiempo.
+Desde el menú de la ficha y desde el lector se abre el mismo historial de lectura. Se pueden añadir días de lectura, sumar tiempo a un día ya registrado, corregir el total diario y borrar registros. Las métricas digitales existentes se conservan al añadir o editar tiempo.

@@ -12,6 +12,7 @@ import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.exception.JuguitoException
 import com.juguito.juguitoreader.domain.model.DailyReading
 import com.juguito.juguitoreader.domain.model.ReadingProgress
+import com.juguito.juguitoreader.domain.model.withReaderSession
 import com.juguito.juguitoreader.domain.repository.DailyReadingRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -40,6 +41,17 @@ class DailyReadingRepositoryImpl @Inject constructor(
 
     override suspend fun saveDailyReading(dailyReading: DailyReading): Long {
         return dailyReadingDAO.insert(dailyReading.toEntity())
+    }
+
+    override suspend fun addReaderSession(session: DailyReading) {
+        database.withTransaction {
+            val previous = getDailyReadingByIdAndDate(session.bookId, session.date)
+            if (previous == null) {
+                dailyReadingDAO.insert(session.toEntity())
+            } else {
+                dailyReadingDAO.update(previous.withReaderSession(session).toEntity())
+            }
+        }
     }
 
     override suspend fun addManualDailyReading(dailyReading: DailyReading) {

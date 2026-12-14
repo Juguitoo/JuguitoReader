@@ -63,7 +63,6 @@ import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 import com.juguito.juguitoreader.ui.reader.bookmark.BookmarkContextMenu
 import com.juguito.juguitoreader.ui.reader.bookmark.BookmarkNoteDialog
 import com.juguito.juguitoreader.ui.reader.bookmark.BookmarksSheet
-import com.juguito.juguitoreader.ui.reader.bookmark.PinnedImageViewer
 import com.juguito.juguitoreader.ui.reader.components.SystemMenuState
 import com.juguito.juguitoreader.ui.reader.components.ChangeStatusPromptDialog
 import com.juguito.juguitoreader.ui.reader.components.CollapsibleIndexItem
@@ -321,13 +320,6 @@ fun ReaderContent(
                 )
             }
             if (readerState.showBookmarkList) BookmarksSheet(state = readerState, onEvent = onEvent)
-            if (!readerState.showBookmarkList && readerState.openImageId != null) {
-                PinnedImageViewer(
-                    state = readerState,
-                    onEvent = onEvent,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
             BookmarkContextMenu(
                 state = readerState,
                 systemActions = systemMenu.actions,

@@ -69,6 +69,7 @@ class AddBookmarkUseCase @Inject constructor(
                     existing.chapterHref == chapterHref &&
                     existing.quote == quote &&
                     existing.prefix == draft.prefix &&
+                    existing.suffix == draft.suffix &&
                     existing.imageSrc == imageSrc
             }
         }

@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -29,21 +28,23 @@ fun ReadingSessionFormDialog(
     val sessionDate = session?.date
     val sessionMillis = session?.timeSpentMillis
     val initialDuration = sessionMillis ?: 0L
-    val initialMinutes = initialDuration / MILLIS_PER_MINUTE +
-        if (initialDuration % MILLIS_PER_MINUTE == 0L) 0 else 1
+    val initialMinutes = (initialDuration / MILLIS_PER_MINUTE +
+        if (initialDuration % MILLIS_PER_MINUTE == 0L) 0 else 1).coerceIn(0L, 99 * 60L + 59)
     var date by rememberSaveable(sessionDate) {
         mutableStateOf(sessionDate ?: LocalDate.now().toString())
     }
-    var hours by rememberSaveable(sessionDate, sessionMillis) {
-        mutableIntStateOf(if (session == null) 0 else (initialMinutes / 60).coerceIn(0, 99).toInt())
+    var hoursText by rememberSaveable(sessionDate, sessionMillis) {
+        mutableStateOf((initialMinutes / 60).toString())
     }
-    var minutes by rememberSaveable(sessionDate, sessionMillis) {
-        mutableIntStateOf(if (session == null) 0 else (initialMinutes % 60).toInt())
+    var minutesText by rememberSaveable(sessionDate, sessionMillis) {
+        mutableStateOf((initialMinutes % 60).toString())
     }
-    var durationChanged by rememberSaveable(sessionDate, sessionMillis) { mutableStateOf(false) }
-    val enteredMillis = hours * MILLIS_PER_HOUR + minutes * MILLIS_PER_MINUTE
-    val totalMillis = if (session != null && !durationChanged) session.timeSpentMillis else enteredMillis
-    val isValid = hours in 0..99 && minutes in 0..59 && totalMillis > 0L
+    val hours = hoursText.toIntOrNull()
+    val minutes = minutesText.toIntOrNull()
+    val totalMillis = if (hours != null && hours in 0..99 && minutes != null && minutes in 0..59) {
+        val enteredMinutes = hours * 60L + minutes
+        if (enteredMinutes == initialMinutes) initialDuration else enteredMinutes * MILLIS_PER_MINUTE
+    } else 0L
 
     JuguitoDialog(
         onDismissRequest = onDismiss,
@@ -51,7 +52,7 @@ fun ReadingSessionFormDialog(
         message = "",
         confirmButtonText = stringResource(R.string.save),
         dismissButtonText = stringResource(R.string.cancel),
-        confirmEnabled = isValid,
+        confirmEnabled = totalMillis > 0L,
         onConfirm = {
             onSave(date, totalMillis)
             onDismiss()
@@ -82,24 +83,18 @@ fun ReadingSessionFormDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     DurationWheel(
-                        value = hours,
+                        value = hoursText,
                         range = 0..99,
                         label = stringResource(R.string.session_hours),
                         modifier = Modifier.weight(1f),
-                        onValueChange = {
-                            hours = it
-                            durationChanged = true
-                        }
+                        onValueChange = { hoursText = it }
                     )
                     DurationWheel(
-                        value = minutes,
+                        value = minutesText,
                         range = 0..59,
                         label = stringResource(R.string.session_minutes),
                         modifier = Modifier.weight(1f),
-                        onValueChange = {
-                            minutes = it
-                            durationChanged = true
-                        }
+                        onValueChange = { minutesText = it }
                     )
                 }
 
@@ -114,4 +109,3 @@ fun ReadingSessionFormDialog(
 }
 
 private const val MILLIS_PER_MINUTE = 60_000L
-private const val MILLIS_PER_HOUR = 60 * MILLIS_PER_MINUTE

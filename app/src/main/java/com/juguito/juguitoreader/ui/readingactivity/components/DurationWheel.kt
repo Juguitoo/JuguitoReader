@@ -22,8 +22,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -35,50 +33,24 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 
 @Composable
 internal fun DurationWheel(
-    value: Int,
+    value: String,
     range: IntRange,
     label: String,
     modifier: Modifier = Modifier,
-    onValueChange: (Int) -> Unit
+    onValueChange: (String) -> Unit
 ) {
-    val listState = rememberLazyListState(
-        initialFirstVisibleItemIndex = value.coerceIn(range) - range.first
-    )
+    val number = value.toIntOrNull()
+    val valid = number != null && number in range
     val focusRequester = remember { FocusRequester() }
-    val coroutineScope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
     var isEditing by rememberSaveable(label) { mutableStateOf(false) }
-    val isEditingLatest by rememberUpdatedState(isEditing)
-    var typedValue by rememberSaveable(label) { mutableStateOf(value.toString()) }
-
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            val layoutInfo = listState.layoutInfo
-            val center = (layoutInfo.viewportStartOffset + layoutInfo.viewportEndOffset) / 2
-            layoutInfo.visibleItemsInfo.minByOrNull { item ->
-                abs(item.offset + item.size / 2 - center)
-            }?.index
-        }
-            .distinctUntilChanged()
-            .collect { centeredValue ->
-                if (!isEditingLatest && centeredValue != null) {
-                    onValueChange((range.first + centeredValue).coerceIn(range))
-                }
-            }
-    }
 
     LaunchedEffect(isEditing) {
         if (isEditing) focusRequester.requestFocus()
-    }
-
-    LaunchedEffect(value, isEditing) {
-        if (!isEditing) typedValue = value.toString()
     }
 
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -96,9 +68,10 @@ internal fun DurationWheel(
                 contentAlignment = Alignment.Center
             ) {
                 OutlinedTextField(
-                    value = typedValue,
+                    value = value,
+                    isError = !valid,
                     onValueChange = { input ->
-                        if (input.length <= 2 && input.all(Char::isDigit)) typedValue = input
+                        if (input.length <= 2 && input.all(Char::isDigit)) onValueChange(input)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -109,20 +82,30 @@ internal fun DurationWheel(
                     ),
                     keyboardActions = KeyboardActions(
                         onDone = {
-                            typedValue.toIntOrNull()?.takeIf { it in range }?.let { enteredValue ->
-                                onValueChange(enteredValue)
-                                coroutineScope.launch {
-                                    listState.animateScrollToItem(enteredValue - range.first)
-                                }
+                            if (valid) {
+                                isEditing = false
+                                keyboardController?.hide()
                             }
-                            isEditing = false
-                            keyboardController?.hide()
                         }
                     ),
                     singleLine = true
                 )
             }
         } else {
+            val listState = rememberLazyListState(
+                initialFirstVisibleItemIndex = (number ?: range.first) - range.first
+            )
+            LaunchedEffect(listState) {
+                snapshotFlow {
+                    val layout = listState.layoutInfo
+                    val center = (layout.viewportStartOffset + layout.viewportEndOffset) / 2
+                    layout.visibleItemsInfo.minByOrNull { item ->
+                        abs(item.offset + item.size / 2 - center)
+                    }?.index
+                }.collect { index ->
+                    if (index != null) onValueChange((range.first + index).toString())
+                }
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -132,7 +115,7 @@ internal fun DurationWheel(
                 flingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
             ) {
                 items(range.toList(), key = { it }) { itemValue ->
-                    val isSelected = itemValue == value
+                    val isSelected = itemValue == number
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -140,7 +123,6 @@ internal fun DurationWheel(
                             .then(
                                 if (isSelected) {
                                     Modifier.clickable {
-                                        typedValue = itemValue.toString()
                                         isEditing = true
                                     }
                                 } else Modifier

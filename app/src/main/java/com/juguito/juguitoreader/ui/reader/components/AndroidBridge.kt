@@ -95,11 +95,6 @@ internal class AndroidBridge(
     }
 
     @JavascriptInterface
-    fun reportPinnedImageTapped(id: Int) {
-        onEvent(ReaderEvent.OnOpenPinnedImage(id))
-    }
-
-    @JavascriptInterface
     fun reportImagePinned(imageSrc: String, alt: String, scrollPosition: Float, chapterIndex: Int) {
         onEvent(ReaderEvent.OnPinImage(imageSrc, alt, scrollPosition, chapterIndex))
     }

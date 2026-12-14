@@ -4,6 +4,7 @@ import com.juguito.juguitoreader.domain.enums.BookStatus
 import com.juguito.juguitoreader.domain.enums.StatsPeriod
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.DailyReading
+import com.juguito.juguitoreader.domain.model.averageReadingSpeed
 import com.juguito.juguitoreader.domain.model.Genre
 import com.juguito.juguitoreader.domain.model.ReadingGenreStat
 import com.juguito.juguitoreader.domain.model.ReadingStats
@@ -172,11 +173,7 @@ private fun readingMinutes(
 }
 
 private fun readingAverageVelocity(dailyReadings: List<DailyReading>, physicalBookIds: Set<Int>): Int {
-    val counted = dailyReadings.filter { it.timeSpentMillis > 0 && it.bookId !in physicalBookIds }
-    if (counted.isEmpty()) return 0
-    val sumVelocity = counted.sumOf { it.readingSpeed.toLong() * it.timeSpentMillis }
-    val sumTimes = counted.sumOf { it.timeSpentMillis }
-    return (sumVelocity / sumTimes).toInt()
+    return dailyReadings.filterNot { it.bookId in physicalBookIds }.averageReadingSpeed() ?: 0
 }
 
 private fun averageFinishedRating(finished: List<Book>): Float? {

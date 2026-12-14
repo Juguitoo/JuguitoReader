@@ -11,6 +11,7 @@
     <string name="delete">Eliminar</string>
     <string name="erase">Borrar</string>
     <string name="close">Cerrar</string>
+    <string name="close_image">Cerrar imagen</string>
     <string name="retry">Reintentar</string>
     <string name="import_text">Importar</string>
     <string name="search_hint">Buscar…</string>
@@ -138,6 +139,7 @@
     <string name="edit_session">Editar tiempo de lectura</string>
     <string name="edit_session_cd">Editar tiempo de lectura del %1$s</string>
     <string name="session_date_value">Fecha: %1$s</string>
+    <string name="session_invalid_date">La fecha debe ser válida y no puede estar en el futuro.</string>
     <string name="manual_session_add_hint">Si ya existe un registro para ese día, el tiempo se sumará al total.</string>
     <string name="session_duration_label">Tiempo de lectura</string>
     <string name="session_hours">Horas</string>

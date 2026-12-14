@@ -99,6 +99,22 @@ class AggregateReadingStatsTest {
     }
 
     @Test
+    fun `manual digital minutes count for reading time but do not change speed`() {
+        val stats = aggregateReadingStats(
+            books = emptyList(),
+            dailyReadings = listOf(
+                DailyReading(1, wednesday.toString(), 600_000L, 50f, 200, measuredMillis = 60_000L),
+                session(2, wednesday, millis = 60_000L, speed = 400),
+                session(3, wednesday, millis = 600_000L, speed = 0)
+            ),
+            period = StatsPeriod.WEEK,
+            today = wednesday
+        )
+        assertThat(stats.readingTimeComparison.currentMinutes).isEqualTo(21)
+        assertThat(stats.readingAverageVelocity).isEqualTo(300)
+    }
+
+    @Test
     fun `physical reading adds minutes without diluting the measured reading speed`() {
         val stats = aggregateReadingStats(
             books = listOf(

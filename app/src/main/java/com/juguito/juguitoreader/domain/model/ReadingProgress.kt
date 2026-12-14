@@ -23,9 +23,14 @@ class ReadingProgress (
                 0f
             }
 
-            return (((current + offset) * 100f)/ total)
-                .roundToInt()
-                .coerceIn(0, 100)
+            val roundedPercentage = (((current + offset) * 100f) / total).roundToInt()
+            val maxPercentage = if (progressUnit != ProgressUnit.DIGITAL && current < total) {
+                99
+            } else {
+                100
+            }
+
+            return roundedPercentage.coerceIn(0, maxPercentage)
         }
 }
 

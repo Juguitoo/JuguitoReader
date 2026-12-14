@@ -468,6 +468,7 @@ class ReaderViewModel @Inject constructor(
                 )
             }
             is ReaderEvent.OnOpenPinnedImage -> {
+                if (!currentState.showBookmarkList || currentState.libraryTab != LibraryTab.IMAGES) return
                 val mark = currentState.bookmarks.firstOrNull { it.id == event.id } ?: return
                 if (mark.kind != BookmarkKind.IMAGE) return
                 updateSuccessState { it.copy(openImageId = mark.id) }
@@ -510,7 +511,8 @@ class ReaderViewModel @Inject constructor(
     }
 
     private fun startSessionTimerIfPossible() {
-        if (_internalState.value !is ReaderUiState.Success) return
+        val state = _internalState.value as? ReaderUiState.Success ?: return
+        if (state.showBookmarkList || state.showSessionsDialog) return
         sessionClock.tryStart()
     }
 

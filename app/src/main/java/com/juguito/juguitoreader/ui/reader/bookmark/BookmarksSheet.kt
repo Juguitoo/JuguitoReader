@@ -53,6 +53,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookmarkKind
 import com.juguito.juguitoreader.domain.model.Bookmark
@@ -209,12 +211,15 @@ fun BookmarksSheet(
                     PinnedImagePage(state = state, onEvent = onEvent)
                 }
             }
-            if (state.openImageId != null) {
-                PinnedImageViewer(
-                    state = state,
-                    onEvent = onEvent,
-                    modifier = Modifier.fillMaxSize()
-                )
+            val image = state.bookmarks.firstOrNull { it.id == state.openImageId && it.kind == BookmarkKind.IMAGE }
+            if (image != null) {
+                val close = { onEvent(ReaderEvent.OnClosePinnedImage) }
+                Dialog(
+                    onDismissRequest = close,
+                    properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+                ) {
+                    PinnedImageViewer(image, state.epubContent.baseDir, onClose = close)
+                }
             }
         }
     }

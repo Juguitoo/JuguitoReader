@@ -32,15 +32,13 @@ internal fun jumpToBookmarkScript(bookmark: Bookmark): String {
             }
 
             if (!found && quote) {
-                var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-                var node;
-                while ((node = walker.nextNode())) {
-                    var text = node.textContent.replace(/\u00ad/g, '');
-                    if (text.indexOf(quote) !== -1) {
-                        (node.parentElement || node).scrollIntoView({ block: 'start' });
-                        found = true;
-                        break;
-                    }
+                var match = locateQuote(quote, payload[1], payload[2]);
+                if (match) {
+                    var range = document.createRange();
+                    range.setStart(match.start.node, match.start.offset);
+                    range.setEnd(match.end.node, match.end.offset);
+                    window.scrollBy(0, range.getBoundingClientRect().top);
+                    found = true;
                 }
             }
 
@@ -92,12 +90,15 @@ internal fun bookmarkEngineScript(): String = """
             var color = (mark[6] || 'AMBER').toLowerCase();
             var note = mark[7] || '';
             if (kind === 'IMAGE') {
-                placePin(findImage(imageSrc), id);
+                placePin(findImage(imageSrc));
             } else if (kind === 'POSITION') {
                 if (imageSrc) placeIcon(findImage(imageSrc));
-                else placeIcon(findQuoteStart(quote));
+                else {
+                    var location = locateQuote(quote, mark[3], mark[4]);
+                    if (location) placeIcon(location.start.node);
+                }
             } else {
-                wrapQuote(id, quote, color);
+                wrapQuote(id, quote, color, mark[3], mark[4]);
                 if (note) attachNoteFlag(id, note);
             }
         }
@@ -203,16 +204,11 @@ internal fun bookmarkEngineScript(): String = """
         return null;
     }
 
-    function findQuoteStart(quote) {
-        var located = locateQuote(quote);
-        return located ? located.start.node : null;
-    }
-
-    function placePin(img, id) {
+    function placePin(img) {
         if (!img || !img.parentNode) return;
         var pin = document.createElement('span');
         pin.className = 'jr-image-pin';
-        pin.setAttribute('data-image-id', String(id));
+        pin.setAttribute('aria-hidden', 'true');
         var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 24 24');
         svg.setAttribute('aria-hidden', 'true');
@@ -230,7 +226,6 @@ internal fun bookmarkEngineScript(): String = """
             e.preventDefault();
             e.stopPropagation();
             AndroidBridge.consumeReaderTap();
-            AndroidBridge.reportPinnedImageTapped(id);
         });
     }
 
@@ -250,8 +245,8 @@ internal fun bookmarkEngineScript(): String = """
         anchor.parentNode.insertBefore(icon, anchor);
     }
 
-    function wrapQuote(id, quote, color) {
-        var located = locateQuote(quote);
+    function wrapQuote(id, quote, color, prefix, suffix) {
+        var located = locateQuote(quote, prefix, suffix);
         if (!located) return;
         var start = located.start;
         var end = located.end;
@@ -345,16 +340,55 @@ internal fun bookmarkEngineScript(): String = """
         }, true);
     }
 
-    function locateQuote(quote) {
+    function textNodes() {
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+            acceptNode: function(node) {
+                var parent = node.parentElement;
+                if (!parent) return NodeFilter.FILTER_REJECT;
+                var tag = parent.tagName;
+                if (tag === 'SCRIPT' || tag === 'STYLE' || parent.closest('.jr-note-bubble')) return NodeFilter.FILTER_REJECT;
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        });
+        var nodes = [];
+        var node;
+        while ((node = walker.nextNode())) nodes.push(node);
+        return nodes;
+    }
+
+    function normalizeQuote(text) {
+        return (text || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ');
+    }
+
+    function bestQuoteOffset(text, quote, prefix, suffix) {
+        var best = -1;
+        var bestScore = -1;
+        for (var at = text.indexOf(quote); at >= 0; at = text.indexOf(quote, at + 1)) {
+            var before = 0;
+            var after = 0;
+            while (before < prefix.length && text[at - before - 1] === prefix[prefix.length - before - 1]) before++;
+            while (after < suffix.length && text[at + quote.length + after] === suffix[after]) after++;
+            if (before + after > bestScore) {
+                best = at;
+                bestScore = before + after;
+                if (bestScore === prefix.length + suffix.length) break;
+            }
+        }
+        return best;
+    }
+
+    function locateQuote(quote, prefix, suffix) {
+        quote = normalizeQuote(quote).trim();
         if (!quote) return null;
         var nodes = textNodes();
         var norm = '';
         var map = [];
         var lastSpace = false;
         for (var n = 0; n < nodes.length; n++) {
-            var text = nodes[n].textContent.replace(/\u00ad/g, '');
+            var text = nodes[n].textContent;
             for (var i = 0; i < text.length; i++) {
                 var ch = text.charAt(i);
+                if (ch === '\u00ad') continue;
                 if (/\s/.test(ch)) {
                     if (!lastSpace) {
                         norm += ' ';
@@ -368,7 +402,7 @@ internal fun bookmarkEngineScript(): String = """
                 }
             }
         }
-        var at = norm.indexOf(quote);
+        var at = bestQuoteOffset(norm, quote, normalizeQuote(prefix), normalizeQuote(suffix));
         if (at < 0 || at + quote.length > map.length) return null;
         var start = map[at];
         var endPoint = map[at + quote.length - 1];
