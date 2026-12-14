@@ -12,6 +12,14 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class TbrUseCaseTest {
+    @Test
+    fun `draw returns no book for empty list and the only entry for singleton`() {
+        val pick = PickTbrEntryUseCase()
+        val entry = TbrEntry(1, "Dune")
+        assertThat(pick(emptyList()).getOrThrow()).isNull()
+        assertThat(pick(listOf(entry)).getOrThrow()).isEqualTo(entry)
+    }
+
     private val repository = mockk<TbrRepository>(relaxUnitFun = true)
     private val save = SaveTbrEntryUseCase(repository)
 

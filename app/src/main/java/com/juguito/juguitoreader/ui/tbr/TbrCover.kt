@@ -23,7 +23,7 @@ import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 private val coverColors = listOf(0xFFD8C3A6, 0xFFBBCBC6, 0xFFDAB5A4, 0xFFBFC8DB, 0xFFCEC3D6)
 
 @Composable
-internal fun TbrCover(entry: TbrEntry, modifier: Modifier = Modifier) {
+internal fun TbrCover(entry: TbrEntry, modifier: Modifier = Modifier, large: Boolean = false) {
     val shape = RoundedCornerShape(10.dp)
     val color = Color(coverColors[entry.title.hashCode().mod(coverColors.size)])
     var failed by remember(entry.coverUrl) { mutableStateOf(false) }
@@ -34,14 +34,14 @@ internal fun TbrCover(entry: TbrEntry, modifier: Modifier = Modifier) {
                 contentScale = ContentScale.Crop, onError = { failed = true })
         } else {
             Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,
-                Color.Black.copy(alpha = 0.1f)))).padding(9.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Color.Black.copy(alpha = 0.1f)))).padding(if (large) 16.dp else 9.dp), verticalArrangement = Arrangement.SpaceBetween) {
                 val initials = entry.author.split(' ').filter(String::isNotBlank).take(3)
                     .joinToString("") { it.take(1) }.uppercase()
-                Text(initials, color = Color(0xFF463E35), fontSize = 10.sp, lineHeight = 12.sp,
+                Text(initials, color = Color(0xFF463E35), fontSize = if (large) 15.sp else 10.sp, lineHeight = if (large) 18.sp else 12.sp,
                     letterSpacing = 1.sp, maxLines = 1)
                 Text(entry.title, color = Color(0xFF261F1A), fontFamily = LoraFontFamily,
-                    fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 15.sp,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    fontWeight = FontWeight.Bold, fontSize = if (large) 21.sp else 12.sp, lineHeight = if (large) 25.sp else 15.sp,
+                    maxLines = if (large) 5 else 3, overflow = TextOverflow.Ellipsis)
             }
         }
     }

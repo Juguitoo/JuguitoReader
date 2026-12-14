@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tbr_draw">Pick your next read</string>
+    <string name="tbr_filter_hint">Pick from your whole list or narrow it down by genre or series.</string>
+    <string name="tbr_spin">Pick a book</string>
+    <string name="tbr_adjust">Change filters</string>
+    <string name="tbr_count">%1$d of %2$d books</string>
+    <string name="tbr_drawing">Picking a book…</string>
+    <string name="tbr_winner">Your next read</string>
+    <string name="tbr_redraw">Pick again</string>
+    <string name="tbr_reveal">Show result</string>
     <string name="tbr_clear_cover">Remove cover</string>
     <string name="tbr_title">Want to read</string>
     <string name="tbr_description">A separate list for books you’d like to read without adding them to your library.</string>

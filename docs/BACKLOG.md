@@ -15,11 +15,6 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
   - tipo: enhance
   - ref: tasks/UX-029.md
 
-- [ ] TAR-72 Sistema de randomización de siguiente lectura en TBR
-  - version: v1.3.1
-  - tipo: feat
-  - ref: tasks/TAR-72.md
-
 - [ ] TAR-71 Opciones de configuración del footer del reader
   - version: v1.3.1
   - tipo: feat

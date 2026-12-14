@@ -1,6 +1,6 @@
 # TAR-72 — Sistema de randomización de siguiente lectura en TBR
 
-- estado: pendiente
+- estado: hecho
 - version: v1.3.1
 - tipo: feat
 
@@ -10,12 +10,14 @@ La lista TBR (TAR-67) acumula lo que se quiere leer. Elegir el siguiente a mano,
 
 ## Decisión
 
-Un botón devuelve un ítem al azar de toda la lista, con la misma probabilidad. No lo quita de la TBR ni lo pasa a la biblioteca.
+El dado abre el sorteo y permite elegir entre todos los libros de la TBR o acotar por género y saga. Cada entrada participante tiene la misma probabilidad. No lo quita de la TBR ni lo pasa a la biblioteca.
 
-Filtros por género, pesos o excluir el último salen después, cuando TAR-67 cierre qué datos tiene un ítem. Esta versión no los anticipa. Si la lista está vacía, no hay nada que sortear.
+Los filtros del sorteo se combinan entre sí y son independientes de la búsqueda de la lista. Se admiten fragmentos de texto sin distinguir mayúsculas ni tildes. Sin criterios participa toda la lista. Puede repetirse el último resultado.
 
 ## Durante el desarrollo
 
-Propuesta visual de Hugo para el sorteo: ruleta de portadas y resultado con la cubierta grande y el título debajo. Reutilizar `TbrCover` para incluir también los libros sin imagen.
+La ruleta usa `TbrCover` para mostrar portadas elegidas y cubiertas generadas. El caso de uso elige antes de animar. Saltar la animación conserva el resultado.
 
 ## Resolución
+
+La hoja del dado muestra el recuento y permite sortear directamente. Si no hay coincidencias se desactiva «Sortear». Con una sola se muestra el resultado directamente. Se puede repetir con los mismos criterios o cambiarlos desde el resultado. Cerrar el sorteo descarta sus filtros y conserva la búsqueda de la lista.

@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="tbr_draw">Elegir próxima lectura</string>
+    <string name="tbr_filter_hint">Sortea entre todos tus libros de la TBR o acota por género o saga.</string>
+    <string name="tbr_spin">Sortear</string>
+    <string name="tbr_adjust">Cambiar filtros</string>
+    <string name="tbr_count">%1$d de %2$d libros</string>
+    <string name="tbr_drawing">Eligiendo libro…</string>
+    <string name="tbr_winner">Tu próxima lectura</string>
+    <string name="tbr_redraw">Volver a sortear</string>
+    <string name="tbr_reveal">Ver resultado</string>
     <string name="tbr_label" translatable="false">TBR</string>
     <string name="tbr_clear_cover">Quitar portada</string>
     <string name="tbr_title">Quiero leer</string>

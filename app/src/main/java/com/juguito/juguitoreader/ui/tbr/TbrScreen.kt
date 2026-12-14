@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material3.*
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -40,7 +42,7 @@ import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
-import java.text.Normalizer
+
 
 @Composable
 fun TbrScreen(viewModel: TbrViewModel = hiltViewModel()) {
@@ -59,20 +61,35 @@ internal fun TbrContent(
     onEvent: (TbrEvent) -> Unit,
     snackbar: SnackbarHostState = remember { SnackbarHostState() }
 ) {
+    val focus = LocalFocusManager.current
     val add = { onEvent(TbrEvent.Edit(TbrEntry())) }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             JuguitoTopBar(
                 centerAligned = true,
+                navigationIcon = {
+                    if (state.entries.isNotEmpty() && state.loadError == null) {
+                        IconButton(onClick = {
+                            focus.clearFocus()
+                            onEvent(TbrEvent.OpenDraw)
+                        }) {
+                            Icon(Icons.Default.Casino, stringResource(R.string.tbr_draw))
+                        }
+                    }
+                },
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.tbr_title), fontFamily = LoraFontFamily,
                             fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (state.entries.isNotEmpty()) {
                             val count = state.entries.size
-                            Text(if (count == 1) stringResource(R.string.one_book)
-                                else stringResource(R.string.multiple_books, count),
+                            Text(when {
+                                state.query.isNotBlank() ->
+                                    stringResource(R.string.tbr_count, state.matches.size, count)
+                                count == 1 -> stringResource(R.string.one_book)
+                                else -> stringResource(R.string.multiple_books, count)
+                            },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -101,6 +118,10 @@ internal fun TbrContent(
         }
     }
     state.draft?.let { TbrEditor(it, state.busy, state.saveError, onEvent) }
+    when {
+        state.draw != null -> TbrDrawDialog(state.candidates, state.draw, onEvent)
+        state.drawFilters != null -> TbrFilterSheet(state.drawFilters, state.candidates.size, state.entries.size, onEvent)
+    }
     state.pendingRemoval?.let { entry ->
         JuguitoDialog(
             onDismissRequest = { onEvent(TbrEvent.Dismiss) },
@@ -135,20 +156,9 @@ private fun EmptyList(add: () -> Unit) {
     }
 }
 
-private val marks = Regex("\\p{M}+")
-private fun String.searchKey() = Normalizer.normalize(lowercase(), Normalizer.Form.NFD).replace(marks, "")
-
 @Composable
 private fun TbrList(state: TbrUiState, onEvent: (TbrEvent) -> Unit) {
-    val searchKeys = remember(state.entries) {
-        state.entries.associateWith { listOf(it.title, it.author, it.series, it.genre).map(String::searchKey) }
-    }
-    val matches = remember(searchKeys, state.query) {
-        val key = state.query.trim().searchKey()
-        if (key.isEmpty()) state.entries else state.entries.filter { item ->
-            searchKeys.getValue(item).any { key in it }
-        }
-    }
+    val matches = state.matches
     Column(Modifier.fillMaxSize()) {
         TextField(
             value = state.query,

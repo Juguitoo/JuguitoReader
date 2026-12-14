@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.usecase.tbr.ObserveTbrUseCase
+import com.juguito.juguitoreader.domain.usecase.tbr.PickTbrEntryUseCase
 import com.juguito.juguitoreader.domain.usecase.tbr.RemoveTbrEntryUseCase
 import com.juguito.juguitoreader.domain.usecase.tbr.SaveTbrEntryUseCase
 import com.juguito.juguitoreader.ui.common.UiText
@@ -22,7 +23,8 @@ import javax.inject.Inject
 class TbrViewModel @Inject constructor(
     private val observe: ObserveTbrUseCase,
     private val save: SaveTbrEntryUseCase,
-    private val remove: RemoveTbrEntryUseCase
+    private val remove: RemoveTbrEntryUseCase,
+    private val pick: PickTbrEntryUseCase
 ) : ViewModel() {
     private val state = MutableStateFlow(TbrUiState())
     val uiState = state.asStateFlow()
@@ -36,7 +38,11 @@ class TbrViewModel @Inject constructor(
         viewModelScope.launch {
             observe().collect { result ->
                 result.onSuccess { entries ->
-                    state.update { it.copy(loading = false, entries = entries, query = if (entries.isEmpty()) "" else it.query) }
+                    state.update {
+                        it.copy(loading = false, entries = entries, draw = it.draw?.takeIf { draw -> draw.winner in entries },
+                            drawFilters = it.drawFilters?.takeIf { entries.isNotEmpty() },
+                            query = if (entries.isEmpty()) "" else it.query)
+                    }
                 }.onFailure { error ->
                     state.update { it.copy(loading = false, loadError = error.asUiText()) }
                 }
@@ -49,9 +55,16 @@ class TbrViewModel @Inject constructor(
         if (current.busy) return
         when (event) {
             is TbrEvent.Search -> state.update { it.copy(query = event.query) }
+            TbrEvent.OpenDraw -> if (current.entries.isNotEmpty()) {
+                state.update { it.copy(drawFilters = it.drawFilters ?: TbrFilters(), draw = null) }
+            }
+            is TbrEvent.Filter -> state.update { it.copy(drawFilters = event.filters) }
             is TbrEvent.Edit -> state.update { it.copy(draft = event.entry, saveError = null) }
             is TbrEvent.Remove -> state.update { it.copy(pendingRemoval = event.entry) }
-            TbrEvent.Dismiss -> state.update { it.copy(draft = null, pendingRemoval = null, saveError = null) }
+            TbrEvent.Draw -> if (current.candidates.isNotEmpty()) pick(current.candidates).getOrNull()?.let { winner ->
+                state.update { it.copy(draw = TbrDraw(winner, (it.draw?.round ?: 0) + 1)) }
+            }
+            TbrEvent.Dismiss -> state.update { it.copy(draft = null, pendingRemoval = null, saveError = null, draw = null, drawFilters = null) }
             TbrEvent.Retry -> if (current.loadError != null) load()
             TbrEvent.Save -> current.draft?.let { entry ->
                 state.update { it.copy(busy = true) }

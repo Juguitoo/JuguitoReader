@@ -35,7 +35,7 @@ Organizada por feature:
 |---------|-----------------|
 | `ui/home` | Dashboard, importación rápida, libros recientes |
 | `ui/library` | Biblioteca con filtros y carpetas |
-| `ui/tbr` | Lista «Quiero leer» con búsqueda y edición, independiente de la biblioteca |
+| `ui/tbr` | Lista «Quiero leer» con edición, búsqueda y sorteo independiente con filtros de género y saga |
 | `ui/registry` | Edición masiva de metadatos |
 | `ui/reader` | Lector EPUB (WebView) |
 | `ui/physicalsession` | Cronómetro y diálogo de progreso para libros físicos |
