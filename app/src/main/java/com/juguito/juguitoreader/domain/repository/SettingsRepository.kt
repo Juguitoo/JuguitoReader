@@ -1,10 +1,12 @@
 package com.juguito.juguitoreader.domain.repository
 
+import com.juguito.juguitoreader.domain.model.ReaderLayout
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
     val textZoomFlow: Flow<Int>
     val readerFontFlow: Flow<String>
+    val readerLayoutFlow: Flow<ReaderLayout>
     val readerThemeFlow: Flow<String>
     val appThemeFlow: Flow<String>
     val readerBrightnessFlow: Flow<Float>
@@ -19,6 +21,7 @@ interface SettingsRepository {
 
     suspend fun saveTextZoom(textZoom: Int)
     suspend fun saveReaderFont(font: String)
+    suspend fun saveReaderLayout(layout: ReaderLayout)
     suspend fun saveReaderTheme(readerTheme: String)
     suspend fun saveAppTheme(appTheme: String)
     suspend fun saveReaderBrightness(readerBrightness: Float)

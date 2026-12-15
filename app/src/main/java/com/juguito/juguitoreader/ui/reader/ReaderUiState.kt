@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.ui.reader
 
+import com.juguito.juguitoreader.domain.model.ReaderLayout
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.Bookmark
 import com.juguito.juguitoreader.domain.model.DailyReading
@@ -28,6 +29,7 @@ sealed interface ReaderUiState {
         val currentChapterIndex: Int,
         val isControlsVisible: Boolean = false,
         val textZoom: Int = 100,
+        val layout: ReaderLayout = ReaderLayout(),
         val readerFont: ReaderFont = ReaderFont.DEFAULT,
         val theme: ReaderTheme = ReaderTheme.SEPIA,
         val brightness: Float = 0.5f,

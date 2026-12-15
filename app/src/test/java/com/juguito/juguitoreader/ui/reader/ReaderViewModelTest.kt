@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.ui.reader
 
+import com.juguito.juguitoreader.domain.model.ReaderLayout
 import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
@@ -86,6 +87,7 @@ class ReaderViewModelTest {
         
         every { settingsRepository.textZoomFlow } returns flowOf(100)
         every { settingsRepository.readerFontFlow } returns flowOf("DEFAULT")
+        every { settingsRepository.readerLayoutFlow } returns flowOf(ReaderLayout())
         every { settingsRepository.readerThemeFlow } returns flowOf("SEPIA")
         every { settingsRepository.readerBrightnessFlow } returns flowOf(0.5f)
         every { settingsRepository.promptStatusChangeFlow } returns flowOf(true)
@@ -283,6 +285,10 @@ class ReaderViewModelTest {
         viewModel.onEvent(ReaderEvent.OnThemeChanged(ReaderTheme.NIGHT))
         viewModel.onEvent(ReaderEvent.OnBrightnessChanged(0.8f))
 
+        val layout = ReaderLayout(footer = emptyList())
+        coEvery { settingsRepository.saveReaderLayout(layout) } returns Unit
+        viewModel.onEvent(ReaderEvent.OnLayoutChanged(layout))
+        coVerify { settingsRepository.saveReaderLayout(layout) }
         coVerify { settingsRepository.saveTextZoom(120) }
         coVerify { settingsRepository.saveReaderTheme("NIGHT") }
         coVerify { settingsRepository.saveReaderBrightness(0.8f) }

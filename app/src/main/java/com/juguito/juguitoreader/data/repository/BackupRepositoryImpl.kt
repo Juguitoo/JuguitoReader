@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.data.repository
 
+import com.juguito.juguitoreader.domain.model.ReaderLayout
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -71,6 +72,7 @@ class BackupRepositoryImpl @Inject constructor(
 
                 val settingsJson = JSONObject()
                     .put("textZoom", settingsRepository.textZoomFlow.first())
+                    .put("readerLayout", settingsRepository.readerLayoutFlow.first().encode())
                     .put("readerFont", settingsRepository.readerFontFlow.first())
                     .put("readerTheme", settingsRepository.readerThemeFlow.first())
                     .put("appTheme", settingsRepository.appThemeFlow.first())
@@ -217,6 +219,7 @@ class BackupRepositoryImpl @Inject constructor(
                     if (settings.exists()) {
                         val json = JSONObject(settings.readText())
                         settingsRepository.saveTextZoom(json.getInt("textZoom"))
+                        settingsRepository.saveReaderLayout(ReaderLayout.decode(json.optString("readerLayout")))
                         settingsRepository.saveReaderFont(json.optString("readerFont", "DEFAULT"))
                         settingsRepository.saveReaderTheme(json.getString("readerTheme"))
                         settingsRepository.saveAppTheme(json.getString("appTheme"))

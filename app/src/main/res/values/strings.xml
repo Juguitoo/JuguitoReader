@@ -351,7 +351,7 @@
     <string name="onboarding_menu_title">El menú lateral</string>
     <string name="onboarding_menu_body">Desde ahí personalizas la app en Ajustes y gestionas el resto, como carpetas, géneros y el contenido.</string>
     <string name="reader_guide_title">Cómo leer</string>
-    <string name="reader_guide_message">Desplaza para leer. Abajo tienes el progreso, el índice, el tema y más ajustes. Arriba a la derecha puedes ver las sesiones de lectura.</string>
+    <string name="reader_guide_message">Desliza para leer y toca la página para ver los controles. Arriba están las sesiones, los marcadores y el índice. En Más opciones puedes personalizar el pie y los accesos rápidos.</string>
     <string name="error_backup_export">Error al exportar los datos.</string>
     <string name="error_backup_destination">La dirección de la copia de seguridad no puede estar vacía.</string>
     <string name="error_backup_source">La ruta origen de la copia de seguridad no puede estar vacía</string>

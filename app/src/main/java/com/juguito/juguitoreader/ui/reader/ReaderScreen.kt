@@ -7,7 +7,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -68,6 +70,7 @@ import com.juguito.juguitoreader.ui.reader.components.ChangeStatusPromptDialog
 import com.juguito.juguitoreader.ui.reader.components.CollapsibleIndexItem
 import com.juguito.juguitoreader.ui.reader.components.EpubWebView
 import com.juguito.juguitoreader.ui.reader.components.OverscrollIndicators
+import com.juguito.juguitoreader.ui.reader.components.ReadingRuler
 import com.juguito.juguitoreader.ui.reader.components.ReaderControls
 import com.juguito.juguitoreader.ui.reader.components.ReaderFooter
 import com.juguito.juguitoreader.ui.readingactivity.components.ReadingSessionsSheet
@@ -150,6 +153,7 @@ fun ReaderScreen(
             Box(modifier = Modifier.fillMaxSize()) {
                 ReaderContent(
                     state = currentState,
+                    sessionDuration = viewModel::sessionDurationMillis,
                     onEvent = viewModel::onEvent
                 )
                 SnackbarHost(
@@ -201,6 +205,7 @@ enum class BottomBarMode { DEFAULT, FONT_SIZE, BRIGHTNESS }
 @Composable
 fun ReaderContent(
     state: ReaderUiState.Success,
+    sessionDuration: () -> Long = { 0L },
     onEvent: (ReaderEvent) -> Unit
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -277,13 +282,27 @@ fun ReaderContent(
             .fillMaxSize()
             .background(Color(state.theme.bgColor.toColorInt())))
         {
-            key(state.webViewInstanceKey) {
-                EpubWebView(
-                    state = currentState.value,
-                    onEvent = onEvent,
-                    onOverscroll = { overscrollDelta = it },
-                    systemMenu = systemMenu
-                )
+            // System bars appear over the page with the controls. Keep the viewport stable.
+            Column(Modifier.fillMaxSize().displayCutoutPadding()) {
+                Box(Modifier.weight(1f)) {
+                    key(state.webViewInstanceKey) {
+                        EpubWebView(
+                            state = currentState.value,
+                            onEvent = onEvent,
+                            onOverscroll = { overscrollDelta = it },
+                            systemMenu = systemMenu
+                        )
+                    }
+                    if (state.layout.rulerEnabled && !state.isControlsVisible) {
+                        ReadingRuler(
+                            position = state.layout.rulerPosition,
+                            zoom = state.textZoom,
+                            onMove = { onEvent(ReaderEvent.OnLayoutChanged(state.layout.copy(rulerPosition = it))) },
+                            onTap = { onEvent(ReaderEvent.OnToggleControls) }
+                        )
+                    }
+                }
+                ReaderFooter(state, sessionDuration)
             }
 
             OverscrollIndicators(
@@ -294,16 +313,9 @@ fun ReaderContent(
 
             ReaderControls(
                 state = currentState.value,
+                sessionDuration = sessionDuration,
                 onEvent = onEvent,
                 onOpenDrawer = { scope.launch { drawerState.open() } }
-            )
-
-            ReaderFooter(
-                state = currentState.value,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 8.dp)
             )
 
             val readerState = currentState.value

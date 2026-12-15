@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.ui.reader
 
+import com.juguito.juguitoreader.domain.model.ReaderLayout
 import com.juguito.juguitoreader.domain.enums.BookmarkColor
 import com.juguito.juguitoreader.domain.model.Bookmark
 import com.juguito.juguitoreader.domain.usecase.bookmark.NewBookmark
@@ -11,6 +12,7 @@ sealed interface ReaderEvent {
     data object OnBackRequested: ReaderEvent
     data class OnChapterSelected(val index: Int): ReaderEvent
     data class OnTextZoomChanged(val zoom: Int): ReaderEvent
+    data class OnLayoutChanged(val layout: ReaderLayout): ReaderEvent
     data class OnFontChanged(val font: ReaderFont): ReaderEvent
     data class OnThemeChanged(val theme: ReaderTheme): ReaderEvent
     data class OnScrollPositionChanged(val scrollPosition: Float, val chapterIndex: Int = -1): ReaderEvent

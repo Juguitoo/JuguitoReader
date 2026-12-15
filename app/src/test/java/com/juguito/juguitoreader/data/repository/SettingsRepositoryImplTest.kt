@@ -5,9 +5,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import com.google.common.truth.Truth.assertThat
+import com.juguito.juguitoreader.domain.model.FooterItem
+import com.juguito.juguitoreader.domain.model.ReaderLayout
+import com.juguito.juguitoreader.domain.model.ReaderShortcut
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -17,7 +21,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsRepositoryImplTest {
@@ -150,5 +153,28 @@ class SettingsRepositoryImplTest {
     fun `saveLibraryLayoutMode updates the flow`() = runTest {
         repository.saveLibraryLayoutMode(1)
         assertThat(repository.libraryLayoutModeFlow.first()).isEqualTo(1)
+    }
+
+    @Test
+    fun `reader layout preserves order and explicit empty lists`() = runTest {
+        assertThat(repository.readerLayoutFlow.first()).isEqualTo(ReaderLayout())
+        val layout = ReaderLayout(listOf(FooterItem.CLOCK, FooterItem.CHAPTER), listOf(ReaderShortcut.FONT, ReaderShortcut.TEXT))
+        repository.saveReaderLayout(layout)
+        assertThat(repository.readerLayoutFlow.first()).isEqualTo(layout)
+        val hidden = ReaderLayout(emptyList(), emptyList())
+        repository.saveReaderLayout(hidden)
+        assertThat(repository.readerLayoutFlow.first()).isEqualTo(hidden)
+    }
+
+    @Test
+    fun `restored layout ignores unknown and duplicate entries without losing extra shortcuts`() {
+        val layout = ReaderLayout.decode("BATTERY,OTHER,BATTERY:FONT,TEXT,FONT,THEME,FOOTER")
+        assertThat(layout.footer).containsExactly(FooterItem.BATTERY)
+        assertThat(layout.shortcuts).containsExactly(ReaderShortcut.FONT, ReaderShortcut.TEXT, ReaderShortcut.THEME, ReaderShortcut.FOOTER).inOrder()
+        assertThat(layout.rulerEnabled).isFalse()
+        val full = ReaderLayout(shortcuts = ReaderShortcut.entries, rulerEnabled = true, rulerPosition = 0.73f)
+        assertThat(ReaderLayout.decode(full.encode())).isEqualTo(full)
+        assertThat(ReaderLayout.decode("::true:NaN").rulerPosition).isEqualTo(ReaderLayout().rulerPosition)
+        assertThat(ReaderLayout.decode("invalid")).isEqualTo(ReaderLayout())
     }
 }

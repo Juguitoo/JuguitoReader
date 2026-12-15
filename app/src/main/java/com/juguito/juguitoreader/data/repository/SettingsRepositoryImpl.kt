@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.data.repository
 
+import com.juguito.juguitoreader.domain.model.ReaderLayout
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -24,6 +25,7 @@ class SettingsRepositoryImpl @Inject constructor(
 ) : SettingsRepository {
     private companion object {
         val TEXT_ZOOM = intPreferencesKey("text_zoom")
+        val READER_LAYOUT = stringPreferencesKey("reader_layout")
         val READER_FONT = stringPreferencesKey("reader_font")
         val READER_THEME = stringPreferencesKey("reader_theme")
         val APP_THEME = stringPreferencesKey("app_theme")
@@ -39,6 +41,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val textZoomFlow: Flow<Int> = context.dataStore.data.map { it[TEXT_ZOOM] ?: 100 }
+    override val readerLayoutFlow = context.dataStore.data.map { ReaderLayout.decode(it[READER_LAYOUT]) }
     override val readerFontFlow: Flow<String> = context.dataStore.data.map { it[READER_FONT] ?: "DEFAULT" }
     override val readerThemeFlow: Flow<String> = context.dataStore.data.map { it[READER_THEME] ?: "SEPIA" }
     override val appThemeFlow: Flow<String> = context.dataStore.data.map { it[APP_THEME] ?: "JUGUITO" }
@@ -51,6 +54,10 @@ class SettingsRepositoryImpl @Inject constructor(
     override val onboardingCompletedFlow: Flow<Boolean> = context.dataStore.data.map { it[ONBOARDING_COMPLETED] ?: false }
     override val readerGuideCompletedFlow: Flow<Boolean> = context.dataStore.data.map { it[READER_GUIDE_COMPLETED] ?: false }
     override val libraryLayoutModeFlow: Flow<Int> = context.dataStore.data.map { it[LIBRARY_LAYOUT_MODE] ?: 0 }
+
+    override suspend fun saveReaderLayout(layout: ReaderLayout) {
+        context.dataStore.edit { it[READER_LAYOUT] = layout.encode() }
+    }
 
     override suspend fun saveReaderFont(font: String) {
         context.dataStore.edit { it[READER_FONT] = font }

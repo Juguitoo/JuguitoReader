@@ -124,7 +124,7 @@ ReaderScreen → ReaderViewModel
   → AddManualDailyReadingUseCase / UpdateDailyReadingUseCase (historial)
 ```
 
-El reader combina los ajustes de DataStore (tema, zoom, brillo y familia tipográfica) con el estado del libro en un `combine`. `ReaderFontSheet` se comparte con Ajustes. `EpubWebView` sirve únicamente las fuentes registradas en `ReaderFont` bajo `/reader-fonts/` y sustituye la hoja de estilo tipográfica sin recargar el capítulo.
+El reader combina los ajustes de DataStore (tema, zoom, brillo, familia tipográfica y disposición del lector) con el estado del libro en un `combine`. `ReaderLayout` guarda el orden del pie y de los accesos rápidos, la activación de la regla y su posición relativa. `ReadingRuler` se dibuja sobre el WebView y usa el tamaño y el interlineado base del EPUB con el zoom aplicado. El campo `readerLayout` del backup admite listas vacías y, si falta, se aplican los valores iniciales. `ReaderFontSheet` se comparte con Ajustes. `EpubWebView` sirve únicamente las fuentes registradas en `ReaderFont` bajo `/reader-fonts/` y sustituye la hoja de estilo tipográfica sin recargar el capítulo.
 
 ### Libro físico (sin EPUB)
 

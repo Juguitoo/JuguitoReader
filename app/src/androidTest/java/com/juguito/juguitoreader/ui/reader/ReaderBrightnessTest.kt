@@ -39,6 +39,7 @@ class ReaderBrightnessTest {
                 ReaderControls(
                     state = successState(brightness = brightness),
                     onEvent = {},
+                    sessionDuration = { 0L },
                     onOpenDrawer = {}
                 )
             }
@@ -59,6 +60,7 @@ class ReaderBrightnessTest {
                 ReaderControls(
                     state = successState(brightness = brightness),
                     onEvent = {},
+                    sessionDuration = { 0L },
                     onOpenDrawer = {}
                 )
             }

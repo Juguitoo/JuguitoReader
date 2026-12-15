@@ -349,7 +349,7 @@
     <string name="onboarding_menu_title">The side menu</string>
     <string name="onboarding_menu_body">From there you customize the app in Settings and manage the rest, such as folders, genres, and your content.</string>
     <string name="reader_guide_title">How to read</string>
-    <string name="reader_guide_message">Scroll to read. At the bottom you have the progress, the table of contents, the theme, and more settings. At the top right you can see your reading sessions.</string>
+    <string name="reader_guide_message">Scroll to read. Tap the page to show controls. Sessions, bookmarks and the index are at the top. Use More options below to customize the footer and shortcuts.</string>
     <string name="error_backup_export">Error exporting app data</string>
     <string name="error_backup_destination">The backup destination cannot be empty</string>
     <string name="error_backup_source">The backup source path cannot be empty</string>

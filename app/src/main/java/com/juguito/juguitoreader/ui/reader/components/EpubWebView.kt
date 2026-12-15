@@ -14,7 +14,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,6 +33,9 @@ import java.io.File
 
 private const val JS_BRIDGE_NAME = "AndroidBridge"
 private const val STYLE_REVEAL_TIMEOUT_MS = 2_000L
+
+internal const val EPUB_BODY_SIZE = 14
+internal const val EPUB_LINE_HEIGHT = 1.6f
 
 private class WebViewHolder(
     var loader: WebViewAssetLoader,
@@ -74,8 +76,7 @@ fun EpubWebView(
     AndroidView(
         modifier = Modifier
             .fillMaxSize()
-            .systemBarsPadding()
-            .padding(vertical = 24.dp),
+            .padding(top = 24.dp, bottom = if (state.layout.footer.isEmpty()) 16.dp else 0.dp),
         factory = { context ->
             val holder = WebViewHolder(
                 loader = createAssetLoader(context, state.epubContent.baseDir),
@@ -350,8 +351,8 @@ private fun styleScript(theme: ReaderTheme): String {
             padding-left: 24px !important;
             padding-right: 24px !important;
             padding-bottom: 6vh !important;
-            line-height: 1.6 !important;
-            font-size: 14px !important;
+            line-height: $EPUB_LINE_HEIGHT !important;
+            font-size: ${EPUB_BODY_SIZE}px !important;
             text-align: justify !important;
         }
         * {

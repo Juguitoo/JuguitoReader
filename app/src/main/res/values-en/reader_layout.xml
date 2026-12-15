@@ -1,0 +1,22 @@
+<resources>
+    <string name="reader_footer">Reading footer</string>
+    <string name="reader_shortcuts">Quick actions</string>
+    <string name="reader_footer_hint">Choose what to show and in which order. Uncheck everything to hide the footer.</string>
+    <string name="reader_shortcuts_hint">Choose and reorder shortcuts. Up to %1$d fit here. The rest stay in More options.</string>
+    <string name="reader_ruler">Reading ruler</string>
+    <string name="reader_ruler_on">Show reading ruler</string>
+    <string name="reader_ruler_off">Hide reading ruler</string>
+    <string name="reader_ruler_hint">Drag the ruler up or down to move it.</string>
+    <string name="reader_chapter">Chapter position</string>
+    <string name="reader_remaining">Time left in chapter</string>
+    <string name="reader_percent">Book progress</string>
+    <string name="reader_clock">Time</string>
+    <string name="reader_battery">Battery</string>
+    <string name="reader_session">Session duration</string>
+    <string name="reader_move_up">Move %1$s up</string>
+    <string name="reader_move_down">Move %1$s down</string>
+    <string name="reader_defaults">Reset</string>
+    <string name="reader_hidden">Footer hidden</string>
+    <string name="reader_percentage">%1$d%%</string>
+    <string name="reader_footer_unavailable">—</string>
+</resources>
