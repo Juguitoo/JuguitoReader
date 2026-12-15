@@ -30,11 +30,6 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
   - tipo: feat
   - ref: tasks/TAR-77.md
 
-- [ ] TAR-52 Tipografías en lector
-  - version: v1.3.1
-  - tipo: feat
-  - ref: tasks/TAR-52.md
-
 ### v1.4.0
 
 - [ ] TAR-31 Compatibilidad básica EPUB3

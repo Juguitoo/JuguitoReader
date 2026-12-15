@@ -26,6 +26,7 @@ import androidx.webkit.WebViewAssetLoader
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.model.Bookmark
 import com.juguito.juguitoreader.ui.reader.ReaderEvent
+import com.juguito.juguitoreader.ui.reader.ReaderFont
 import com.juguito.juguitoreader.ui.reader.ReaderTheme
 import com.juguito.juguitoreader.ui.reader.ReaderUiState
 import com.juguito.juguitoreader.utils.resolveWpm
@@ -38,6 +39,7 @@ private class WebViewHolder(
     var loader: WebViewAssetLoader,
     var baseDir: String,
     var theme: ReaderTheme,
+    var font: ReaderFont,
     var scrollPosition: Float,
     var wpm: Int,
     var chapterIndex: Int,
@@ -79,6 +81,7 @@ fun EpubWebView(
                 loader = createAssetLoader(context, state.epubContent.baseDir),
                 baseDir = state.epubContent.baseDir,
                 theme = state.theme,
+                font = state.readerFont,
                 scrollPosition = state.readingProgress.scrollPosition,
                 wpm = resolveWpm(state.bookSessions),
                 chapterIndex = state.currentChapterIndex
@@ -125,6 +128,7 @@ fun EpubWebView(
                         val script = listOf(
                             viewportScript(),
                             styleScript(holder.theme),
+                            readerFontScript(holder.font, preservePosition = false),
                             behaviorScript(holder.scrollPosition, holder.wpm, holder.chapterIndex),
                             bookmarkEngineScript(),
                             "paintBookmarks($payload);"
@@ -199,6 +203,12 @@ fun EpubWebView(
                     holder.loader = createAssetLoader(webView.context, state.epubContent.baseDir)
                 }
                 holder.scrollPosition = state.readingProgress.scrollPosition
+                if (holder.font != state.readerFont) {
+                    holder.font = state.readerFont
+                    if (webView.url == state.currentChapterUrl) {
+                        webView.evaluateJavascript(readerFontScript(holder.font, preservePosition = true), null)
+                    }
+                }
 
                 if (holder.theme != state.theme) {
                     holder.theme = state.theme
@@ -281,6 +291,7 @@ private fun applyActiveMark(webView: WebView, holder: WebViewHolder) {
 private fun createAssetLoader(context: Context, baseDir: String): WebViewAssetLoader =
     WebViewAssetLoader.Builder()
         .setDomain(WebViewAssetLoader.DEFAULT_DOMAIN)
+        .readerFonts(context)
         .addPathHandler("/epub/", WebViewAssetLoader.InternalStoragePathHandler(context, File(baseDir)))
         .build()
 
@@ -339,7 +350,6 @@ private fun styleScript(theme: ReaderTheme): String {
             padding-left: 24px !important;
             padding-right: 24px !important;
             padding-bottom: 6vh !important;
-            font-family: Georgia, serif !important;
             line-height: 1.6 !important;
             font-size: 14px !important;
             text-align: justify !important;
@@ -418,15 +428,17 @@ private fun behaviorScript(scrollPosition: Float, wpm: Int, currentChapterIndex:
 
     var targetPos = $scrollPosition;
     setTimeout(function() {
-        var scrollableHeight = document.body.scrollHeight - window.innerHeight;
-        if (targetPos > 1.1) {
-            window.scrollTo(0, targetPos);
-        } else if (scrollableHeight > 0) {
-            window.scrollTo(0, scrollableHeight * targetPos);
-        }
-        AndroidBridge.reportScrollPosition(currentScrollPercent(), chapterIndex);
-        AndroidBridge.reportInitialWordsRead(currentWordsRead(), chapterIndex);
-        updateReadingTime();
+        document.fonts.ready.then(function() {
+            var scrollableHeight = document.body.scrollHeight - window.innerHeight;
+            if (targetPos > 1.1) {
+                window.scrollTo(0, targetPos);
+            } else if (scrollableHeight > 0) {
+                window.scrollTo(0, scrollableHeight * targetPos);
+            }
+            AndroidBridge.reportScrollPosition(currentScrollPercent(), chapterIndex);
+            AndroidBridge.reportInitialWordsRead(currentWordsRead(), chapterIndex);
+            updateReadingTime();
+        });
     }, 100);
 
     var scrollTimeout;

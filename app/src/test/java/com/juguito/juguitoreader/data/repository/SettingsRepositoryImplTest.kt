@@ -22,6 +22,14 @@ import java.io.File
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsRepositoryImplTest {
 
+    @Test
+    fun `reader font defaults to previous style and saves independently of zoom`() = runTest {
+        assertThat(repository.readerFontFlow.first()).isEqualTo("DEFAULT")
+        repository.saveReaderFont("LORA")
+        assertThat(repository.readerFontFlow.first()).isEqualTo("LORA")
+        assertThat(repository.textZoomFlow.first()).isEqualTo(100)
+    }
+
     @get:Rule
     val tmpFolder = TemporaryFolder()
 

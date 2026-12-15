@@ -28,6 +28,8 @@ import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Palette
@@ -50,6 +52,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.juguito.juguitoreader.ui.reader.components.ReaderFontSheet
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,6 +98,13 @@ fun SettingsScreen(
     backupViewModel: BackupViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    var showFonts by remember { mutableStateOf(false) }
+    if (showFonts) {
+        ReaderFontSheet(state.readerFont, state.readerTheme, onDismiss = { showFonts = false }) {
+            viewModel.onEvent(SettingsEvent.OnFontChanged(it))
+            showFonts = false
+        }
+    }
     val backupState by backupViewModel.uiState.collectAsState()
     val isWorking = backupState is BackupUiState.Exporting ||
         backupState is BackupUiState.Importing
@@ -216,6 +228,21 @@ fun SettingsScreen(
                         onOptionSelected = { viewModel.onEvent(SettingsEvent.OnReaderThemeChanged(it)) }
                     )
 
+                    Row(
+                        Modifier.fillMaxWidth().clickable { showFonts = true }.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Icon(Icons.Default.FontDownload, null, tint = MaterialTheme.colorScheme.primary)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.reader_font), style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium)
+                            Text(stringResource(state.readerFont.label), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(Icons.Default.ArrowDropDown, null)
+                    }
+
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 8.dp),
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
@@ -282,6 +309,7 @@ fun SettingsScreen(
 
                         ReaderPreviewBox(
                             theme = state.readerTheme,
+                            font = state.readerFont,
                             textSizePercentage = state.textZoom
                         )
                     }

@@ -24,6 +24,7 @@ class SettingsRepositoryImpl @Inject constructor(
 ) : SettingsRepository {
     private companion object {
         val TEXT_ZOOM = intPreferencesKey("text_zoom")
+        val READER_FONT = stringPreferencesKey("reader_font")
         val READER_THEME = stringPreferencesKey("reader_theme")
         val APP_THEME = stringPreferencesKey("app_theme")
         val READER_BRIGHTNESS = floatPreferencesKey("reader_brightness")
@@ -38,6 +39,7 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     override val textZoomFlow: Flow<Int> = context.dataStore.data.map { it[TEXT_ZOOM] ?: 100 }
+    override val readerFontFlow: Flow<String> = context.dataStore.data.map { it[READER_FONT] ?: "DEFAULT" }
     override val readerThemeFlow: Flow<String> = context.dataStore.data.map { it[READER_THEME] ?: "SEPIA" }
     override val appThemeFlow: Flow<String> = context.dataStore.data.map { it[APP_THEME] ?: "JUGUITO" }
     override val readerBrightnessFlow: Flow<Float> = context.dataStore.data.map { it[READER_BRIGHTNESS] ?: 0.5f }
@@ -49,6 +51,10 @@ class SettingsRepositoryImpl @Inject constructor(
     override val onboardingCompletedFlow: Flow<Boolean> = context.dataStore.data.map { it[ONBOARDING_COMPLETED] ?: false }
     override val readerGuideCompletedFlow: Flow<Boolean> = context.dataStore.data.map { it[READER_GUIDE_COMPLETED] ?: false }
     override val libraryLayoutModeFlow: Flow<Int> = context.dataStore.data.map { it[LIBRARY_LAYOUT_MODE] ?: 0 }
+
+    override suspend fun saveReaderFont(font: String) {
+        context.dataStore.edit { it[READER_FONT] = font }
+    }
 
     override suspend fun saveTextZoom(textZoom: Int) {
         context.dataStore.edit { it[TEXT_ZOOM] = textZoom }

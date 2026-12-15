@@ -14,7 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.res.stringResource
+import com.juguito.juguitoreader.R
+import com.juguito.juguitoreader.ui.reader.ReaderFont
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,16 +29,17 @@ import com.juguito.juguitoreader.ui.reader.ReaderTheme
 fun ReaderPreviewBox(
     theme: ReaderTheme,
     textSizePercentage: Int,
+    font: ReaderFont = ReaderFont.DEFAULT,
     modifier: Modifier = Modifier
 ) {
     val bgColor = Color(theme.bgColor.toColorInt())
     val textColor = Color(theme.textColor.toColorInt())
 
-    val baseFontSize = 16f
+    val baseFontSize = 14f
     val scaleFactor = textSizePercentage / 100f
 
     val currentFontSize = (baseFontSize * scaleFactor).sp
-    val currentLineHeight = (baseFontSize * 1.6f * scaleFactor).sp
+    val currentLineHeight = (baseFontSize * font.lineHeight * scaleFactor).sp
 
     Card(
         modifier = modifier
@@ -53,18 +56,18 @@ fun ReaderPreviewBox(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "MUESTRA",
+                text = stringResource(R.string.reader_font_preview),
                 style = MaterialTheme.typography.labelSmall,
                 color = textColor.copy(alpha = 0.5f),
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "«En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor.»",
+                text = stringResource(if (font == ReaderFont.ORIGINAL) R.string.reader_font_original_hint else R.string.reader_font_sample),
                 color = textColor,
                 fontSize = currentFontSize,
                 lineHeight = currentLineHeight,
-                fontFamily = FontFamily.Serif,
-                textAlign = TextAlign.Justify,
+                fontFamily = font.previewFamily,
+                textAlign = if (font == ReaderFont.OPEN_DYSLEXIC) TextAlign.Start else TextAlign.Justify,
                 overflow = TextOverflow.Ellipsis
             )
         }

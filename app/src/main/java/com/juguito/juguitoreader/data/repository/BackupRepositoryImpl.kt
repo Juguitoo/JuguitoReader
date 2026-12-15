@@ -71,6 +71,7 @@ class BackupRepositoryImpl @Inject constructor(
 
                 val settingsJson = JSONObject()
                     .put("textZoom", settingsRepository.textZoomFlow.first())
+                    .put("readerFont", settingsRepository.readerFontFlow.first())
                     .put("readerTheme", settingsRepository.readerThemeFlow.first())
                     .put("appTheme", settingsRepository.appThemeFlow.first())
                     .put("readerBrightness", settingsRepository.readerBrightnessFlow.first())
@@ -216,6 +217,7 @@ class BackupRepositoryImpl @Inject constructor(
                     if (settings.exists()) {
                         val json = JSONObject(settings.readText())
                         settingsRepository.saveTextZoom(json.getInt("textZoom"))
+                        settingsRepository.saveReaderFont(json.optString("readerFont", "DEFAULT"))
                         settingsRepository.saveReaderTheme(json.getString("readerTheme"))
                         settingsRepository.saveAppTheme(json.getString("appTheme"))
                         settingsRepository.saveReaderBrightness(json.getDouble("readerBrightness").toFloat())

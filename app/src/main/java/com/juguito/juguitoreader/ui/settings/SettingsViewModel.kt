@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.juguito.juguitoreader.domain.enums.Language
 import com.juguito.juguitoreader.domain.repository.SettingsRepository
 import com.juguito.juguitoreader.ui.reader.ReaderTheme
+import com.juguito.juguitoreader.ui.reader.ReaderFont
 import com.juguito.juguitoreader.ui.theme.AppTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,12 +46,14 @@ class SettingsViewModel @Inject constructor(
 
     val uiState: StateFlow<SettingsUiState> = combine(
         themeAndZoomFlow,
-        readingPrefsFlow
-    ) { (appThemeStr, readerThemeStr, textZoom), prefs ->
+        readingPrefsFlow,
+        settingsRepository.readerFontFlow
+    ) { (appThemeStr, readerThemeStr, textZoom), prefs, font ->
         SettingsUiState(
             appTheme = runCatching { AppTheme.valueOf(appThemeStr) }.getOrDefault(AppTheme.JUGUITO),
             readerTheme = runCatching { ReaderTheme.valueOf(readerThemeStr) }.getOrDefault(ReaderTheme.SEPIA),
             textZoom = textZoom,
+            readerFont = ReaderFont.fromPreference(font),
             language = runCatching { Language.valueOf(prefs.language) }.getOrDefault(Language.SPANISH),
             autoStart = prefs.autoStart,
             autoFinish = prefs.autoFinish,
@@ -72,6 +75,7 @@ class SettingsViewModel @Inject constructor(
                 is SettingsEvent.OnReaderThemeChanged -> {
                     settingsRepository.saveReaderTheme(event.theme.name)
                 }
+                is SettingsEvent.OnFontChanged -> settingsRepository.saveReaderFont(event.font.name)
                 is SettingsEvent.OnTextZoomChanged -> {
                     settingsRepository.saveTextZoom(event.zoom)
                 }

@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
     val textZoomFlow: Flow<Int>
+    val readerFontFlow: Flow<String>
     val readerThemeFlow: Flow<String>
     val appThemeFlow: Flow<String>
     val readerBrightnessFlow: Flow<Float>
@@ -17,6 +18,7 @@ interface SettingsRepository {
     val libraryLayoutModeFlow: Flow<Int>
 
     suspend fun saveTextZoom(textZoom: Int)
+    suspend fun saveReaderFont(font: String)
     suspend fun saveReaderTheme(readerTheme: String)
     suspend fun saveAppTheme(appTheme: String)
     suspend fun saveReaderBrightness(readerBrightness: Float)

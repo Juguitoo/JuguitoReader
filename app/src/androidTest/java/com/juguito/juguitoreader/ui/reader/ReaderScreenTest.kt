@@ -4,6 +4,10 @@ import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import com.juguito.juguitoreader.R
+import com.google.common.truth.Truth.assertThat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.EpubContent
@@ -37,15 +41,20 @@ class ReaderScreenTest {
             isControlsVisible = true
         )
 
+        val events = mutableListOf<ReaderEvent>()
         composeTestRule.setContent {
             JuguitoReaderTheme {
                 ReaderContent(
                     state = successState,
-                    onEvent = {}
+                    onEvent = { events.add(it) }
                 )
             }
         }
 
         composeTestRule.onNodeWithText("Moby Dick").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.font_size)).performClick()
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.reader_font)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.reader_font_lora)).performClick()
+        composeTestRule.runOnIdle { assertThat(events).contains(ReaderEvent.OnFontChanged(ReaderFont.LORA)) }
     }
 }

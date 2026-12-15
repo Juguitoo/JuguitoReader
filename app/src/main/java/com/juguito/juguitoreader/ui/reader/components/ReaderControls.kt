@@ -27,6 +27,9 @@ import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.FontDownload
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,6 +75,13 @@ fun ReaderControls(
     val chrome = MaterialTheme.colorScheme.onPrimary
 
     var bottomBarMode by remember { mutableStateOf(BottomBarMode.DEFAULT) }
+    var showFonts by remember { mutableStateOf(false) }
+    if (showFonts) {
+        ReaderFontSheet(state.readerFont, state.theme, onDismiss = { showFonts = false }) {
+            onEvent(ReaderEvent.OnFontChanged(it))
+            showFonts = false
+        }
+    }
     var brightness by remember(state.brightness) { mutableFloatStateOf(state.brightness) }
 
     LaunchedEffect(brightness) {
@@ -146,6 +156,12 @@ fun ReaderControls(
                     } else 0f
                     when (bottomBarMode) {
                         BottomBarMode.FONT_SIZE -> {
+                            TextButton(onClick = { showFonts = true }, modifier = Modifier.fillMaxWidth()) {
+                                Icon(Icons.Default.FontDownload, stringResource(R.string.reader_font), tint = chrome)
+                                Text(stringResource(state.readerFont.label), Modifier.padding(horizontal = 8.dp),
+                                    color = chrome, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Icon(Icons.Default.ArrowDropDown, null, tint = chrome)
+                            }
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()

@@ -11,6 +11,7 @@ sealed interface ReaderEvent {
     data object OnBackRequested: ReaderEvent
     data class OnChapterSelected(val index: Int): ReaderEvent
     data class OnTextZoomChanged(val zoom: Int): ReaderEvent
+    data class OnFontChanged(val font: ReaderFont): ReaderEvent
     data class OnThemeChanged(val theme: ReaderTheme): ReaderEvent
     data class OnScrollPositionChanged(val scrollPosition: Float, val chapterIndex: Int = -1): ReaderEvent
     data class OnTimeRemainingChanged(val minutes: Int, val chapterIndex: Int = -1): ReaderEvent

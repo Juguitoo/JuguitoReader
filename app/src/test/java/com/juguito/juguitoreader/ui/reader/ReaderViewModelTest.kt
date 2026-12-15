@@ -85,6 +85,7 @@ class ReaderViewModelTest {
         Dispatchers.setMain(testDispatcher)
         
         every { settingsRepository.textZoomFlow } returns flowOf(100)
+        every { settingsRepository.readerFontFlow } returns flowOf("DEFAULT")
         every { settingsRepository.readerThemeFlow } returns flowOf("SEPIA")
         every { settingsRepository.readerBrightnessFlow } returns flowOf(0.5f)
         every { settingsRepository.promptStatusChangeFlow } returns flowOf(true)

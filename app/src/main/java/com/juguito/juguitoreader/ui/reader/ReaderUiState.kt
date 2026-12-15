@@ -28,6 +28,7 @@ sealed interface ReaderUiState {
         val currentChapterIndex: Int,
         val isControlsVisible: Boolean = false,
         val textZoom: Int = 100,
+        val readerFont: ReaderFont = ReaderFont.DEFAULT,
         val theme: ReaderTheme = ReaderTheme.SEPIA,
         val brightness: Float = 0.5f,
         val timeRemaining: Int? = null,

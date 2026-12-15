@@ -98,12 +98,14 @@ class ReaderViewModel @Inject constructor(
         _internalState,
         settingsRepository.textZoomFlow,
         settingsRepository.readerThemeFlow,
-        settingsRepository.readerBrightnessFlow
-    ) { state, zoom, themeStr, brightness ->
+        settingsRepository.readerBrightnessFlow,
+        settingsRepository.readerFontFlow
+    ) { state, zoom, themeStr, brightness, font ->
         if (state is ReaderUiState.Success) {
             val theme = runCatching { ReaderTheme.valueOf(themeStr) }.getOrDefault(ReaderTheme.SEPIA)
             state.copy(
                 textZoom = zoom,
+                readerFont = ReaderFont.fromPreference(font),
                 theme = theme,
                 brightness = brightness
             )
@@ -242,6 +244,9 @@ class ReaderViewModel @Inject constructor(
                     return
                 }
                 _internalState.value = currentState.copy(isControlsVisible = !currentState.isControlsVisible)
+            }
+            is ReaderEvent.OnFontChanged -> viewModelScope.launch {
+                settingsRepository.saveReaderFont(event.font.name)
             }
             is ReaderEvent.OnTextZoomChanged -> {
                 _internalState.value = currentState.copy(textZoom = event.zoom)
