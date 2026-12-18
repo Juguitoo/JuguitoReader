@@ -6,17 +6,21 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.juguito.juguitoreader.data.local.dao.BookDAO
+import com.juguito.juguitoreader.data.local.dao.BookmarkDAO
 import com.juguito.juguitoreader.data.local.dao.DailyReadingDAO
 import com.juguito.juguitoreader.data.local.dao.FolderDAO
 import com.juguito.juguitoreader.data.local.dao.GenreDAO
 import com.juguito.juguitoreader.data.local.dao.ReadingProgressDAO
+import com.juguito.juguitoreader.data.local.dao.TbrDAO
 import com.juguito.juguitoreader.data.local.entity.BookEntity
 import com.juguito.juguitoreader.data.local.entity.FolderEntity
 import com.juguito.juguitoreader.data.local.entity.GenreEntity
 import com.juguito.juguitoreader.data.local.entity.BookFolderCrossRef
 import com.juguito.juguitoreader.data.local.entity.BookGenreCrossRef
+import com.juguito.juguitoreader.data.local.entity.BookmarkEntity
 import com.juguito.juguitoreader.data.local.entity.DailyReadingEntity
 import com.juguito.juguitoreader.data.local.entity.ReadingProgressEntity
+import com.juguito.juguitoreader.data.local.entity.TbrEntryEntity
 
 @Database(
     entities = [
@@ -26,9 +30,11 @@ import com.juguito.juguitoreader.data.local.entity.ReadingProgressEntity
         ReadingProgressEntity::class,
         DailyReadingEntity::class,
         BookFolderCrossRef::class,
-        BookGenreCrossRef::class
+        BookGenreCrossRef::class,
+        BookmarkEntity::class,
+        TbrEntryEntity::class
     ],
-    version = 12,
+    version = 18,
     exportSchema = true
 )
 
@@ -39,6 +45,8 @@ abstract class JuguitoReaderDatabase : RoomDatabase() {
     abstract val genreDAO: GenreDAO
     abstract val readingProgressDAO: ReadingProgressDAO
     abstract val dailyReadingDAO: DailyReadingDAO
+    abstract val bookmarkDAO: BookmarkDAO
+    abstract val tbrDAO: TbrDAO
 
     companion object {
         val MIGRATION_6_7 = object : Migration(6, 7) {
@@ -215,6 +223,104 @@ abstract class JuguitoReaderDatabase : RoomDatabase() {
                 db.execSQL("DROP TABLE `reading_progress`")
                 db.execSQL("ALTER TABLE `reading_progress_new` RENAME TO `reading_progress`")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_reading_progress_book_id` ON `reading_progress` (`book_id`)")
+            }
+        }
+
+        val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE books ADD COLUMN is_favourite INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS `bookmark` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `book_id` INTEGER NOT NULL,
+                        `kind` TEXT NOT NULL,
+                        `chapter_href` TEXT NOT NULL,
+                        `quote` TEXT NOT NULL,
+                        `prefix` TEXT NOT NULL,
+                        `suffix` TEXT NOT NULL,
+                        `image_src` TEXT,
+                        `color` TEXT,
+                        `note_text` TEXT,
+                        `scroll_position` REAL NOT NULL,
+                        `created_at` INTEGER NOT NULL,
+                        FOREIGN KEY(`book_id`) REFERENCES `books`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                """.trimIndent())
+                db.execSQL("""
+                    CREATE INDEX IF NOT EXISTS `index_bookmark_book_id` ON `bookmark` (`book_id`)
+                """.trimIndent())
+            }
+        }
+
+        val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE daily_reading ADD COLUMN measured_millis INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("""
+                    UPDATE daily_reading SET measured_millis = time_spent_millis
+                    WHERE reading_speed > 0 AND time_spent_millis > 0
+                """.trimIndent())
+            }
+        }
+
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE reading_progress_new (
+                        book_id INTEGER NOT NULL,
+                        progress_unit TEXT NOT NULL,
+                        total_value INTEGER,
+                        current_value INTEGER,
+                        scroll_position REAL NOT NULL,
+                        last_read_at INTEGER NOT NULL,
+                        PRIMARY KEY (book_id),
+                        FOREIGN KEY (book_id) REFERENCES books(id)
+                            ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                """.trimIndent())
+
+                db.execSQL("""
+                    INSERT INTO reading_progress_new(
+                        book_id, progress_unit, total_value, current_value,
+                        scroll_position, last_read_at
+                    ) SELECT
+                        book_id, 'DIGITAL', NULLIF(total_chapters, 0),
+                        last_chapter_index, scroll_position, last_read_at
+                    FROM reading_progress
+                """.trimIndent())
+
+                db.execSQL("DROP TABLE reading_progress")
+
+                db.execSQL("ALTER TABLE reading_progress_new RENAME TO reading_progress")
+
+                db.execSQL("""
+                    CREATE INDEX IF NOT EXISTS index_reading_progress_book_id
+                    ON reading_progress(book_id)
+                """.trimIndent())
+            }
+        }
+
+        val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE tbr_entries (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        title TEXT NOT NULL,
+                        author TEXT NOT NULL,
+                        series TEXT NOT NULL,
+                        genre TEXT NOT NULL
+                    )
+                """.trimIndent())
+            }
+        }
+
+        val MIGRATION_17_18 = object : Migration(17, 18) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tbr_entries ADD COLUMN cover_name TEXT")
             }
         }
     }

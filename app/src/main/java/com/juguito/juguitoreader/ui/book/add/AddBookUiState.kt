@@ -8,5 +8,6 @@ data class AddBookUiState(
     val bookDraft: BookDraftState = BookDraftState(),
     val availableFolders: List<Folder> = emptyList(),
     val availableGenres: List<Genre> = emptyList(),
+    val availableSeries: List<String> = emptyList(),
     val isLoading: Boolean = false,
 )

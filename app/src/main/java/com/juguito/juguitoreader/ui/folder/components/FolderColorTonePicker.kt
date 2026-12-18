@@ -7,7 +7,11 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,6 +41,7 @@ enum class ColorTone(val label: UiText) {
     DEEP(UiText.StringResource(R.string.deep))
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FolderColorTonePicker(
     selectedColorHex: String,
@@ -85,9 +93,10 @@ fun FolderColorTonePicker(
                 shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             ) {
-                Row(
-                    modifier = Modifier.padding(2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                FlowRow(
+                    modifier = Modifier.padding(2.dp).selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     ColorTone.entries.forEach { tone ->
                         val isToneSelected = tone == currentTone
@@ -97,7 +106,10 @@ fun FolderColorTonePicker(
                             color = if (isToneSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .clickable {
+                                .selectable(
+                                    selected = isToneSelected,
+                                    role = Role.RadioButton,
+                                    onClick = {
                                     if (!isToneSelected) {
                                         val currentIndex = activePalette.indexOfFirst { it.equals(selectedColorHex, ignoreCase = true) }
                                         val targetPalette = when (tone) {
@@ -109,13 +121,16 @@ fun FolderColorTonePicker(
                                         onColorSelected(newColor)
                                     }
                                 }
+                                )
                         ) {
                             Text(
                                 text = tone.label.asString(),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (isToneSelected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (isToneSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
                     }
@@ -123,14 +138,31 @@ fun FolderColorTonePicker(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            activePalette.forEach { colorHex ->
+            activePalette.forEachIndexed { index, colorHex ->
                 val isSelected = selectedColorHex.equals(colorHex, ignoreCase = true)
                 val targetColor = Color(colorHex.toColorInt())
+                val colorName = stringResource(
+                    listOf(
+                        R.string.folder_color_red,
+                        R.string.folder_color_pink,
+                        R.string.folder_color_purple,
+                        R.string.folder_color_blue,
+                        R.string.folder_color_teal,
+                        R.string.folder_color_green,
+                        R.string.folder_color_orange,
+                        R.string.folder_color_brown
+                    )[index]
+                )
+                val colorDescription = stringResource(
+                    R.string.folder_color_accessibility,
+                    colorName,
+                    colorHex
+                )
 
                 val animatedColor by animateColorAsState(
                     targetValue = targetColor,
@@ -148,7 +180,7 @@ fun FolderColorTonePicker(
 
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .graphicsLayer(scaleX = scale, scaleY = scale)
                         .clip(CircleShape)
                         .background(animatedColor)
@@ -157,13 +189,20 @@ fun FolderColorTonePicker(
                             color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
                             shape = CircleShape
                         )
-                        .clickable { onColorSelected(colorHex) },
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.RadioButton,
+                            onClick = { onColorSelected(colorHex) }
+                        )
+                        .semantics {
+                            contentDescription = colorDescription
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSelected) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = stringResource(R.string.selected_check),
+                            contentDescription = null,
                             tint = checkColor,
                             modifier = Modifier.size(20.dp)
                         )

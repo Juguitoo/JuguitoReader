@@ -1,0 +1,4 @@
+<resources>
+    <string name="home_today">Today · %1$s</string>
+    <string name="home_streak">Streak · %1$s</string>
+</resources>

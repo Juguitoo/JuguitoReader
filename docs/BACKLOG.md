@@ -6,57 +6,9 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
 
 ## En curso
 
-
 ## Pendiente
 
-### v1.2.3
-
-
-
-
-
-### v1.3.0
-
-- [ ] TAR-19 Recopilación de estadísticas
-  - version: v1.3.0
-  - tipo: feat
-
-- [ ] TAR-20 Sección estadísticas
-  - version: v1.3.0
-  - tipo: feat
-
-- [ ] TAR-47 Reestructuración carpetas (archivadores)
-  - version: v1.3.0
-  - tipo: feat
-
-- [ ] TAR-62 Biblioteca: portadas rectangulares / look más libro
-  - version: v1.3.0
-  - tipo: enhance
-
-- [ ] TAR-49 Controles biblioteca (filtros + ordenación)
-  - version: v1.3.0
-  - tipo: feat
-- [ ] TAR-51 Marcadores en libros
-  - version: v1.3.0
-  - tipo: feat
-
-- [ ] TAR-52 Tipografías en lector
-  - version: v1.3.0
-  - tipo: feat
-
-- [ ] TAR-53 Modo horizontal
-  - version: v1.3.0
-  - tipo: feat
-
-- [ ] TAR-54 Sistema favoritos + estantería Home
-  - version: v1.3.0
-  - tipo: feat
-
 ### v1.3.1
-
-- [ ] TAR-63 Pase de modo oscuro (Classic + Neon)
-  - version: v1.3.1
-  - tipo: enhance
 
 ### v1.4.0
 
@@ -114,3 +66,4 @@ docs: move closed v1.2.0 work to archive
 | v1.2.2          | [archive/v1.2.2.md](archive/v1.2.2.md) |
 | v1.2.3          | [archive/v1.2.3.md](archive/v1.2.3.md) |
 | v1.3.0          | [archive/v1.3.0.md](archive/v1.3.0.md) |
+| v1.3.1          | [archive/v1.3.1.md](archive/v1.3.1.md) |

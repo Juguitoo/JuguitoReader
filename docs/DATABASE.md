@@ -2,14 +2,14 @@
 
 ## Motor y configuración
 
-- **Room** 2.8.4, base de datos `juguito_db`, **versión 12**.
+- **Room** 2.8.4, base de datos `juguito_db`, **versión 18**.
 - Schemas exportados en `app/schemas/com.juguito.juguitoreader.data.local.JuguitoReaderDatabase/`.
 - Config KSP: `room.schemaLocation = $projectDir/schemas`.
-- Política actual: `fallbackToDestructiveMigration(false)`.
+- Se exigen migraciones explícitas. Si falta una, la apertura falla y se conserva la biblioteca.
 
 ### Política de migraciones (DATA-006)
 
-Producción y pruebas cerradas usan la misma regla: **nunca** `fallbackToDestructiveMigration(true)`. Un mismatch de schema no puede borrar la biblioteca.
+Producción y pruebas cerradas mantienen desactivada la recreación destructiva de la base de datos.
 
 - Toda subida de `version` en `@Database` exige `MIGRATION_N_N+1` registrada, schema exportado en `app/schemas/`, y test de migración si el cambio toca datos.
 - No hay puente 1→6. Instalaciones o backups con schema < 6 no son soportados.
@@ -25,7 +25,11 @@ books (1) ──────< book_folders >────── (N) folders
   │
   ├────── (1) reading_progress  [FK CASCADE a books]
   │
-  └──────< daily_reading        [FK CASCADE a books]
+  ├──────< daily_reading        [FK CASCADE a books]
+  │
+  └──────< bookmark             [FK CASCADE a books]
+
+tbr_entries                     [independiente]
 ```
 
 
@@ -38,25 +42,35 @@ books (1) ──────< book_folders >────── (N) folders
 | `books`            | Metadatos del libro: título, autor, estado, fechas, rating, paths, `is_physical` |
 | `folders`          | Carpetas de organización (`name` UNIQUE)                                         |
 | `genres`           | Etiquetas/géneros (`name` UNIQUE)                                                |
+| `tbr_entries`      | Quiero leer. ID autogenerado, título obligatorio, autor, saga, género y `cover_name` opcional. Sin relaciones con libros o géneros. |
 | `book_folders`     | Junction M:N libro ↔ carpeta (FK CASCADE ambos lados)                            |
 | `book_genres`      | Junction M:N libro ↔ género (FK CASCADE ambos lados)                             |
-| `reading_progress` | Capítulo actual, scroll, `total_chapters`, `last_read_at`                        |
-| `daily_reading`    | Sesiones diarias: tiempo, % alcanzado, WPM (`reading_speed`)                     |
+| `reading_progress` | Unidad y valores del progreso, scroll y última lectura |
+| `daily_reading`    | Un total por libro y fecha: duración en milisegundos, % alcanzado y WPM             |
+| `bookmark`         | Marcas del EPUB: posición, subrayado y nota. Ancla de texto o `image_src`       |
 
 
 
+
+`daily_reading` guarda una fila por libro y fecha. La duración es `Long` en Kotlin (`INTEGER` en SQLite). El cronómetro físico y el registro manual acumulan tiempo sin borrar el porcentaje ni la velocidad. Si se registra progreso físico al finalizar el cronómetro, la actualización de `reading_progress` se confirma en la misma transacción.
+
+La racha se calcula sobre las fechas distintas con tiempo positivo en cualquier libro. El alta de una sesión comprueba dentro de su transacción si la fecha ya contaba. La celebración de TAR-70 se publica al confirmar el guardado y no requiere campos nuevos.
+
+El tiempo total (`time_spent_millis`) cuenta para las estadísticas y las rachas. Solo el tiempo con velocidad positiva medida por el lector (`measured_millis`) pondera la velocidad media y la estimación de tiempo restante. El lector acumula ambos en una transacción. Corregir el total manualmente conserva la muestra medida, incluso si el total corregido es menor. Al migrar desde v15, las filas con velocidad positiva usan su duración previa como muestra porque se desconoce qué parte se añadió a mano. Las demás parten de cero.
 
 ## Type converters
 
 `RoomConverters.kt` persiste enums como `String`:
 
 - `BookStatus`
+- `BookmarkKind`
+- `BookmarkColor`
 
 
 
 ## Migraciones definidas
 
-Solo existen migraciones **6 → 12**:
+Solo existen migraciones **6 → 18**:
 
 
 | Migración | Cambio                                                 |
@@ -67,6 +81,13 @@ Solo existen migraciones **6 → 12**:
 | 9→10      | Columna `reading_speed` en `daily_reading`             |
 | 10→11     | FK CASCADE en `reading_progress`; limpia huérfanos     |
 | 11→12     | Elimina columna `sync_status` (scaffold cloud)         |
+| 12→13     | Añadida columna `is_favourite` en `books`       |
+| 13→14     | Tabla `bookmark` (marcas del lector, FK CASCADE) |
+| 14→15     | Generaliza reading_progress para unidad y valores del progreso |
+| 15→16     | Añade `measured_millis` a `daily_reading` para ponderar la velocidad |
+| 16→17     | Crea `tbr_entries` vacía y conserva las tablas de la biblioteca |
+| 17→18     | Añade `cover_name` nullable. Las entradas previas usan la cubierta generada. |
+
 
 
 Definidas en `JuguitoReaderDatabase.kt`, registradas en `DatabaseModule.kt`.

@@ -1,0 +1,10 @@
+<resources>
+    <string name="streak_reminder_title">Aviso de racha</string>
+    <string name="streak_reminder_description">Avísame sobre las 12:00 si tengo una racha activa y aún no he registrado una sesión hoy.</string>
+    <string name="streak_reminder_settings">Abrir ajustes de notificaciones</string>
+    <string name="streak_reminder_blocked">Android ha bloqueado estos avisos.</string>
+    <plurals name="streak_reminder_message">
+        <item quantity="one">Ayer leíste. Lee hoy para mantener tu racha.</item>
+        <item quantity="other">Llevas %d días seguidos leyendo. ¡Sigue hoy con tu racha!</item>
+    </plurals>
+</resources>

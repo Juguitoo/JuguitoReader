@@ -18,15 +18,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddPhotoAlternate
@@ -38,9 +36,7 @@ import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,9 +49,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import com.juguito.juguitoreader.ui.common.components.AdaptiveSections
+import com.juguito.juguitoreader.ui.common.components.editingInLandscape
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +60,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -75,18 +70,21 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.juguito.juguitoreader.R
+import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.book.components.FolderMultiSelector
 import com.juguito.juguitoreader.ui.book.components.GenreHybridSelector
-import com.juguito.juguitoreader.ui.common.ObserveAsEvents
+import com.juguito.juguitoreader.ui.book.components.BookTypeSelector
+import com.juguito.juguitoreader.ui.book.components.BookSeriesFields
+import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.components.DialogOptionCard
 import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
-import com.juguito.juguitoreader.ui.components.JuguitoDialog
+import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
+import com.juguito.juguitoreader.ui.theme.accentOnSurface
 import com.juguito.juguitoreader.utils.FileUtils
 import com.juguito.juguitoreader.utils.FileUtils.getFileNameFromUri
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddBookScreen(
     onNavigateBack: () -> Unit,
@@ -106,7 +104,6 @@ fun AddBookScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddBookContent(
     state: AddBookUiState,
@@ -242,358 +239,279 @@ fun AddBookContent(
                 )
             }
         },
-        topBar = {
-            Surface(
-                shadowElevation = 6.dp,
-                modifier = Modifier
-                    .background(Color.Transparent)
-                    .statusBarsPadding(),
-            ) {
-                TopAppBar(
-                    title = {
-                        Text(
-                            stringResource(R.string.add_book_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontFamily = LoraFontFamily,
-                            fontWeight = FontWeight.Bold
+        topBar = bar@{
+            if (editingInLandscape()) return@bar
+            JuguitoTopBar(
+                title = {
+                    Text(
+                        stringResource(R.string.add_book_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontFamily = LoraFontFamily,
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = {
+                        onEvent(AddBookEvent.OnDiscard)
+                        onNavigateBack()
+                    }) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
                         )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            onEvent(AddBookEvent.OnDiscard)
-                            onNavigateBack()
-                        }) {
+                    }
+                },
+                actions = {
+                    if (!state.bookDraft.isPhysical) {
+                        IconButton(onClick = { showImportDialog = true }) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                                tint = Color.White
+                                imageVector = Icons.Default.Download,
+                                contentDescription = stringResource(R.string.autocomplete_epub)
                             )
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = Color.White
-                    ),
-                    actions = {
-                        if (!state.bookDraft.isPhysical) {
-                            IconButton(onClick = { showImportDialog = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.Download,
-                                    contentDescription = stringResource(R.string.autocomplete_epub),
-                                    tint = Color.White
-                                )
-                            }
-                        }
                     }
-                )
-            }
+                }
+            )
         }
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(24.dp)
-                .verticalScroll(rememberScrollState())
-                .imePadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.book_details),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            OutlinedTextField(
-                value = state.bookDraft.title,
-                onValueChange = { onEvent(AddBookEvent.OnTitleChanged(it)) },
-                label = { Text(stringResource(R.string.title_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
-            )
-
-            OutlinedTextField(
-                value = state.bookDraft.author,
-                onValueChange = { onEvent(AddBookEvent.OnAuthorChanged(it)) },
-                label = { Text(stringResource(R.string.author_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
-            )
-
-            OutlinedTextField(
-                value = state.bookDraft.publisher,
-                onValueChange = { onEvent(AddBookEvent.OnPublisherChanged(it)) },
-                label = { Text(stringResource(R.string.publisher_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
-            )
-
-            Row (
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ){
-                OutlinedTextField(
-                    value = state.bookDraft.series,
-                    onValueChange = { onEvent(AddBookEvent.OnSeriesChanged(it)) },
-                    label = { Text(stringResource(R.string.series_label)) },
-                    shape = RoundedCornerShape(12.dp)
+        AdaptiveSections(
+            modifier = Modifier.padding(paddingValues).imePadding(),
+            inset = 24.dp,
+            spacing = 16.dp,
+            divider = true,
+            first = {
+                BookTypeSelector(
+                    isPhysical = state.bookDraft.isPhysical,
+                    onTypeSelected = { onEvent(AddBookEvent.OnIsPhysicalChanged(it)) }
                 )
-                OutlinedTextField(
-                    value = state.bookDraft.seriesOrder,
-                    onValueChange = { onEvent(AddBookEvent.OnSeriesOrderChanged(it)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.series_order_label)) },
-                    shape = RoundedCornerShape(12.dp)
-                )
-            }
 
-            GenreHybridSelector(
-                availableGenres = state.availableGenres,
-                selectedGenres = state.bookDraft.genres,
-                onGenresChanged = { onEvent(AddBookEvent.OnGenresChanged(it)) }
-            )
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp),
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
-            Text(
-                text = stringResource(R.string.organization),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            Text(
-                text = stringResource(R.string.format),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Checkbox(
-                        checked = state.bookDraft.isPhysical,
-                        onCheckedChange = { onEvent(AddBookEvent.OnIsPhysicalChanged(it)) }
-                    )
-                    Text(
-                        text = stringResource(R.string.physical_book),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            }
-
-            FolderMultiSelector(
-                availableFolders = state.availableFolders,
-                selectedFolders = state.bookDraft.folders,
-                onFoldersChanged = { onEvent(AddBookEvent.OnFoldersChanged(it)) },
-                onAddFolderClick = { onNavigateToAddFolder() }
-            )
-
-            HorizontalDivider(
-                thickness = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-
-            Text(
-                text = stringResource(R.string.files),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(
-                        if (state.bookDraft.isPhysical) Modifier
-                        else Modifier.height(IntrinsicSize.Min)
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(110.dp)
-                        .then(
-                            if (state.bookDraft.isPhysical) Modifier.aspectRatio(0.7f)
-                            else Modifier.fillMaxHeight()
-                        )
-                ) {
-                    if (!state.bookDraft.coverUrl.isNullOrBlank()) {
-                        AsyncImage(
-                            model = state.bookDraft.coverUrl,
-                            contentDescription = stringResource(R.string.selected_cover),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(16.dp))
-                                .border(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.outlineVariant,
-                                    RoundedCornerShape(16.dp)
-                                )
-                        )
-                    } else {
-                        Surface(
-                            modifier = Modifier.fillMaxSize(),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Image,
-                                contentDescription = null,
-                                modifier = Modifier.padding(32.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    Box(
+                        modifier = Modifier.size(110.dp, 154.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!state.bookDraft.coverUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = state.bookDraft.coverUrl,
+                                contentDescription = stringResource(R.string.selected_cover),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                                    .clip(RoundedCornerShape(16.dp))
                             )
+                        } else {
+                            Icon(Icons.Default.Image, contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                    }
+                    Button(
+                        onClick = { showImageSourceDialog = true },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Image, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (state.bookDraft.coverUrl == null) stringResource(R.string.add_cover)
+                        else stringResource(R.string.change_cover))
                     }
                 }
 
+                Text(
+                    text = stringResource(R.string.book_details),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = accentOnSurface()
+                )
+
+                OutlinedTextField(
+                    value = state.bookDraft.title,
+                    onValueChange = { onEvent(AddBookEvent.OnTitleChanged(it)) },
+                    label = { Text(stringResource(R.string.title_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                OutlinedTextField(
+                    value = state.bookDraft.author,
+                    onValueChange = { onEvent(AddBookEvent.OnAuthorChanged(it)) },
+                    label = { Text(stringResource(R.string.author_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                OutlinedTextField(
+                    value = state.bookDraft.publisher,
+                    onValueChange = { onEvent(AddBookEvent.OnPublisherChanged(it)) },
+                    label = { Text(stringResource(R.string.publisher_label)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+
+                BookSeriesFields(
+                    series = state.bookDraft.series,
+                    seriesOrder = state.bookDraft.seriesOrder,
+                    availableSeries = state.availableSeries,
+                    onSeriesChanged = { onEvent(AddBookEvent.OnSeriesChanged(it)) },
+                    onSeriesOrderChanged = { onEvent(AddBookEvent.OnSeriesOrderChanged(it)) }
+                )
+            },
+            second = {
+                Text(
+                    text = stringResource(R.string.organization),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = accentOnSurface()
+                )
+
+                GenreHybridSelector(
+                    availableGenres = state.availableGenres,
+                    selectedGenres = state.bookDraft.genres,
+                    onGenresChanged = { onEvent(AddBookEvent.OnGenresChanged(it)) }
+                )
+
+                FolderMultiSelector(
+                    availableFolders = state.availableFolders,
+                    selectedFolders = state.bookDraft.folders,
+                    onFoldersChanged = { onEvent(AddBookEvent.OnFoldersChanged(it)) },
+                    onAddFolderClick = { onNavigateToAddFolder() }
+                )
+
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+
+                Text(
+                    text = stringResource(R.string.files),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = accentOnSurface()
+                )
+
                 Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .then(
-                            if (state.bookDraft.isPhysical) Modifier
-                            else Modifier.fillMaxHeight()
-                        ),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    if (!state.bookDraft.isPhysical) {
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (!state.bookDraft.isPhysical) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.2f),
+                                shape = RoundedCornerShape(20.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                             ) {
-                                Icon(
-                                    Icons.Default.UploadFile,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(32.dp),
-                                    tint = MaterialTheme.colorScheme.secondary
-                                )
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        Icons.Default.UploadFile,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(32.dp),
+                                        tint = MaterialTheme.colorScheme.secondary
+                                    )
 
-                                Text(
-                                    text = stringResource(R.string.reading_file),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
+                                    Text(
+                                        text = stringResource(R.string.reading_file),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
 
-                                val fileName =
-                                    getFileNameFromUri(context, state.bookDraft.localFilePath)
-                                Text(
-                                    text = fileName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    textAlign = TextAlign.Center
-                                )
+                                    val fileName = state.bookDraft.localFilePath?.let {
+                                        getFileNameFromUri(context, it)
+                                    } ?: stringResource(R.string.no_file_selected)
+                                    Text(
+                                        text = fileName,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        textAlign = TextAlign.Center
+                                    )
 
-                                Spacer(modifier = Modifier.height(8.dp))
+                                    Spacer(modifier = Modifier.height(8.dp))
 
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedButton(
-                                        onClick = {
-                                            basicDocumentLauncher.launch(arrayOf("application/epub+zip"))
-                                        },
-                                        modifier = Modifier
-                                            .height(30.dp)
-                                            .weight(1f),
-                                        shape = RoundedCornerShape(8.dp),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            MaterialTheme.colorScheme.secondary
-                                        ),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
-                                        contentPadding = PaddingValues(
-                                            horizontal = 16.dp,
-                                            vertical = 0.dp
-                                        )
-                                    ) {
-                                        Text(
-                                            text = if (state.bookDraft.localFilePath == null) stringResource(
-                                                R.string.select
-                                            ) else stringResource(R.string.change),
-                                            style = MaterialTheme.typography.labelMedium
-                                        )
-                                    }
-
-                                    if (state.bookDraft.localFilePath != null) {
-                                        IconButton(
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        OutlinedButton(
                                             onClick = {
-                                                onEvent(
-                                                    AddBookEvent.OnLocalFilePathChanged(
-                                                        null
-                                                    )
-                                                )
+                                                basicDocumentLauncher.launch(arrayOf("application/epub+zip"))
                                             },
-                                            modifier = Modifier.size(30.dp)
-                                        ) {
-                                            Icon(
-                                                Icons.Default.Delete,
-                                                contentDescription = stringResource(R.string.remove_file),
-                                                tint = MaterialTheme.colorScheme.error
+                                            modifier = Modifier
+                                                .heightIn(min = 48.dp)
+                                                .weight(1f),
+                                            shape = RoundedCornerShape(8.dp),
+                                            border = BorderStroke(
+                                                1.dp,
+                                                MaterialTheme.colorScheme.secondary
+                                            ),
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.secondary),
+                                            contentPadding = PaddingValues(
+                                                horizontal = 16.dp,
+                                                vertical = 0.dp
                                             )
+                                        ) {
+                                            Text(
+                                                text = if (state.bookDraft.localFilePath == null) stringResource(
+                                                    R.string.select
+                                                ) else stringResource(R.string.change),
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                        }
+
+                                        if (state.bookDraft.localFilePath != null) {
+                                            IconButton(
+                                                onClick = {
+                                                    onEvent(
+                                                        AddBookEvent.OnLocalFilePathChanged(
+                                                            null
+                                                        )
+                                                    )
+                                                },
+                                                modifier = Modifier.size(48.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.Delete,
+                                                    contentDescription = stringResource(R.string.remove_file),
+                                                    tint = MaterialTheme.colorScheme.error
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    Button(
-                        onClick = { showImageSourceDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            if (state.bookDraft.coverUrl == null) stringResource(R.string.add_cover) else stringResource(R.string.change_cover),
-                            style = MaterialTheme.typography.labelMedium
+                    }
+                }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Button(
+                    onClick = { onEvent(AddBookEvent.OnSaveClick) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    enabled = !state.isLoading,
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    if (state.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                    } else {
+                        Text(stringResource(R.string.save_book), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Button(
-                onClick = { onEvent(AddBookEvent.OnSaveClick) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                enabled = !state.isLoading,
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                if (state.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text(stringResource(R.string.save_book), style = MaterialTheme.typography.titleMedium)
-                }
-            }
-        }
+        )
     }
 }

@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.data.repository
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -37,6 +38,7 @@ class BookRepositoryIntegrationTest {
             bookDAO = database.bookDAO,
             readingProgressDAO = database.readingProgressDAO,
             dailyReadingDAO = database.dailyReadingDAO,
+            bookmarkDAO = database.bookmarkDAO,
             database = database
         )
     }
@@ -138,9 +140,9 @@ class BookRepositoryIntegrationTest {
         )
         database.readingProgressDAO.insertReadingProgress(
             ReadingProgressEntity(
-                bookId = 1,
-                totalChapters = 10,
-                lastChapterIndex = 9,
+                bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+                totalValue = 10,
+                currentValue = 9,
                 scrollPosition = 0.5f,
                 lastReadAt = 0L
             )

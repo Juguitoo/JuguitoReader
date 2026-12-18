@@ -30,12 +30,13 @@ fun ReadingJournal(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = stringResource(R.string.reading_progress),
-            style = MaterialTheme.typography.titleMedium,
+            text = stringResource(R.string.reading_journal),
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
 
         BookStatusChips(
+            compact = true,
             selectedStatus = state.status,
             onStatusSelected = { onEvent(BookDetailEvent.OnStatusChanged(it)) }
         )
@@ -57,7 +58,8 @@ fun ReadingJournal(
             onValueChange = { onEvent(BookDetailEvent.OnCommentChanged(it)) },
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 160.dp),
+                .heightIn(min = 120.dp),
+            minLines = 3,
             placeholder = { Text(stringResource(R.string.notes_placeholder)) },
             supportingText = { Text(stringResource(R.string.notes_autosave)) },
             shape = RoundedCornerShape(12.dp)

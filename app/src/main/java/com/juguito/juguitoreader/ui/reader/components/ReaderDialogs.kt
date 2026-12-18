@@ -5,7 +5,7 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.juguito.juguitoreader.R
-import com.juguito.juguitoreader.ui.components.JuguitoDialog
+import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 import com.juguito.juguitoreader.ui.reader.ReaderEvent
 
 @Composable

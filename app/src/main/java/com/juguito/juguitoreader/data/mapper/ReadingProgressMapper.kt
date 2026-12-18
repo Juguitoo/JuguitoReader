@@ -6,8 +6,9 @@ import com.juguito.juguitoreader.domain.model.ReadingProgress
 fun ReadingProgressEntity.toDomain(): ReadingProgress {
     return ReadingProgress(
         bookId = bookId,
-        totalChapters = totalChapters,
-        lastChapterIndex = lastChapterIndex,
+        progressUnit = progressUnit,
+        totalValue = totalValue,
+        currentValue = currentValue,
         scrollPosition = scrollPosition,
         lastReadAt = lastReadAt
     )
@@ -16,8 +17,9 @@ fun ReadingProgressEntity.toDomain(): ReadingProgress {
 fun ReadingProgress.toEntity(): ReadingProgressEntity {
     return ReadingProgressEntity(
         bookId = bookId,
-        totalChapters = totalChapters,
-        lastChapterIndex = lastChapterIndex,
+        progressUnit = progressUnit,
+        totalValue = totalValue,
+        currentValue = currentValue,
         scrollPosition = scrollPosition,
         lastReadAt = lastReadAt
     )

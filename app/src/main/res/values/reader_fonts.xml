@@ -1,0 +1,14 @@
+<resources>
+    <string name="reader_font">Tipografía del lector</string>
+    <string name="reader_font_default">Predeterminada</string>
+    <string name="reader_font_original">Original del EPUB</string>
+    <string name="reader_font_lora" translatable="false">Lora</string>
+    <string name="reader_font_literata" translatable="false">Literata</string>
+    <string name="reader_font_merriweather" translatable="false">Merriweather</string>
+    <string name="reader_font_roboto" translatable="false">Roboto</string>
+    <string name="reader_font_open_dyslexic" translatable="false">OpenDyslexic</string>
+    <string name="reader_font_hint">Se aplica a todos los libros EPUB.</string>
+    <string name="reader_font_original_hint">La letra depende de la edición de cada libro.</string>
+    <string name="reader_font_sample">¿Qué había al otro lado del río? Aún brillaba la última luz del día y, entre los árboles, se veía una pequeña casa.</string>
+    <string name="reader_font_preview">Muestra</string>
+</resources>

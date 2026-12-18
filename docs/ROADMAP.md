@@ -36,21 +36,21 @@ Tope de palabras por gesto (TAR-60), borrar un día de lectura (TAR-61) e índic
 
 ## v1.2.3 — Pulido de uso
 
-- estado: en curso
+- estado: publicada
 
-Guías de primer uso (TAR-64) e informe de problemas por correo (TAR-65). Pendiente, sin cambio de schema: no perder el comentario del registro (UX-026), colapsar Gestión en el menú (TAR-56) y filtro por autor (TAR-50). `versionName` sigue en 1.2.2. Producción, después de la ventana de testers.
+Guías de primer uso (TAR-64) e informe de problemas por correo (TAR-65). Pendiente, sin cambio de schema: no perder el comentario del registro (UX-026), colapsar Gestión en el menú (TAR-56) y filtro por autor (TAR-50). `versionName` sigue en 1.2.2. Lanzamiento a Producción.
 
 ## v1.3.0 — Biblioteca y estadísticas
 
-- estado: prevista
+- estado: publicada
 
-Estadísticas (TAR-19/20), carpetas como archivadores (TAR-47), filtros y ordenación (TAR-49), portadas (TAR-62), marcadores, tipografías, modo horizontal y favoritos (TAR-51–55). Las stats se desacoplan del WebView de cara al motor nativo.
+Estadísticas (TAR-19 y TAR-20: el tiempo sale de `daily_reading` y un físico terminado cuenta por estado y fecha de fin), carpetas como archivadores (TAR-47), filtros y ordenación (TAR-49), portadas (TAR-62) y favoritos (TAR-54). El Home pasa a libro en curso arriba y favoritos como vitrina (TAR-66). Entran la barra inferior (TAR-69), el enlace de donación (TAR-68) y el pase de Classic Dark y Neon (TAR-63). Código en `versionName` 1.3.0 / `versionCode` 11.
 
-## v1.3.1 — Tema oscuro
+## v1.3.1 — Lector, sesiones y TBR
 
-- estado: prevista
+- estado: en curso
 
-Classic Dark y Neon (TAR-63), después del visual de biblioteca (TAR-62), para no retocar el contraste dos veces.
+Marcadores en el EPUB (TAR-51), familia tipográfica global del lector (TAR-52) y un pie de lectura y accesos rápidos configurables (TAR-71). La sesión sigue siendo una fila de `daily_reading` por libro y día: cronómetro para el físico (TAR-74) y registro manual en físico y digital (TAR-75). Si ese guardado sube la racha o iguala el récord, un diálogo animado (TAR-70). El cronómetro puede seguir fuera de la app con una notificación (TAR-76), y a mitad del día un aviso local recuerda la racha si hoy aún no hay sesión (TAR-77). Un físico puede llevar, si se quiere, progreso manual por páginas o capítulos en la ficha (TAR-78). La TBR (TAR-67) es aparte de Pendiente y se quita a mano; de ahí se puede sacar un libro al azar (TAR-72). También se rehacen los menús (TAR-73) y se quita el hueco bajo la barra (UX-028). La fase incluye un rediseño progresivo de las interfaces, con controles legibles en distintos tamaños de pantalla y escalas de texto.
 
 ## v1.4.0 — EPUB3
 

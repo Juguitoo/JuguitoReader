@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.data.repository
 
+import com.juguito.juguitoreader.domain.model.ReaderLayout
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -66,10 +67,13 @@ class BackupRepositoryImpl @Inject constructor(
                     File(path)
                 }
 
-                val files = (epubFiles + coverFiles).distinct()
+                val tbrCovers = database.tbrDAO.coverNames().mapNotNull { context.tbrCoverFile(it)?.takeIf(File::isFile) }
+                val files = (epubFiles + coverFiles + tbrCovers).distinct()
 
                 val settingsJson = JSONObject()
                     .put("textZoom", settingsRepository.textZoomFlow.first())
+                    .put("readerLayout", settingsRepository.readerLayoutFlow.first().encode())
+                    .put("readerFont", settingsRepository.readerFontFlow.first())
                     .put("readerTheme", settingsRepository.readerThemeFlow.first())
                     .put("appTheme", settingsRepository.appThemeFlow.first())
                     .put("readerBrightness", settingsRepository.readerBrightnessFlow.first())
@@ -80,6 +84,7 @@ class BackupRepositoryImpl @Inject constructor(
                     .put("lastSeenChangelogVersion", settingsRepository.lastSeenChangelogVersionFlow.first() ?: JSONObject.NULL)
                     .put("onboardingCompleted", settingsRepository.onboardingCompletedFlow.first())
                     .put("readerGuideCompleted", settingsRepository.readerGuideCompletedFlow.first())
+                    .put("libraryLayoutMode", settingsRepository.libraryLayoutModeFlow.first())
                     .toString()
 
                 val backupManifest = BackupManifest(
@@ -88,7 +93,7 @@ class BackupRepositoryImpl @Inject constructor(
                     dbVersion = database.openHelper.writableDatabase.version,
                     createdAtEpochMs = System.currentTimeMillis(),
                     bookFileCount = epubFiles.count(),
-                    coverFileCount = coverFiles.count()
+                    coverFileCount = coverFiles.size + tbrCovers.size
                 ).toJson()
 
                 val outputStream = context.contentResolver.openOutputStream(destinationUri.toUri()) ?: throw JuguitoException(R.string.error_backup_export)
@@ -214,6 +219,8 @@ class BackupRepositoryImpl @Inject constructor(
                     if (settings.exists()) {
                         val json = JSONObject(settings.readText())
                         settingsRepository.saveTextZoom(json.getInt("textZoom"))
+                        settingsRepository.saveReaderLayout(ReaderLayout.decode(json.optString("readerLayout")))
+                        settingsRepository.saveReaderFont(json.optString("readerFont", "DEFAULT"))
                         settingsRepository.saveReaderTheme(json.getString("readerTheme"))
                         settingsRepository.saveAppTheme(json.getString("appTheme"))
                         settingsRepository.saveReaderBrightness(json.getDouble("readerBrightness").toFloat())
@@ -229,6 +236,9 @@ class BackupRepositoryImpl @Inject constructor(
                         }
                         if (json.has("readerGuideCompleted")) {
                             settingsRepository.saveReaderGuideCompleted(json.getBoolean("readerGuideCompleted"))
+                        }
+                        if (json.has("libraryLayoutMode")) {
+                            settingsRepository.saveLibraryLayoutMode(json.getInt("libraryLayoutMode"))
                         }
                     }
 

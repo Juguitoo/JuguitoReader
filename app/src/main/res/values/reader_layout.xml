@@ -1,0 +1,22 @@
+<resources>
+    <string name="reader_footer">Pie de lectura</string>
+    <string name="reader_shortcuts">Accesos rápidos</string>
+    <string name="reader_footer_hint">Elige los datos y su orden. Desmarca todos para ocultar el pie.</string>
+    <string name="reader_shortcuts_hint">Elige y ordena los accesos. Aquí caben hasta %1$d. El resto queda en Más opciones.</string>
+    <string name="reader_ruler">Regla de lectura</string>
+    <string name="reader_ruler_on">Mostrar regla de lectura</string>
+    <string name="reader_ruler_off">Ocultar regla de lectura</string>
+    <string name="reader_ruler_hint">Arrastra la regla hacia arriba o abajo para moverla.</string>
+    <string name="reader_chapter">Posición del capítulo</string>
+    <string name="reader_remaining">Tiempo restante del capítulo</string>
+    <string name="reader_percent">Porcentaje del libro</string>
+    <string name="reader_clock">Hora</string>
+    <string name="reader_battery">Batería</string>
+    <string name="reader_session">Duración de la sesión</string>
+    <string name="reader_move_up">Subir %1$s</string>
+    <string name="reader_move_down">Bajar %1$s</string>
+    <string name="reader_defaults">Restablecer</string>
+    <string name="reader_hidden">Pie oculto</string>
+    <string name="reader_percentage">%1$d%%</string>
+    <string name="reader_footer_unavailable">—</string>
+</resources>

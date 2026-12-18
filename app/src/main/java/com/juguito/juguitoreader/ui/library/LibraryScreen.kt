@@ -1,45 +1,98 @@
 package com.juguito.juguitoreader.ui.library
 
-import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import com.juguito.juguitoreader.ui.common.components.wideWindow
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.toColorInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.compose.ui.res.stringResource
 import com.juguito.juguitoreader.R
-import com.juguito.juguitoreader.ui.common.ObserveAsEvents
-import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
+import com.juguito.juguitoreader.domain.enums.BookStatus
+import com.juguito.juguitoreader.domain.model.BookCriteria
+import com.juguito.juguitoreader.domain.model.hasFilters
+import com.juguito.juguitoreader.ui.common.components.BookFilterSheet
 import com.juguito.juguitoreader.ui.common.components.EmptyLibraryView
-import com.juguito.juguitoreader.ui.components.ErrorView
-import com.juguito.juguitoreader.ui.library.LibraryEvent.*
+import com.juguito.juguitoreader.ui.common.components.ErrorView
+import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
+import com.juguito.juguitoreader.ui.common.components.juguitoTopBarTextFieldColors
+import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
+import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
+import com.juguito.juguitoreader.ui.library.LibraryEvent.OnSearchTextChanged
+import com.juguito.juguitoreader.ui.library.LibraryEvent.OnSelectedFolderChanged
+import com.juguito.juguitoreader.ui.library.LibraryEvent.OnStatusChanged
 import com.juguito.juguitoreader.ui.library.components.AllFoldersSheet
-import com.juguito.juguitoreader.ui.library.components.BookGridItem
+import com.juguito.juguitoreader.ui.library.components.BookLibraryGridItem
+import com.juguito.juguitoreader.ui.library.components.BookLibraryRow
 import com.juguito.juguitoreader.ui.library.components.EmptySearchPlaceholder
 import com.juguito.juguitoreader.ui.library.components.FolderSelectorRow
+import com.juguito.juguitoreader.ui.library.components.LibraryMenu
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
+import kotlinx.coroutines.flow.Flow
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
-    onOpenDrawer: () -> Unit,
+    onNavigateToContentManager: () -> Unit,
     onNavigateToAddBook: () -> Unit,
     onNavigateToReadBook: (Int) -> Unit,
     onNavigateToBookDetail: (Int) -> Unit,
@@ -47,6 +100,7 @@ fun LibraryScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val isImporting by viewModel.isImporting.collectAsState()
+    val pendingUndoBookId by viewModel.pendingUndoBookId.collectAsState()
     var isSearchVisible by remember { mutableStateOf(false) }
     var showAllFoldersSheet by remember { mutableStateOf(false) }
 
@@ -57,18 +111,18 @@ fun LibraryScreen(
         showAllFoldersSheet = showAllFoldersSheet,
         onToggleSearch = { isSearchVisible = it },
         onShowAllFoldersSheet = { showAllFoldersSheet = it },
-        onOpenDrawer = onOpenDrawer,
+        onNavigateToContentManager = onNavigateToContentManager,
         onNavigateToAddBook = onNavigateToAddBook,
         onNavigateToReadBook = onNavigateToReadBook,
         onNavigateToBookDetail = onNavigateToBookDetail,
         onEvent = viewModel::onEvent,
         onImportBook = viewModel::importBook,
         onDismissError = viewModel::dismissError,
-        effect = viewModel.effect
+        effect = viewModel.effect,
+        pendingUndoBookId = pendingUndoBookId
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryContent(
     state: LibraryUiState,
@@ -77,14 +131,15 @@ fun LibraryContent(
     showAllFoldersSheet: Boolean,
     onToggleSearch: (Boolean) -> Unit,
     onShowAllFoldersSheet: (Boolean) -> Unit,
-    onOpenDrawer: () -> Unit,
+    onNavigateToContentManager: () -> Unit,
     onNavigateToAddBook: () -> Unit,
     onNavigateToReadBook: (Int) -> Unit,
     onNavigateToBookDetail: (Int) -> Unit,
     onEvent: (LibraryEvent) -> Unit,
     onImportBook: (Uri) -> Unit,
     onDismissError: () -> Unit,
-    effect: kotlinx.coroutines.flow.Flow<UiEffect>
+    effect: Flow<UiEffect>,
+    pendingUndoBookId: Int? = null,
 ) {
     val context = LocalContext.current
     val currentSelectedFolder = when (state) {
@@ -93,14 +148,44 @@ fun LibraryContent(
         else -> null
     }
     val currentSearchText = when (state) {
-        is LibraryUiState.Success -> state.searchText
-        is LibraryUiState.Empty -> state.searchText
+        is LibraryUiState.Success -> state.criteria.searchText
+        is LibraryUiState.Empty -> state.criteria.searchText
         else -> ""
     }
     val currentFolders = when (state) {
         is LibraryUiState.Success -> state.folders
         is LibraryUiState.Empty -> state.folders
         else -> emptyList()
+    }
+    val currentCriteria = when (state) {
+        is LibraryUiState.Success -> state.criteria
+        is LibraryUiState.Empty -> state.criteria
+        else -> BookCriteria()
+    }
+
+    val currentAvailableAuthors = when(state) {
+        is LibraryUiState.Success -> state.availableAuthors
+        else -> emptyList()
+    }
+
+    val currentAvailableSeries = when(state) {
+        is LibraryUiState.Success -> state.availableSeries
+        else -> emptyList()
+    }
+
+    var showMenu by remember { mutableStateOf(false) }
+    var showFilterSheet by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+
+    if (showFilterSheet) {
+        BookFilterSheet(
+            currentCriteria = currentCriteria,
+            availableSeries = currentAvailableSeries,
+            availableAuthors = currentAvailableAuthors,
+            onCriteriaChanged = { onEvent(LibraryEvent.OnCriteriaChanged(it)) },
+            onDismiss = { showFilterSheet = false },
+            onClearFilters = { onEvent(LibraryEvent.OnClearFilters) }
+        )
     }
 
     val documentPickerLauncher = rememberLauncherForActivityResult(
@@ -124,7 +209,31 @@ fun LibraryContent(
         )
     }
 
+    LaunchedEffect(isSearchVisible) {
+        if (isSearchVisible) {
+            focusRequester.requestFocus()
+        }
+    }
+
     val snackbarHostState = remember { SnackbarHostState() }
+    val bookDeletedMessage = stringResource(R.string.book_deleted)
+    val undoLabel = stringResource(R.string.undo)
+
+    LaunchedEffect(pendingUndoBookId) {
+        val bookId = pendingUndoBookId ?: return@LaunchedEffect
+
+        val result = snackbarHostState.showSnackbar(
+            message = bookDeletedMessage,
+            actionLabel = undoLabel,
+            duration = SnackbarDuration.Short
+        )
+
+        when (result) {
+            SnackbarResult.ActionPerformed -> onEvent(LibraryEvent.OnUndoDeleteClick(bookId))
+            SnackbarResult.Dismissed -> onEvent(LibraryEvent.OnDeleteConfirmed(bookId))
+        }
+    }
+
     ObserveAsEvents(effect) { uiEffect ->
         when (uiEffect) {
             is UiEffect.ShowSnackbar -> {
@@ -148,25 +257,17 @@ fun LibraryContent(
         },
         modifier = Modifier.imePadding(),
         topBar = {
-            TopAppBar(
-                modifier = Modifier.statusBarsPadding(),
+            JuguitoTopBar(
                 title = {
                     if (isSearchVisible) {
                         TextField(
                             value = currentSearchText,
                             onValueChange = { onEvent(OnSearchTextChanged(it)) },
-                            placeholder = { Text(stringResource(R.string.search_library_hint), fontSize = 14.sp, color = Color.White.copy(alpha = 0.7f)) },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent,
-                                disabledContainerColor = Color.Transparent,
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent,
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                cursorColor = Color.White
-                            ),
+                            placeholder = { Text(stringResource(R.string.search_library_hint), fontSize = 14.sp) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester),
+                            colors = juguitoTopBarTextFieldColors(),
                             singleLine = true,
                             textStyle = MaterialTheme.typography.bodyLarge
                         )
@@ -174,6 +275,8 @@ fun LibraryContent(
                         val folderName = (state as? LibraryUiState.Success)?.selectedFolder?.name ?: stringResource(R.string.all_books)
                         Text(
                             text = folderName,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.titleLarge,
                             fontFamily = LoraFontFamily,
                             fontWeight = FontWeight.Bold
@@ -181,20 +284,10 @@ fun LibraryContent(
                     }
                 },
                 navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            if (isSearchVisible) {
-                                onToggleSearch(false)
-                                onEvent(OnSearchTextChanged(""))
-                            } else {
-                                onOpenDrawer()
-                            }
+                    if (isSearchVisible) {
+                        IconButton(onClick = { onToggleSearch(false) } ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.close_search))
                         }
-                    ) {
-                        Icon(
-                            imageVector = if (isSearchVisible) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
-                            contentDescription = if (isSearchVisible) stringResource(R.string.return_text) else stringResource(R.string.menu)
-                        )
                     }
                 },
                 actions = {
@@ -202,35 +295,38 @@ fun LibraryContent(
                         IconButton(onClick = { onToggleSearch(true) }) {
                             Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search_hint))
                         }
-                        IconButton(
-                            onClick = {
-                                documentPickerLauncher.launch(arrayOf("application/epub+zip"))
-                            },
-                            enabled = !isImporting
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.UploadFile,
-                                contentDescription = stringResource(R.string.import_book_title),
-                                tint = Color.White
-                            )
-                        }
                     } else {
-                        val currentSearch = (state as? LibraryUiState.Success)?.searchText ?: ""
-                        if (currentSearch.isNotEmpty()) {
+                        if (currentSearchText.isNotEmpty()) {
                             IconButton(onClick = { onEvent(OnSearchTextChanged("")) }) {
                                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear_search))
                             }
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = Color.White,
-                    navigationIconContentColor = Color.White,
-                    actionIconContentColor = Color.White
-                )
+                    IconButton(
+                        onClick = { showFilterSheet = true }
+                    ) {
+                        val isFiltered = currentCriteria.hasFilters()
+                        BadgedBox(badge = { if (isFiltered) Badge() }) {
+                            Icon(imageVector = Icons.Default.FilterList, contentDescription = stringResource(R.string.filters))
+                        }
+                    }
+                    IconButton(onClick = { showMenu = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.options))
+                    }
+
+                    LibraryMenu(
+                        expanded = showMenu,
+                        isImporting = isImporting,
+                        layoutMode = if (state is LibraryUiState.Success) state.layoutMode else 0,
+                        onDismiss = { showMenu = false },
+                        onNavigateToContentManager = onNavigateToContentManager,
+                        onImport = { documentPickerLauncher.launch(arrayOf("application/epub+zip")) },
+                        onEvent = onEvent
+                    )
+                }
             )
-        }
+        },
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal)
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -254,47 +350,71 @@ fun LibraryContent(
 
                 is LibraryUiState.Success -> {
                     Column(modifier = Modifier.fillMaxSize()) {
-                        FolderSelectorRow(
-                            folders = state.folders,
-                            selectedFolder = state.selectedFolder,
-                            onFolderSelected = { folder ->
-                                onEvent(OnSelectedFolderChanged(folder))
-                            },
-                            onExpandClick = { onShowAllFoldersSheet(true) }
-                        )
+                        if (state.folders.isNotEmpty()) {
+                            FolderSelectorRow(
+                                folders = state.folders,
+                                selectedFolder = state.selectedFolder,
+                                onFolderSelected = { folder ->
+                                    onEvent(OnSelectedFolderChanged(folder))
+                                }
+                            )
+                        }
 
                         Box(modifier = Modifier.fillMaxSize()) {
+                            FolderSideMarks(
+                                colorHex = state.selectedFolder?.colorHex,
+                                modifier = Modifier.fillMaxSize()
+                            )
                             if (state.filteredBooks.isEmpty()) {
                                 EmptySearchPlaceholder(
-                                    isSearching = state.searchText.isNotBlank(),
+                                    isSearching = state.criteria.searchText.isNotBlank(),
+                                    isFiltering = state.criteria != BookCriteria(),
                                     modifier = Modifier.align(Alignment.Center)
                                 )
                             } else {
+                                val isRowLayout = state.layoutMode == 1
+                                val fontScale = LocalDensity.current.fontScale
+                                val minimumWidth = when {
+                                    fontScale > 1.6f -> 184.dp
+                                    fontScale > 1.15f -> 140.dp
+                                    else -> 112.dp
+                                }
                                 LazyVerticalGrid(
-                                    columns = Adaptive(minSize = 90.dp),
-                                    contentPadding = PaddingValues(16.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                                    columns = when {
+                                        !isRowLayout -> GridCells.Adaptive(minimumWidth)
+                                        wideWindow() && fontScale <= 1.3f -> GridCells.Adaptive(340.dp)
+                                        else -> GridCells.Fixed(1)
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(if (isRowLayout) 4.dp else 24.dp),
                                     modifier = Modifier.fillMaxSize()
                                 ) {
-                                    items(state.filteredBooks, key = { it.id }) { book ->
-                                        BookGridItem(
-                                            book = book,
-                                            onClick = {
-                                                val canOpenReader = !book.isPhysical && !book.localFilePath.isNullOrBlank()
-                                                if (canOpenReader) onNavigateToReadBook(book.id)
-                                                else onNavigateToBookDetail(book.id)
-                                            },
-                                            onDetailClick = { onNavigateToBookDetail(book.id) },
-                                            onStatusChange = { newStatus ->
-                                                onEvent(
-                                                    OnStatusChanged(
-                                                        book.id,
-                                                        newStatus
-                                                    )
-                                                )
+                                    items(
+                                        items = state.filteredBooks,
+                                        key = { it.id },
+                                        contentType = { state.layoutMode }
+                                    ) { book ->
+                                        val details = { onNavigateToBookDetail(book.id) }
+                                        val open = {
+                                            if (!book.isPhysical && !book.localFilePath.isNullOrBlank()) {
+                                                onNavigateToReadBook(book.id)
+                                            } else {
+                                                details()
                                             }
-                                        )
+                                        }
+                                        val changeStatus = { status: BookStatus ->
+                                            onEvent(OnStatusChanged(book.id, status))
+                                        }
+                                        val delete = { onEvent(LibraryEvent.OnDeleteBookClick(book)) }
+                                        if (isRowLayout) {
+                                            BookLibraryRow(book, open, details, changeStatus, delete)
+                                        } else {
+                                            BookLibraryGridItem(
+                                                book, open, details, changeStatus, delete,
+                                                centerContent = fontScale > 1.6f
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -333,6 +453,49 @@ fun LibraryContent(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FolderSideMarks(
+    colorHex: String?,
+    modifier: Modifier = Modifier
+) {
+    val selected = colorHex?.let { hex ->
+        runCatching { Color(hex.toColorInt()) }.getOrNull()
+    }
+    var accent by remember { mutableStateOf(Color.Transparent) }
+    LaunchedEffect(selected) {
+        if (selected != null) accent = selected
+    }
+    val reveal by animateFloatAsState(
+        targetValue = if (selected != null) 1f else 0f,
+        animationSpec = tween(220, easing = FastOutSlowInEasing),
+        label = "folderSideMark"
+    )
+    val color by animateColorAsState(
+        targetValue = accent,
+        animationSpec = tween(220, easing = FastOutSlowInEasing),
+        label = "folderSideMarkColor"
+    )
+    if (reveal == 0f) return
+
+    val mark = color.copy(alpha = reveal)
+    Box(modifier) {
+        Box(
+            Modifier
+                .align(Alignment.CenterStart)
+                .fillMaxHeight()
+                .width(6.dp)
+                .background(mark)
+        )
+        Box(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .fillMaxHeight()
+                .width(6.dp)
+                .background(mark)
+        )
     }
 }
 

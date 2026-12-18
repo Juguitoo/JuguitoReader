@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.data.local.dao
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -47,8 +48,8 @@ class ReadingProgressDAOTest {
         insertBook(1)
         insertBook(2)
         val list = listOf(
-            ReadingProgressEntity(bookId = 1, lastChapterIndex = 0, scrollPosition = 0f, lastReadAt = 0L),
-            ReadingProgressEntity(bookId = 2, lastChapterIndex = 0, scrollPosition = 0f, lastReadAt = 1L)
+            ReadingProgressEntity(bookId = 1, progressUnit = ProgressUnit.DIGITAL, totalValue = null, currentValue = 0, scrollPosition = 0f, lastReadAt = 0L),
+            ReadingProgressEntity(bookId = 2, progressUnit = ProgressUnit.DIGITAL, totalValue = null, currentValue = 0, scrollPosition = 0f, lastReadAt = 1L)
         )
         readingProgressDAO.insertReadingProgresses(list)
 
@@ -59,18 +60,18 @@ class ReadingProgressDAOTest {
     @Test
     fun getReadingProgressById_returns_correct_one() = runBlocking {
         insertBook(5)
-        val p = ReadingProgressEntity(bookId = 5, lastChapterIndex = 10, scrollPosition = 0.5f, lastReadAt = 100L)
+        val p = ReadingProgressEntity(bookId = 5, progressUnit = ProgressUnit.DIGITAL, totalValue = null, currentValue = 10, scrollPosition = 0.5f, lastReadAt = 100L)
         readingProgressDAO.insertReadingProgress(p)
 
         val result = readingProgressDAO.getReadingProgressById(5)
-        assertThat(result?.lastChapterIndex).isEqualTo(10)
+        assertThat(result?.currentValue).isEqualTo(10)
     }
 
     @Test
     fun deleteReadingProgressById_removes_it() = runBlocking {
         insertBook(1)
         readingProgressDAO.insertReadingProgress(
-            ReadingProgressEntity(bookId = 1, lastChapterIndex = 0, scrollPosition = 0f, lastReadAt = 0L)
+            ReadingProgressEntity(bookId = 1, progressUnit = ProgressUnit.DIGITAL, totalValue = null, currentValue = 0, scrollPosition = 0f, lastReadAt = 0L)
         )
         readingProgressDAO.deleteReadingProgressById(1)
         assertThat(readingProgressDAO.getReadingProgressById(1)).isNull()

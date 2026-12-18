@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -31,11 +30,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,13 +42,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -64,6 +58,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -72,25 +67,27 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.model.Folder
 import com.juguito.juguitoreader.domain.model.Genre
-import com.juguito.juguitoreader.ui.common.ObserveAsEvents
+import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.UiText
+import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
+import com.juguito.juguitoreader.ui.common.components.juguitoTopBarTextFieldColors
 import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
-import com.juguito.juguitoreader.ui.components.JuguitoDialog
+import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 import com.juguito.juguitoreader.ui.genre.AddGenreDialog
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 import kotlinx.coroutines.flow.Flow
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ManagementScreen(
+    onNavigateBack: () -> Unit,
     managementMessage: Int? = null,
     onClearManagementMessage: () -> Unit,
-    onOpenDrawer: () -> Unit,
     onNavigateToEditFolder: (Int) -> Unit,
     onNavigateToAddFolder: () -> Unit,
     viewModel: ManagementViewModel = hiltViewModel()
@@ -98,25 +95,24 @@ fun ManagementScreen(
     val state by viewModel.uiState.collectAsState()
 
     ManagementContent(
+        onNavigateBack = onNavigateBack,
         state = state,
         onEvent = viewModel::onEvent,
         managementMessage = managementMessage,
         onClearManagementMessage = onClearManagementMessage,
-        onOpenDrawer = onOpenDrawer,
         onNavigateToEditFolder = onNavigateToEditFolder,
         onNavigateToAddFolder = onNavigateToAddFolder,
         effect = viewModel.effect
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ManagementContent(
+    onNavigateBack: () -> Unit,
     state: ManagementUiState,
     onEvent: (ManagementEvent) -> Unit,
     managementMessage: Int?,
     onClearManagementMessage: () -> Unit,
-    onOpenDrawer: () -> Unit,
     onNavigateToEditFolder: (Int) -> Unit,
     onNavigateToAddFolder: () -> Unit,
     effect: Flow<UiEffect>
@@ -200,91 +196,56 @@ fun ManagementContent(
             }
         },
         topBar = {
-            Surface(
-                shadowElevation = 6.dp,
-                modifier = Modifier.statusBarsPadding()
-            ) {
-                TopAppBar(
-                    title = {
-                        if (state.isSearchActive) {
-                            TextField(
-                                value = state.searchQuery,
-                                onValueChange = { onEvent(ManagementEvent.OnSearchQueryChanged(it)) },
-                                placeholder = {
-                                    Text(
-                                        stringResource(R.string.search_hint),
-                                        color = Color.White.copy(alpha = 0.7f),
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .focusRequester(focusRequester),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    disabledContainerColor = Color.Transparent,
-                                    cursorColor = Color.White,
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent,
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White
-                                )
-                            )
-                        } else {
-                            Text(
-                                stringResource(R.string.content_manager),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontFamily = LoraFontFamily,
-                                fontWeight = FontWeight.Bold
-                            )
+            JuguitoTopBar(
+                title = {
+                    if (state.isSearchActive) {
+                        TextField(
+                            value = state.searchQuery,
+                            onValueChange = { onEvent(ManagementEvent.OnSearchQueryChanged(it)) },
+                            placeholder = { Text(stringResource(R.string.search_library_hint), fontSize = 14.sp) },
+                            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                            colors = juguitoTopBarTextFieldColors(),
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyLarge
+                        )
+                    } else {
+                        Text(
+                            stringResource(R.string.content_manager),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontFamily = LoraFontFamily,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                },
+                navigationIcon = {
+                    if (!state.isSearchActive) {
+                        IconButton(onClick = { onNavigateBack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                         }
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = if (state.isSearchActive) {
-                                { onEvent(ManagementEvent.OnToggleSearch) }
-                            } else {
-                                onOpenDrawer
-                            }
-                        ) {
-                            Icon(
-                                imageVector = if (state.isSearchActive) {
-                                    Icons.AutoMirrored.Filled.ArrowBack
-                                } else {
-                                    Icons.Default.Menu
-                                },
-                                contentDescription = if (state.isSearchActive) {
-                                    stringResource(R.string.return_text)
-                                } else {
-                                    stringResource(R.string.menu)
-                                },
-                                tint = Color.White
-                            )
+                    } else {
+                        IconButton(onClick = { onEvent(ManagementEvent.OnToggleSearch) }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                         }
-                    },
-                    actions = {
-                        if (state.isSearchActive) {
+                    }
+                },
+                actions = {
+                    if (state.isSearchActive) {
+                        val currentSearch = state.searchQuery
+                        if (currentSearch.isNotEmpty()) {
                             IconButton(onClick = { onEvent(ManagementEvent.OnSearchQueryChanged("")) }) {
-                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear), tint = Color.White)
-                            }
-                        } else {
-                            IconButton(onClick = { onEvent(ManagementEvent.OnToggleSearch) }) {
-                                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search_hint), tint = Color.White)
+                                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.clear))
                             }
                         }
-                        IconButton(onClick = { if (state.selectedTab == 0) {onNavigateToAddFolder()} else {showAddGenreDialog = true} }) {
-                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.create), tint = Color.White)
+                    } else {
+                        IconButton(onClick = { onEvent(ManagementEvent.OnToggleSearch) }) {
+                            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search_hint))
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = Color.White
-                    )
-                )
-            }
+                    }
+                    IconButton(onClick = { if (state.selectedTab == 0) {onNavigateToAddFolder()} else {showAddGenreDialog = true} }) {
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.create))
+                    }
+                }
+            )
         }
     ) { paddingValues ->
         val filteredFolders = remember(state.folders, state.searchQuery) {
@@ -313,11 +274,25 @@ fun ManagementContent(
             }
 
             when (state.selectedTab) {
-                0 -> FolderList(
-                    folders = filteredFolders,
-                    onEdit = { onNavigateToEditFolder(it.id) },
-                    onDelete = { folderToDelete = it }
-                )
+                0 -> when {
+                    state.folders.isEmpty() -> FolderManagementEmptyState(
+                        onCreateFolder = onNavigateToAddFolder
+                    )
+                    filteredFolders.isEmpty() -> Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.no_search_results),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    else -> FolderList(
+                        folders = filteredFolders,
+                        onEdit = { onNavigateToEditFolder(it.id) },
+                        onDelete = { folderToDelete = it }
+                    )
+                }
                 1 -> GenreList(
                     genres = filteredGenres,
                     genreToEditId = state.genreToEdit?.id,
@@ -328,6 +303,36 @@ fun ManagementContent(
                     onEdit = { onEvent(ManagementEvent.OnEditGenreClick(it)) },
                     onDelete = { genreToDelete = it }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FolderManagementEmptyState(onCreateFolder: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Folder,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(40.dp)
+            )
+            Text(
+                text = stringResource(R.string.folders_empty_message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(onClick = onCreateFolder) {
+                Text(stringResource(R.string.create_folder))
             }
         }
     }
@@ -514,7 +519,7 @@ fun GenreItem(
                     textStyle = MaterialTheme.typography.titleMedium.copy(
                         color = MaterialTheme.colorScheme.onSurface
                     ),
-                    cursorBrush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = {
                         onConfirm()

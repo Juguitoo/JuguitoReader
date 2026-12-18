@@ -24,7 +24,8 @@ import com.juguito.juguitoreader.R
 @Composable
 fun EmptySearchPlaceholder(
     isSearching: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isFiltering: Boolean = false
 ) {
     Column(
         modifier = modifier.padding(24.dp),
@@ -32,17 +33,20 @@ fun EmptySearchPlaceholder(
         verticalArrangement = Arrangement.Center
     ) {
         Icon(
-            imageVector = if (isSearching) Icons.Default.SearchOff else Icons.Default.Folder,
+            imageVector = when {
+                isSearching -> Icons.Default.SearchOff
+                else -> Icons.Default.Folder
+            },
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = if (isSearching) {
-                stringResource(R.string.no_search_results)
-            } else {
-                stringResource(R.string.no_books_in_folder)
+            text = when {
+                isSearching -> stringResource(R.string.no_search_results)
+                isFiltering -> stringResource(R.string.no_search_results)
+                else -> stringResource(R.string.no_books_in_folder)
             },
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,

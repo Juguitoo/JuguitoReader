@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,7 +28,7 @@ import androidx.core.graphics.toColorInt
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.model.Folder
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AllFoldersSheet(
     folders: List<Folder>,
@@ -78,8 +77,8 @@ fun AllFoldersSheet(
                         },
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = color.copy(alpha = 0.15f),
-                            selectedLabelColor = color
+                            selectedContainerColor = color.copy(alpha = 0.28f),
+                            selectedLabelColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                 }

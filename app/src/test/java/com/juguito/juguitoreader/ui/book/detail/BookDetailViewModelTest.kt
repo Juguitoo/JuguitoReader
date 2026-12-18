@@ -7,15 +7,26 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookStatus
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.exception.JuguitoException
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.model.Folder
 import com.juguito.juguitoreader.domain.model.Genre
+import com.juguito.juguitoreader.domain.model.ReadingProgress
+import com.juguito.juguitoreader.domain.model.copy
 import com.juguito.juguitoreader.domain.usecase.book.DeleteBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.GetBookByIdUseCase
+import com.juguito.juguitoreader.domain.usecase.book.GetBooksUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateBookUseCase
+import com.juguito.juguitoreader.domain.usecase.book.UpdateFavouriteUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.AddManualDailyReadingUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.DeleteBookDailyReadingUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.GetBookDailyReadingsUseCase
+import com.juguito.juguitoreader.domain.usecase.dailyReading.UpdateDailyReadingUseCase
 import com.juguito.juguitoreader.domain.usecase.folder.GetFoldersUseCase
 import com.juguito.juguitoreader.domain.usecase.genre.GetGenresUseCase
+import com.juguito.juguitoreader.domain.usecase.readingProgress.AddReadingProgressUseCase
+import com.juguito.juguitoreader.domain.usecase.readingProgress.UpdateReadingProgressUseCase
 import com.juguito.juguitoreader.testutil.IO_DISPATCHER_TIMEOUT_MS
 import com.juguito.juguitoreader.testutil.awaitValue
 import com.juguito.juguitoreader.testutil.drainIoDispatcher
@@ -55,9 +66,17 @@ class BookDetailViewModelTest {
     private lateinit var viewModel: BookDetailViewModel
     private val application = mockk<Application>(relaxed = true)
     private val getBookByIdUseCase = mockk<GetBookByIdUseCase>()
+    private val getBookDailyReadingsUseCase = mockk<GetBookDailyReadingsUseCase>()
+    private val addManualDailyReadingUseCase = mockk<AddManualDailyReadingUseCase>()
+    private val updateDailyReadingUseCase = mockk<UpdateDailyReadingUseCase>()
+    private val deleteBookDailyReadingUseCase = mockk<DeleteBookDailyReadingUseCase>()
     private val updateBookUseCase = mockk<UpdateBookUseCase>()
+    private val updateFavouriteUseCase = mockk<UpdateFavouriteUseCase>()
+    private val updateReadingProgressUseCase = mockk<UpdateReadingProgressUseCase>()
+    private val addReadingProgressUseCase = mockk<AddReadingProgressUseCase>()
     private val getFoldersUseCase = mockk<GetFoldersUseCase>()
     private val getGenresUseCase = mockk<GetGenresUseCase>()
+    private val getBooksUseCase = mockk<GetBooksUseCase>()
     private val deleteBookUseCase = mockk<DeleteBookUseCase>()
     private val savedStateHandle = SavedStateHandle(mapOf("bookId" to 1))
 
@@ -78,7 +97,15 @@ class BookDetailViewModelTest {
 
         every { getFoldersUseCase() } returns flowOf(emptyList())
         every { getGenresUseCase() } returns flowOf(emptyList())
+        every { getBooksUseCase() } returns flowOf(emptyList())
+        coEvery { getBookDailyReadingsUseCase(any()) } returns flowOf(emptyList())
+        coEvery { addManualDailyReadingUseCase(any(), any(), any()) } returns Result.success(Unit)
+        coEvery { updateDailyReadingUseCase(any(), any(), any()) } returns Result.success(Unit)
+        coEvery { deleteBookDailyReadingUseCase(any(), any()) } returns Result.success(Unit)
         coEvery { updateBookUseCase(any()) } returns Result.success(Unit)
+        coEvery { updateFavouriteUseCase(any(), any()) } returns Unit
+        coEvery { updateReadingProgressUseCase(any()) } returns Result.success(Unit)
+        coEvery { addReadingProgressUseCase(any()) } returns Result.success(Unit)
         coEvery { getBookByIdUseCase(1) } returns Book(
             id = 1,
             title = "Title",
@@ -89,9 +116,17 @@ class BookDetailViewModelTest {
         viewModel = BookDetailViewModel(
             application,
             getBookByIdUseCase,
+            getBookDailyReadingsUseCase,
+            addManualDailyReadingUseCase,
+            updateDailyReadingUseCase,
+            deleteBookDailyReadingUseCase,
             updateBookUseCase,
+            updateFavouriteUseCase,
+            updateReadingProgressUseCase,
+            addReadingProgressUseCase,
             getFoldersUseCase,
             getGenresUseCase,
+            getBooksUseCase,
             deleteBookUseCase,
             savedStateHandle,
         )
@@ -133,6 +168,156 @@ class BookDetailViewModelTest {
     }
 
     @Test
+    fun `onEvent OnCurrentValueChanged rejects values outside zero and total`() = runTest {
+        val progress = ReadingProgress(1, ProgressUnit.PAGES, 10, 5, 0f, 100L)
+        coEvery { getBookByIdUseCase(1) } returns Book(
+            id = 1,
+            title = "Title",
+            author = "Author",
+            isPhysical = true,
+            readingProgress = progress
+        )
+        viewModel.loadBook()
+        viewModel.uiState.awaitValue { it is BookDetailUiState.Success && it.readingProgress != null }
+
+        viewModel.onEvent(BookDetailEvent.OnCurrentValueChanged(-1))
+        viewModel.onEvent(BookDetailEvent.OnCurrentValueChanged(11))
+
+        val state = viewModel.uiState.value as BookDetailUiState.Success
+        assertThat(state.readingProgress?.currentValue).isEqualTo(5)
+        assertThat(state.readingProgress?.lastReadAt).isEqualTo(100L)
+        coVerify(exactly = 0) { updateReadingProgressUseCase(any()) }
+    }
+
+    @Test
+    fun `onEvent OnTotalValueChanged clamps current value and updates lastReadAt`() = runTest {
+        val progress = ReadingProgress(1, ProgressUnit.PAGES, 10, 5, 0f, 100L)
+        coEvery { getBookByIdUseCase(1) } returns Book(
+            id = 1,
+            title = "Title",
+            author = "Author",
+            isPhysical = true,
+            readingProgress = progress
+        )
+        viewModel.loadBook()
+        viewModel.uiState.awaitValue { it is BookDetailUiState.Success && it.readingProgress != null }
+
+        viewModel.onEvent(BookDetailEvent.OnTotalValueChanged(3))
+
+        val updated = (viewModel.uiState.value as BookDetailUiState.Success).readingProgress!!
+        assertThat(updated.totalValue).isEqualTo(3)
+        assertThat(updated.currentValue).isEqualTo(3)
+        assertThat(updated.lastReadAt).isGreaterThan(100L)
+        coVerify(exactly = 1) {
+            updateReadingProgressUseCase(match {
+                it.totalValue == 3 && it.currentValue == 3 && it.lastReadAt > 100L
+            })
+        }
+    }
+
+    @Test
+    fun `onEvent OnCurrentValueChanged updates lastReadAt only when value changes`() = runTest {
+        val progress = ReadingProgress(1, ProgressUnit.CHAPTERS, 10, 5, 0f, 100L)
+        coEvery { getBookByIdUseCase(1) } returns Book(
+            id = 1,
+            title = "Title",
+            author = "Author",
+            isPhysical = true,
+            readingProgress = progress
+        )
+        viewModel.loadBook()
+        viewModel.uiState.awaitValue { it is BookDetailUiState.Success && it.readingProgress != null }
+
+        viewModel.onEvent(BookDetailEvent.OnCurrentValueChanged(5))
+        viewModel.onEvent(BookDetailEvent.OnCurrentValueChanged(6))
+
+        val updated = (viewModel.uiState.value as BookDetailUiState.Success).readingProgress!!
+        assertThat(updated.currentValue).isEqualTo(6)
+        assertThat(updated.lastReadAt).isGreaterThan(100L)
+        coVerify(exactly = 1) {
+            updateReadingProgressUseCase(match { it.currentValue == 6 && it.lastReadAt > 100L })
+        }
+    }
+
+    @Test
+    fun `onEvent current value incremented uses the latest value`() = runTest {
+        val progress = ReadingProgress(1, ProgressUnit.PAGES, 10, 5, 0f, 100L)
+        coEvery { getBookByIdUseCase(1) } returns Book(
+            id = 1,
+            title = "Title",
+            author = "Author",
+            isPhysical = true,
+            readingProgress = progress
+        )
+        viewModel.loadBook()
+        viewModel.uiState.awaitValue { it is BookDetailUiState.Success && it.readingProgress != null }
+
+        viewModel.onEvent(BookDetailEvent.OnCurrentValueIncremented)
+        viewModel.onEvent(BookDetailEvent.OnCurrentValueIncremented)
+
+        val updated = (viewModel.uiState.value as BookDetailUiState.Success).readingProgress!!
+        assertThat(updated.currentValue).isEqualTo(7)
+        coVerify(exactly = 2) { updateReadingProgressUseCase(any()) }
+    }
+
+    @Test
+    fun `onEvent progress update refreshes status after automatic completion`() = runTest {
+        val progress = ReadingProgress(1, ProgressUnit.PAGES, 10, 9, 0f, 100L)
+        var storedBook = Book(
+            id = 1,
+            title = "Title",
+            author = "Author",
+            isPhysical = true,
+            status = BookStatus.READING,
+            readingProgress = progress
+        )
+        coEvery { getBookByIdUseCase(1) } coAnswers { storedBook }
+        coEvery { updateReadingProgressUseCase(any()) } coAnswers {
+            storedBook = storedBook.copy(status = BookStatus.FINISHED)
+            Result.success(Unit)
+        }
+        viewModel.loadBook()
+        viewModel.uiState.awaitValue { it is BookDetailUiState.Success && it.readingProgress != null }
+
+        viewModel.onEvent(BookDetailEvent.OnCurrentValueChanged(10))
+
+        viewModel.uiState.awaitValue {
+            it is BookDetailUiState.Success && it.status == BookStatus.FINISHED
+        }
+        val updated = viewModel.uiState.value as BookDetailUiState.Success
+        assertThat(updated.book.status).isEqualTo(BookStatus.FINISHED)
+    }
+
+    @Test
+    fun `onEvent progress edits preserve newer optimistic values after an older save fails`() = runTest {
+        val progress = ReadingProgress(1, ProgressUnit.PAGES, 10, 5, 0f, 100L)
+        val firstSave = CompletableDeferred<Result<Unit>>()
+        var saveCount = 0
+        coEvery { getBookByIdUseCase(1) } returns Book(
+            id = 1,
+            title = "Title",
+            author = "Author",
+            isPhysical = true,
+            readingProgress = progress
+        )
+        coEvery { updateReadingProgressUseCase(any()) } coAnswers {
+            saveCount++
+            if (saveCount == 1) firstSave.await() else Result.success(Unit)
+        }
+        viewModel.loadBook()
+        viewModel.uiState.awaitValue { it is BookDetailUiState.Success && it.readingProgress != null }
+
+        viewModel.onEvent(BookDetailEvent.OnCurrentValueChanged(6))
+        viewModel.onEvent(BookDetailEvent.OnTotalValueChanged(12))
+        firstSave.complete(Result.failure(IllegalStateException("save failed")))
+
+        val updated = (viewModel.uiState.value as BookDetailUiState.Success).readingProgress!!
+        assertThat(updated.currentValue).isEqualTo(6)
+        assertThat(updated.totalValue).isEqualTo(12)
+        coVerify(exactly = 2) { updateReadingProgressUseCase(any()) }
+    }
+
+    @Test
     fun `onEvent updates draft correctly for all simple fields`() = runTest {
         viewModel.onEvent(BookDetailEvent.OnTitleChanged("New Title"))
         viewModel.onEvent(BookDetailEvent.OnAuthorChanged("New Author"))
@@ -158,6 +343,35 @@ class BookDetailViewModelTest {
             assertThat(success.status).isEqualTo(BookStatus.READING)
             assertThat(success.isEditMode).isTrue()
         }
+    }
+
+    @Test
+    fun `loadBook copies isFavourite into the draft`() = runTest {
+        coEvery { getBookByIdUseCase(1) } returns Book(
+            id = 1,
+            title = "Title",
+            author = "Author",
+            isPhysical = true,
+            isFavourite = true,
+        )
+
+        viewModel.loadBook()
+
+        viewModel.uiState.awaitValue {
+            it is BookDetailUiState.Success && it.book.isFavourite && it.bookDraft.isFavourite
+        }
+    }
+
+    @Test
+    fun `onEvent OnIsFavouriteChanged updates book and draft and persists`() = runTest {
+        viewModel.onEvent(BookDetailEvent.OnIsFavouriteChanged(true))
+
+        viewModel.uiState.test {
+            val success = awaitItem() as BookDetailUiState.Success
+            assertThat(success.book.isFavourite).isTrue()
+            assertThat(success.bookDraft.isFavourite).isTrue()
+        }
+        coVerify { updateFavouriteUseCase(1, true) }
     }
 
     @Test

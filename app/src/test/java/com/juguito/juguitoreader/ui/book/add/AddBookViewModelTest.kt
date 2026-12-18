@@ -11,6 +11,7 @@ import com.juguito.juguitoreader.domain.model.Folder
 import com.juguito.juguitoreader.domain.model.Genre
 import com.juguito.juguitoreader.domain.usecase.book.AddBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.GetBookFromEpubUseCase
+import com.juguito.juguitoreader.domain.usecase.book.GetBooksUseCase
 import com.juguito.juguitoreader.domain.usecase.folder.GetFoldersUseCase
 import com.juguito.juguitoreader.domain.usecase.genre.GetGenresUseCase
 import com.juguito.juguitoreader.testutil.IO_DISPATCHER_TIMEOUT_MS
@@ -54,6 +55,7 @@ class AddBookViewModelTest {
     private val addBookUseCase = mockk<AddBookUseCase>()
     private val getFoldersUseCase = mockk<GetFoldersUseCase>()
     private val getGenresUseCase = mockk<GetGenresUseCase>()
+    private val getBooksUseCase = mockk<GetBooksUseCase>()
     private val getBookFromEpubUseCase = mockk<GetBookFromEpubUseCase>()
 
     @Before
@@ -71,12 +73,14 @@ class AddBookViewModelTest {
 
         every { getFoldersUseCase() } returns flowOf(emptyList())
         every { getGenresUseCase() } returns flowOf(emptyList())
+        every { getBooksUseCase() } returns flowOf(emptyList())
 
         viewModel = AddBookViewModel(
             application,
             addBookUseCase,
             getFoldersUseCase,
             getGenresUseCase,
+            getBooksUseCase,
             getBookFromEpubUseCase
         )
     }

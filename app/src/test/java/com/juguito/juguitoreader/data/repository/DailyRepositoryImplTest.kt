@@ -20,7 +20,7 @@ class DailyRepositoryImplTest {
 
     @Before
     fun setup() {
-        repository = DailyReadingRepositoryImpl(dao)
+        repository = DailyReadingRepositoryImpl(dao, mockk(), mockk(), mockk())
     }
 
     @Test
@@ -71,6 +71,26 @@ class DailyRepositoryImplTest {
 
         assertThat(result).isEqualTo(1L)
         coVerify { dao.insert(any()) }
+    }
+
+    @Test
+    fun `updateDailyReading returns true when DAO updates a row`() = runTest {
+        coEvery { dao.updateReadingTime(1, "2026-12-06", 90_000L) } returns 1
+
+        val result = repository.updateDailyReading(1, "2026-12-06", 90_000L)
+
+        assertThat(result).isTrue()
+        coVerify(exactly = 1) { dao.updateReadingTime(1, "2026-12-06", 90_000L) }
+    }
+
+    @Test
+    fun `updateDailyReading returns false when DAO finds no matching row`() = runTest {
+        coEvery { dao.updateReadingTime(1, "2026-12-06", 90_000L) } returns 0
+
+        val result = repository.updateDailyReading(1, "2026-12-06", 90_000L)
+
+        assertThat(result).isFalse()
+        coVerify(exactly = 1) { dao.updateReadingTime(1, "2026-12-06", 90_000L) }
     }
 
     @Test

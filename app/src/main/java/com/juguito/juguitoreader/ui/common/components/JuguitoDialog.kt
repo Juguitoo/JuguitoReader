@@ -1,4 +1,4 @@
-package com.juguito.juguitoreader.ui.components
+package com.juguito.juguitoreader.ui.common.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +42,7 @@ fun JuguitoDialog(
     icon: ImageVector? = null,
     dismissButtonText: String? = stringResource(R.string.cancel),
     isDestructive: Boolean = false,
+    confirmEnabled: Boolean = true,
     content: (@Composable () -> Unit)? = null
 ) {
     Dialog(
@@ -133,12 +134,19 @@ fun JuguitoDialog(
                         if (confirmButtonText != null && onConfirm != null) {
                             Button(
                                 onClick = onConfirm,
+                                enabled = confirmEnabled,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = if (isDestructive) {
-                                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onError
+                                    )
                                 } else {
-                                    ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary
+                                    )
                                 }
                             ) {
                                 Text(confirmButtonText)

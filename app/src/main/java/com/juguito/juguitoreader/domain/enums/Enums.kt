@@ -12,3 +12,31 @@ enum class Language(val code: String) {
     SPANISH("es"),
     ENGLISH("en")
 }
+
+
+enum class StatsPeriod {
+    WEEK,
+    MONTH,
+    YEAR
+}
+
+enum class BookmarkKind {
+    POSITION,
+    NOTE,
+    HIGHLIGHT,
+    IMAGE
+}
+
+enum class BookmarkColor {
+    AMBER,
+    GREEN,
+    BLUE,
+    PINK,
+    LILAC
+}
+
+enum class ProgressUnit {
+    DIGITAL,
+    CHAPTERS,
+    PAGES
+}

@@ -19,6 +19,15 @@ class ResolveWpmTest {
     }
 
     @Test
+    fun `manual minutes do not count towards the minimum sample or the speed`() {
+        val manual = session(3_600_000L, 0)
+        val mixed = DailyReading(1, "2026-01-02", 3_900_000L, 0f, 200, measuredMillis = 300_000L)
+        assertThat(resolveWpm(listOf(manual))).isEqualTo(250)
+        assertThat(resolveWpm(listOf(manual, session(120_000L, 400)))).isEqualTo(250)
+        assertThat(resolveWpm(listOf(mixed, manual, session(300_000L, 400)))).isEqualTo(300)
+    }
+
+    @Test
     fun `history of five minutes uses weighted average`() {
         val sessions = listOf(
             session(timeSpentMillis = 10 * 60_000, readingSpeed = 200),
@@ -28,7 +37,7 @@ class ResolveWpmTest {
         assertThat(resolveWpm(sessions)).isEqualTo(266)
     }
 
-    private fun session(timeSpentMillis: Int, readingSpeed: Int) = DailyReading(
+    private fun session(timeSpentMillis: Long, readingSpeed: Int) = DailyReading(
         bookId = 1,
         date = "2026-01-01",
         timeSpentMillis = timeSpentMillis,

@@ -1,0 +1,9 @@
+<resources>
+    <string name="reader_font">Reader font</string>
+    <string name="reader_font_default">Default</string>
+    <string name="reader_font_original">Original EPUB font</string>
+    <string name="reader_font_hint">Applies to all EPUB books.</string>
+    <string name="reader_font_original_hint">The typeface depends on the edition of each book.</string>
+    <string name="reader_font_sample">What lay beyond the river? The last light of day still lingered, and a small house was visible among the trees.</string>
+    <string name="reader_font_preview">Preview</string>
+</resources>

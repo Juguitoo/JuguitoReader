@@ -34,6 +34,7 @@ class SettingsViewModelTest {
         every { repository.appThemeFlow } returns flowOf("JUGUITO")
         every { repository.readerThemeFlow } returns flowOf("SEPIA")
         every { repository.textZoomFlow } returns flowOf(100)
+        every { repository.readerFontFlow } returns flowOf("LITERATA")
         every { repository.languageFlow } returns flowOf("SPANISH")
         every { repository.autoStartReadingFlow } returns flowOf(false)
         every { repository.autoFinishReadingFlow } returns flowOf(false)
@@ -54,6 +55,7 @@ class SettingsViewModelTest {
             assertThat(state.appTheme).isEqualTo(AppTheme.JUGUITO)
             assertThat(state.readerTheme).isEqualTo(ReaderTheme.SEPIA)
             assertThat(state.textZoom).isEqualTo(100)
+            assertThat(state.readerFont.name).isEqualTo("LITERATA")
             assertThat(state.autoFinish).isEqualTo(false)
             assertThat(state.autoStart).isEqualTo(false)
         }

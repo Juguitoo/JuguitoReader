@@ -9,6 +9,8 @@ interface BookRepository {
 
     suspend fun getBookById(id: Int): Book?
 
+    fun getFavourites(): Flow<List<Book>>
+
     suspend fun insertBook(book: Book): Long
 
     suspend fun insertBooks(books: List<Book>)
@@ -16,6 +18,8 @@ interface BookRepository {
     suspend fun updateBook(book: Book)
 
     suspend fun updateBooks(books: List<Book>)
+
+    suspend fun updateFavourite(bookId: Int, newValue: Boolean)
 
     suspend fun syncCrossReferences(bookId: Int, folderIds: List<Int>, genreIds: List<Int>)
 

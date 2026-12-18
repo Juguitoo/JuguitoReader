@@ -1,5 +1,6 @@
 package com.juguito.juguitoreader.ui.home
 
+import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import android.content.Context
 import android.net.Uri
 import app.cash.turbine.test
@@ -7,8 +8,11 @@ import com.google.common.truth.Truth.assertThat
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookStatus
 import com.juguito.juguitoreader.domain.model.Book
+import com.juguito.juguitoreader.domain.model.Bookmark
 import com.juguito.juguitoreader.domain.model.DailyReading
 import com.juguito.juguitoreader.domain.model.DeletedBookSnapshot
+import com.juguito.juguitoreader.domain.enums.BookmarkKind
+import com.juguito.juguitoreader.domain.usecase.bookmark.GetBookBookmarksUseCase
 import com.juguito.juguitoreader.domain.usecase.book.DeleteBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.GetBooksUseCase
 import com.juguito.juguitoreader.domain.usecase.book.ImportBookFromUriUseCase
@@ -49,6 +53,7 @@ class HomeViewModelTest {
     private val getReadingProgressesUseCase = mockk<GetReadingProgressesUseCase>()
     private val getBookDailyReadingsUseCase = mockk<GetBookDailyReadingsUseCase>()
     private val getReadingProgressByIdUseCase = mockk<GetReadingProgressByIdUseCase>()
+    private val getBookBookmarksUseCase = mockk<GetBookBookmarksUseCase>()
     private val importBookFromUriUseCase = mockk<ImportBookFromUriUseCase>()
     private val deleteBookUseCase = mockk<DeleteBookUseCase>()
     private val restoreDeletedBookUseCase = mockk<RestoreDeletedBookUseCase>()
@@ -59,6 +64,7 @@ class HomeViewModelTest {
         every { getBooksUseCase() } returns flowOf(emptyList())
         every { getReadingProgressesUseCase() } returns flowOf(emptyList())
         every { getBookDailyReadingsUseCase(any()) } returns flowOf(emptyList())
+        every { getBookBookmarksUseCase(any()) } returns flowOf(emptyList())
         coEvery { getReadingProgressByIdUseCase(any()) } returns null
 
         viewModel = createViewModel()
@@ -79,11 +85,27 @@ class HomeViewModelTest {
             getReadingProgressesUseCase,
             getBookDailyReadingsUseCase,
             getReadingProgressByIdUseCase,
+            getBookBookmarksUseCase,
             importBookFromUriUseCase,
             deleteBookUseCase,
             restoreDeletedBookUseCase
         )
     }
+
+    private fun sampleBookmark() = Bookmark(
+        id = 9,
+        bookId = 1,
+        kind = BookmarkKind.POSITION,
+        chapterHref = "chapter.xhtml",
+        quote = "frase",
+        prefix = "",
+        suffix = "",
+        imageSrc = null,
+        color = null,
+        noteText = null,
+        scrollPosition = 0.2f,
+        createdAt = 1L
+    )
 
     @Test
     fun `Success state shows stats and filtered books`() = runTest {
@@ -135,7 +157,48 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `physical books only emit Success with empty shelves not Empty`() = runTest {
+    fun `favourite books include physical copies and stay ordered by title`() = runTest {
+        val books = listOf(
+            Book(
+                id = 1,
+                title = "Paper",
+                author = "A",
+                isPhysical = true,
+                status = BookStatus.READING,
+                isFavourite = true
+            ),
+            Book(
+                id = 2,
+                title = "Epub",
+                author = "B",
+                isPhysical = false,
+                localFilePath = "path",
+                status = BookStatus.PENDING,
+                isFavourite = true
+            ),
+            Book(
+                id = 3,
+                title = "Other",
+                author = "C",
+                isPhysical = false,
+                localFilePath = "path",
+                status = BookStatus.PENDING
+            )
+        )
+        every { getBooksUseCase() } returns flowOf(books)
+
+        viewModel = createViewModel()
+
+        viewModel.uiState.test {
+            val success = awaitItem() as HomeUiState.Success
+            assertThat(success.favouriteBooks.map { it.id }).containsExactly(2, 1).inOrder()
+            assertThat(success.readingBooks.map { it.id }).containsExactly(1)
+            assertThat(success.pendingBooks.map { it.id }).containsExactly(2, 3)
+        }
+    }
+
+    @Test
+    fun `a physical book in progress is available as a featured reading`() = runTest {
         val books = listOf(
             Book(id = 1, title = "Paper", author = "A", isPhysical = true, status = BookStatus.READING)
         )
@@ -148,7 +211,7 @@ class HomeViewModelTest {
             assertThat(state).isInstanceOf(HomeUiState.Success::class.java)
             val success = state as HomeUiState.Success
             assertThat(success.stats.totalBooksCount).isEqualTo(1)
-            assertThat(success.readingBooks).isEmpty()
+            assertThat(success.readingBooks.map { it.id }).containsExactly(1)
             assertThat(success.pendingBooks).isEmpty()
         }
     }
@@ -209,19 +272,22 @@ class HomeViewModelTest {
             readingSpeed = 200
         )
         val readingProgress = ReadingProgress(
-            bookId = 1,
-            totalChapters = 20,
-            lastChapterIndex = 5,
+            bookId = 1, progressUnit = ProgressUnit.DIGITAL,
+            totalValue = 20,
+            currentValue = 5,
             scrollPosition = 0.75f,
             lastReadAt = 100L
         )
+        val bookmark = sampleBookmark()
         val expectedSnapshot = DeletedBookSnapshot(
             book = book,
             dailyReadings = listOf(dailyReading),
-            readingProgress = readingProgress
+            readingProgress = readingProgress,
+            bookmarks = listOf(bookmark)
         )
 
         every { getBookDailyReadingsUseCase(1) } returns flowOf(listOf(dailyReading))
+        every { getBookBookmarksUseCase(1) } returns flowOf(listOf(bookmark))
         coEvery { getReadingProgressByIdUseCase(1) } returns readingProgress
         coEvery { deleteBookUseCase(1) } returns Result.success(Unit)
         coEvery { restoreDeletedBookUseCase(any()) } returns Result.success(Unit)

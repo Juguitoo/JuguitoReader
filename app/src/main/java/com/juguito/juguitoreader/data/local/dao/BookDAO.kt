@@ -27,6 +27,9 @@ interface BookDAO {
     @Update
     suspend fun updateBooks(books: List<BookEntity>)
 
+    @Query("UPDATE books SET is_favourite = :newValue WHERE id = :bookId")
+    suspend fun updateFavourite(bookId: Int, newValue: Boolean)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertBookFolderCrossRefs(crossRefs: List<BookFolderCrossRef>)
 
@@ -55,6 +58,10 @@ interface BookDAO {
     @Transaction
     @Query("SELECT * FROM books")
     fun getAllBooks(): Flow<List<BookWithDetails>>
+
+    @Transaction
+    @Query("SELECT * FROM books WHERE is_favourite = 1")
+    fun getFavourites(): Flow<List<BookWithDetails>>
 
     @Query("DELETE FROM books WHERE id = :bookId")
     suspend fun deleteBookById(bookId: Int)
