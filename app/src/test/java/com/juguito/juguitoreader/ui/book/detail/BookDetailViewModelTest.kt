@@ -16,6 +16,7 @@ import com.juguito.juguitoreader.domain.model.ReadingProgress
 import com.juguito.juguitoreader.domain.model.copy
 import com.juguito.juguitoreader.domain.usecase.book.DeleteBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.GetBookByIdUseCase
+import com.juguito.juguitoreader.domain.usecase.book.GetBooksUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateFavouriteUseCase
 import com.juguito.juguitoreader.domain.usecase.dailyReading.AddManualDailyReadingUseCase
@@ -75,6 +76,7 @@ class BookDetailViewModelTest {
     private val addReadingProgressUseCase = mockk<AddReadingProgressUseCase>()
     private val getFoldersUseCase = mockk<GetFoldersUseCase>()
     private val getGenresUseCase = mockk<GetGenresUseCase>()
+    private val getBooksUseCase = mockk<GetBooksUseCase>()
     private val deleteBookUseCase = mockk<DeleteBookUseCase>()
     private val savedStateHandle = SavedStateHandle(mapOf("bookId" to 1))
 
@@ -95,6 +97,7 @@ class BookDetailViewModelTest {
 
         every { getFoldersUseCase() } returns flowOf(emptyList())
         every { getGenresUseCase() } returns flowOf(emptyList())
+        every { getBooksUseCase() } returns flowOf(emptyList())
         coEvery { getBookDailyReadingsUseCase(any()) } returns flowOf(emptyList())
         coEvery { addManualDailyReadingUseCase(any(), any(), any()) } returns Result.success(Unit)
         coEvery { updateDailyReadingUseCase(any(), any(), any()) } returns Result.success(Unit)
@@ -123,6 +126,7 @@ class BookDetailViewModelTest {
             addReadingProgressUseCase,
             getFoldersUseCase,
             getGenresUseCase,
+            getBooksUseCase,
             deleteBookUseCase,
             savedStateHandle,
         )

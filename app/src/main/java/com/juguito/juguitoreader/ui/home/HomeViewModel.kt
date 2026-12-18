@@ -87,11 +87,9 @@ class HomeViewModel @Inject constructor(
                 val pendingBooks = availableBooks
                     .filter { it.status == BookStatus.PENDING }
                     .sortedByDescending { it.createdAt }
-                    .take(10)
                 val recentBooks = books
                     .filter { it.status == BookStatus.READING && (it.isPhysical || !it.localFilePath.isNullOrBlank()) }
                     .sortedByDescending { progressMap[it.id]?.lastReadAt ?: it.createdAt }
-                    .take(10)
                 val favouriteBooks = books
                     .filter { it.isFavourite }
                     .sortedBy { it.title.lowercase() }

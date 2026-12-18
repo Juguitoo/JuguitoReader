@@ -5,6 +5,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -13,11 +14,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.rounded.Book
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,20 +54,22 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.model.Book
-import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
-import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
+import com.juguito.juguitoreader.domain.usecase.stats.ReadingToday
 import com.juguito.juguitoreader.ui.common.UiText
 import com.juguito.juguitoreader.ui.common.components.EmptyLibraryView
-import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
 import com.juguito.juguitoreader.ui.common.components.ErrorView
+import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
+import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
+import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
 import com.juguito.juguitoreader.ui.home.components.ActiveReadingsSection
 import com.juguito.juguitoreader.ui.home.components.AddOrImportBooksRow
 import com.juguito.juguitoreader.ui.home.components.FavouriteBooksSection
-import com.juguito.juguitoreader.ui.home.components.FeaturedReading
 import com.juguito.juguitoreader.ui.home.components.HomeSectionHeader
 import com.juguito.juguitoreader.ui.home.components.PendingBookRow
+import com.juguito.juguitoreader.ui.stats.components.formatReadingMinutes
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 import kotlinx.coroutines.flow.Flow
 
@@ -81,6 +88,8 @@ fun HomeScreen(
     onViewPending: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
+    val summaryViewModel: HomeSummaryViewModel = hiltViewModel()
+    val summary by summaryViewModel.uiState.collectAsStateWithLifecycle()
     val homeState by viewModel.uiState.collectAsState()
     val isImporting by viewModel.isImporting.collectAsState()
     val pendingUndoBookId by viewModel.pendingUndoBookId.collectAsState()
@@ -88,6 +97,7 @@ fun HomeScreen(
     HomeContent(
         modifier = modifier,
         state = homeState,
+        summary = summary,
         isImporting = isImporting,
         pendingUndoBookId = pendingUndoBookId,
         snackbarMessage = snackbarMessage,
@@ -122,7 +132,8 @@ fun HomeContent(
     onViewFavourites: () -> Unit = {},
     onViewPending: () -> Unit = {},
     onEvent: (HomeEvent) -> Unit,
-    effect: Flow<UiEffect>
+    effect: Flow<UiEffect>,
+    summary: ReadingToday? = null
 ) {
     val context = LocalContext.current
     var bookToDelete by remember { mutableStateOf<Book?>(null) }
@@ -285,8 +296,6 @@ fun HomeContent(
                             subtitle = stringResource(R.string.empty_home_readable_subtitle)
                         )
                     } else {
-                        val featuredBook = state.readingBooks.firstOrNull()
-                        val otherReadingBooks = state.readingBooks.drop(1)
                         val openBook: (Book) -> Unit = { book ->
                             val canRead = !book.isPhysical && !book.localFilePath.isNullOrBlank()
                             if (canRead) onNavigateToReadBook(book.id) else onNavigateToBookDetail(book.id)
@@ -300,23 +309,11 @@ fun HomeContent(
                                 .fillMaxWidth(),
                             contentPadding = PaddingValues(top = 8.dp, bottom = 20.dp)
                         ) {
-                            if (featuredBook != null) {
-                                item(key = "featured", contentType = "featured") {
-                                    FeaturedReading(
-                                        book = featuredBook,
-                                        onOpen = { openBook(featuredBook) },
-                                        onRead = { onNavigateToReadBook(featuredBook.id) },
-                                        onStartTimer = { onNavigateToPhysicalSession(featuredBook.id) },
-                                        onDetails = { onNavigateToBookDetail(featuredBook.id) },
-                                        onDelete = { bookToDelete = featuredBook },
-                                    )
-                                }
-                            }
-
-                            if (otherReadingBooks.isNotEmpty()) {
+                            if (hasReading) {
                                 item(key = "active-reading", contentType = "book-row") {
                                     ActiveReadingsSection(
-                                        books = otherReadingBooks,
+                                        books = state.readingBooks,
+                                        onStartTimer = onNavigateToPhysicalSession,
                                         onOpenBook = openBook,
                                         onReadBook = onNavigateToReadBook,
                                         onBookDetails = onNavigateToBookDetail,
@@ -324,6 +321,24 @@ fun HomeContent(
                                         onViewAll = onViewActiveReadings
                                     )
                                 }
+                            }
+
+                            if (summary != null) {
+                                item(key = "today") { ReadingSummary(summary) }
+                            }
+
+                            item(key = "add-or-import", contentType = "actions") {
+                                AddOrImportBooksRow(
+                                    onAddClick = onNavigateToAddBook,
+                                    onImportClick = {
+                                        if (!isImporting) {
+                                            documentPickerLauncher.launch(
+                                                arrayOf("application/epub+zip")
+                                            )
+                                        }
+                                    },
+                                    importEnabled = !isImporting
+                                )
                             }
 
                             if (hasFavourites) {
@@ -344,20 +359,13 @@ fun HomeContent(
                                     HomeSectionHeader(
                                         title = stringResource(R.string.home_pending_title),
                                         iconImage = Icons.Rounded.Book,
-                                        badge = pluralStringResource(
-                                            R.plurals.pending_to_start,
-                                            state.pendingBooks.size,
-                                            state.pendingBooks.size
-                                        ),
-                                        badgeContentColor = MaterialTheme.colorScheme.secondary,
-                                        badgeOutlined = true,
+                                        count = state.pendingBooks.size,
                                         actionLabel = stringResource(R.string.see_list),
-                                        onAction = onViewPending,
-                                        actionChevron = true
+                                        onAction = onViewPending
                                     )
                                 }
                                 items(
-                                    items = state.pendingBooks,
+                                    items = state.pendingBooks.take(10),
                                     key = { book -> "pending-${book.id}" },
                                     contentType = { "pending" }
                                 ) { book ->
@@ -369,20 +377,6 @@ fun HomeContent(
                                         onDelete = { bookToDelete = book }
                                     )
                                 }
-                            }
-
-                            item(key = "add-or-import", contentType = "actions") {
-                                AddOrImportBooksRow(
-                                    onAddClick = onNavigateToAddBook,
-                                    onImportClick = {
-                                        if (!isImporting) {
-                                            documentPickerLauncher.launch(
-                                                arrayOf("application/epub+zip")
-                                            )
-                                        }
-                                    },
-                                    importEnabled = !isImporting
-                                )
                             }
                         }
                     }
@@ -399,6 +393,38 @@ fun HomeContent(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ReadingSummary(summary: ReadingToday) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        SummaryLabel(
+            Icons.Default.LocalFireDepartment,
+            stringResource(
+                R.string.home_streak,
+                pluralStringResource(R.plurals.streak_days, summary.streak, summary.streak)
+            )
+        )
+        SummaryLabel(
+            Icons.Default.Schedule,
+            stringResource(R.string.home_today, formatReadingMinutes(summary.minutes))
+        )
+    }
+}
+
+@Composable
+private fun SummaryLabel(icon: ImageVector, label: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 

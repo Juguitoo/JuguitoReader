@@ -544,12 +544,13 @@ class ReaderViewModel @Inject constructor(
 
     private fun handleBackRequest(currentState: ReaderUiState.Success) {
         flushProgressPersist()
-        saveCurrentReadingSession(currentState)
+        val pendingSave = saveCurrentReadingSession(currentState)
         resetSession()
         val currentPercentage = currentState.readingProgress.percentage ?: 0
         val sessionDelta = currentPercentage - initialPercentage
 
         viewModelScope.launch {
+            pendingSave?.join()
             val shouldPrompt = settingsRepository.promptStatusChangeFlow.first()
             val autoStart = settingsRepository.autoStartReadingFlow.first()
             if (currentState.book.status == BookStatus.PENDING && sessionDelta >= 15 && !autoStart && shouldPrompt) {
@@ -595,9 +596,9 @@ class ReaderViewModel @Inject constructor(
         lastPersistedProgress = progress
     }
 
-    private fun saveCurrentReadingSession(currentState: ReaderUiState.Success) {
+    private fun saveCurrentReadingSession(currentState: ReaderUiState.Success): Job? {
         val sessionDuration = sessionClock.durationMillis()
-        if (sessionDuration <= 0L || !sessionClock.shouldPersist()) return
+        if (sessionDuration <= 0L || !sessionClock.shouldPersist()) return null
 
         val sessionMinutes = sessionDuration / 60000.0
         val dailyReading = DailyReading(
@@ -608,7 +609,7 @@ class ReaderViewModel @Inject constructor(
             readingSpeed = (currentState.accumulatedReadWords / sessionMinutes).toInt()
         )
         resetSession()
-        viewModelScope.launch {
+        return viewModelScope.launch {
             addDailyReadingUseCase.invoke(dailyReading)
         }
     }

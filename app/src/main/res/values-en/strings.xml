@@ -284,6 +284,8 @@
     <string name="assigned">Assigned</string>
     <string name="available">Available</string>
     <string name="no_folders_message">You don\'t have any folders created yet. Press \'+\' to add one.</string>
+    <string name="folders_empty_message">Organize your books by creating your first folder.</string>
+    <string name="no_file_selected">No file selected</string>
     <string name="new_genre_hint">Write a new genre…</string>
     <string name="suggestions">Suggestions</string>
     <string name="existing_genres">Existing genres</string>
@@ -309,6 +311,15 @@
     <string name="error_folder_exists">A folder named \'%s\' already exists.</string>
     <string name="error_folder_color_empty">Folder color cannot be empty.</string>
     <string name="color_tone">Distinctive color</string>
+    <string name="folder_color_accessibility">%1$s, %2$s</string>
+    <string name="folder_color_red">Red</string>
+    <string name="folder_color_pink">Pink</string>
+    <string name="folder_color_purple">Purple</string>
+    <string name="folder_color_blue">Blue</string>
+    <string name="folder_color_teal">Teal</string>
+    <string name="folder_color_green">Green</string>
+    <string name="folder_color_orange">Orange</string>
+    <string name="folder_color_brown">Brown</string>
     <string name="my_folders">My Folders</string>
     <string name="details">Details</string>
     <string name="home_label">Home</string>
@@ -319,6 +330,7 @@
     <string name="standard">Standard</string>
     <string name="deep">Deep</string>
     <string name="selected_check">Selected</string>
+    <string name="reader_control_value_percent">%1$d percent</string>
     <string name="reader_day">Day</string>
     <string name="reader_sepia">Sepia</string>
     <string name="error_loading_data">Error loading data</string>
@@ -367,6 +379,14 @@
 
 
     <!-- Changelog -->
+    <string-array name="changelog_1_3_1">
+        <item>Save bookmarks, notes, and highlights while you read.</item>
+        <item>Track sessions and progress for physical books, and keep the timer running in the background.</item>
+        <item>Customize the reader footer, quick actions, and font.</item>
+        <item>Organize your next reads and pick one at random with filters.</item>
+        <item>Your streak is celebrated when it grows, and you can enable a midday reminder while it is active.</item>
+        <item>Home, library, book details, registry, and statistics have a clearer, more adaptable layout, including landscape and larger text.</item>
+    </string-array>
     <string-array name="changelog_1_3_0">
         <item>Reading statistics: streak, time, finished books, and a calendar.</item>
         <item>Home shows the book in progress and your favourites.</item>
@@ -429,6 +449,18 @@
     <string name="stats_subtitle">A summary of your reading and your progress this period.</string>
     <string name="stats_previous_period">Previous period</string>
     <string name="stats_next_period">Next period</string>
+    <string name="streak_started">Your streak begins!</string>
+    <string name="streak_growing">Your streak is growing!</string>
+    <string name="streak_tied">You matched your record!</string>
+    <string name="streak_record">New personal best!</string>
+    <plurals name="streak_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="streak_next">Read again tomorrow to keep it going.</string>
+    <string name="streak_today">Read today to keep it going.</string>
+    <string name="streak_today_record">Read today to beat your record.</string>
+    <string name="streak_tomorrow_record">Read tomorrow to beat your record.</string>
     <string name="stats_streak">Current streak</string>
     <string name="stats_record">Record: %1$d</string>
     <string name="stats_time_read">Time read</string>

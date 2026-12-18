@@ -62,6 +62,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -229,8 +232,10 @@ fun ReaderControls(
                             }
                             val icon = if (text) Icons.Default.FormatSize else Icons.Default.LightMode
                             Icon(icon, null, Modifier.size(16.dp))
+                            val sliderValue = if (text) state.textZoom.toFloat() else brightness
+                            val spokenValue = if (text) state.textZoom else (brightness * 100).toInt()
                             Slider(
-                                value = if (text) state.textZoom.toFloat() else brightness,
+                                value = sliderValue,
                                 onValueChange = {
                                     if (text) onEvent(ReaderEvent.OnTextZoomChanged(it.toInt()))
                                     else {
@@ -239,7 +244,18 @@ fun ReaderControls(
                                     }
                                 },
                                 valueRange = if (text) 50f..200f else 0.05f..1f,
-                                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(horizontal = 12.dp)
+                                    .semantics {
+                                        contentDescription = context.getString(
+                                            if (text) R.string.font_size else R.string.brightness
+                                        )
+                                        stateDescription = context.getString(
+                                            R.string.reader_control_value_percent,
+                                            spokenValue
+                                        )
+                                    },
                                 thumb = { Box(Modifier.size(16.dp).background(chrome, CircleShape)) },
                                 track = { positions ->
                                     SliderDefaults.Track(sliderState = positions, modifier = Modifier.height(3.dp),

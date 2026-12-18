@@ -24,6 +24,7 @@ class SettingsRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : SettingsRepository {
     private companion object {
+        val STREAK_REMINDER = booleanPreferencesKey("streak_reminder")
         val TEXT_ZOOM = intPreferencesKey("text_zoom")
         val READER_LAYOUT = stringPreferencesKey("reader_layout")
         val READER_FONT = stringPreferencesKey("reader_font")
@@ -38,6 +39,12 @@ class SettingsRepositoryImpl @Inject constructor(
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val READER_GUIDE_COMPLETED = booleanPreferencesKey("reader_guide_completed")
         val LIBRARY_LAYOUT_MODE = intPreferencesKey("library_layout_mode")
+    }
+
+    override val streakReminderFlow = context.dataStore.data.map { it[STREAK_REMINDER] ?: false }
+
+    override suspend fun saveStreakReminder(enabled: Boolean) {
+        context.dataStore.edit { it[STREAK_REMINDER] = enabled }
     }
 
     override val textZoomFlow: Flow<Int> = context.dataStore.data.map { it[TEXT_ZOOM] ?: 100 }

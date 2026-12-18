@@ -4,10 +4,13 @@ import androidx.compose.ui.graphics.Color
 
 // Paleta "Juguito". Neutros cálidos: el crema de fondo y una arena para surfaceVariant.
 val JuguitoPrimary = Color(0xFFFF7F50) // Coral vibrante
-val JuguitoOnPrimary = Color(0xFF4A1C00)
+val JuguitoAccentText = Color(0xFFAD4018)
+val JuguitoOnPrimary = Color.White
+val JuguitoOnPrimaryFixed = Color(0xFF4A1C00)
 val JuguitoPrimaryContainer = Color(0xFFFFDAB9) // Melocotón suave
 val JuguitoOnPrimaryContainer = Color(0xFF8B3A00)
 val JuguitoSecondary = Color(0xFFFFB347) // Naranja pastel
+val JuguitoOnSecondary = Color.White
 val JuguitoSecondaryContainer = Color(0xFFFFE3A6)
 val JuguitoOnSecondaryContainer = Color(0xFF4A2C00)
 val JuguitoTertiary = Color(0xFF1F6F6C) // Verde azulado, el tercer acento de Oscuro en claro
@@ -30,6 +33,7 @@ val JuguitoInverseSurface = Color(0xFF2C241C)
 
 // Paleta "Pastel"
 val PastelPink = Color(0xFFF48FB1) // Rosa pastel
+val PastelAccentText = Color(0xFF99345F)
 val PastelOnPrimary = Color(0xFF4A2434)
 val PastelPinkContainer = Color(0xFFFCE4EC)
 val PastelPurple = Color(0xFFCE93D8) // Morado/Lavanda
@@ -100,14 +104,14 @@ val DarkOutline = Color(0xFFA58B83)
 val DarkOutlineVariant = Color(0xFF57423B)
 val DarkSurfaceTint = Color(0xFFF0A48D)
 val DarkPrimary = Color(0xFFF0A48D)
-val DarkOnPrimary = Color(0xFF512317)
+val DarkOnPrimary = Color.White
 val DarkPrimaryContainer = Color(0xFF704438)
 val DarkOnPrimaryContainer = Color(0xFFFFDAD0)
 val DarkInversePrimary = Color(0xFFA23F1A)
 val DarkSecondary = Color(0xFFFFB95F)
-val DarkOnSecondary = Color(0xFF472A00)
+val DarkOnSecondary = Color.White
 val DarkSecondaryContainer = Color(0xFFEE9800)
-val DarkOnSecondaryContainer = Color(0xFF5B3800)
+val DarkOnSecondaryContainer = Color.White
 val DarkTertiary = Color(0xFF61D7E0)
 val DarkOnTertiary = Color(0xFF00373A)
 val DarkTertiaryContainer = Color(0xFF0AA0A8)

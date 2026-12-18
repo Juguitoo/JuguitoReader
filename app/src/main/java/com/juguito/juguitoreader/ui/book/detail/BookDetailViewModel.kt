@@ -15,6 +15,7 @@ import com.juguito.juguitoreader.domain.model.ReadingProgress
 import com.juguito.juguitoreader.domain.model.copy
 import com.juguito.juguitoreader.domain.usecase.book.DeleteBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.GetBookByIdUseCase
+import com.juguito.juguitoreader.domain.usecase.book.GetBooksUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.UpdateFavouriteUseCase
 import com.juguito.juguitoreader.domain.usecase.dailyReading.AddManualDailyReadingUseCase
@@ -63,6 +64,7 @@ class BookDetailViewModel @Inject constructor(
     private val addReadingProgressUseCase: AddReadingProgressUseCase,
     private val getFoldersUseCase: GetFoldersUseCase,
     private val getGenresUseCase: GetGenresUseCase,
+    private val getBooksUseCase: GetBooksUseCase,
     private val deleteBookUseCase: DeleteBookUseCase,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -103,6 +105,23 @@ class BookDetailViewModel @Inject constructor(
                 .collect { genres ->
                     availableGenres = genres
                     updateSuccessState { it.copy(availableGenres = genres) }
+                }
+        }
+        viewModelScope.launch {
+            getBooksUseCase()
+                .catch { error -> _effect.send(ShowSnackbar(error.asUiText())) }
+                .collect { books ->
+                    updateSuccessState { state ->
+                        state.copy(
+                            availableSeries = books
+                                .asSequence()
+                                .filterNot { it.id == bookId }
+                                .mapNotNull { it.series?.trim()?.takeIf(String::isNotEmpty) }
+                                .distinct()
+                                .sorted()
+                                .toList()
+                        )
+                    }
                 }
         }
     }

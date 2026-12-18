@@ -4,10 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -140,16 +143,16 @@ internal fun FinishSessionSheet(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (canChooseUnit) {
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            itemVerticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 stringResource(R.string.progress_unit_label),
                                 style = MaterialTheme.typography.titleSmall
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 FilterChip(
                                     selected = pages,
                                     onClick = { unit = ProgressUnit.PAGES },
@@ -183,22 +186,20 @@ internal fun FinishSessionSheet(
                             )
                         }
                     }
+                    val currentLabel = stringResource(if (pages) R.string.session_page else R.string.session_chapter)
+                    Text(currentLabel, style = MaterialTheme.typography.bodyMedium)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            stringResource(if (pages) R.string.session_page else R.string.session_chapter),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
                         SessionProgressField(
                             text = currentText,
                             onEdit = { currentText = it },
-                            label = stringResource(if (pages) R.string.session_page else R.string.session_chapter),
+                            label = currentLabel,
                             enabled = !state.saving,
                             isError = invalid,
-                            modifier = Modifier.width(76.dp)
+                            modifier = Modifier.weight(1f)
                         )
                         if (previousTotal != null) {
                             Text("/ $previousTotal", style = MaterialTheme.typography.bodyMedium)
@@ -212,7 +213,7 @@ internal fun FinishSessionSheet(
                                 ),
                                 enabled = !state.saving,
                                 isError = invalid,
-                                modifier = Modifier.width(84.dp)
+                                modifier = Modifier.weight(1f)
                             )
                         }
                     }
@@ -269,8 +270,12 @@ private fun ReadingSessionSheet(
         contentColor = MaterialTheme.colorScheme.onBackground,
         tonalElevation = 0.dp
     ) {
+        val scrollSheet = LocalConfiguration.current.screenHeightDp < 600 ||
+            LocalDensity.current.fontScale > 1.25f
+        val scroll = rememberScrollState()
         Column(
-            modifier = Modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.padding(horizontal = 24.dp)
+                .then(if (scrollSheet) Modifier.verticalScroll(scroll) else Modifier),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
@@ -288,7 +293,7 @@ private fun ReadingSessionSheet(
                 }
             }
             Column(
-                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                modifier = if (scrollSheet) Modifier else Modifier.weight(1f, fill = false).verticalScroll(scroll)
             ) {
                 content()
             }
@@ -322,6 +327,7 @@ private fun SessionProgressField(
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier
+            .heightIn(min = 48.dp)
             .background(colors.surface, shape)
             .border(1.dp, if (isError) colors.error else colors.outlineVariant, shape)
             .semantics { contentDescription = label }

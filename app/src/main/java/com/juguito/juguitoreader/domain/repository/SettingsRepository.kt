@@ -4,6 +4,9 @@ import com.juguito.juguitoreader.domain.model.ReaderLayout
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
+    val streakReminderFlow: Flow<Boolean>
+    suspend fun saveStreakReminder(enabled: Boolean)
+
     val textZoomFlow: Flow<Int>
     val readerFontFlow: Flow<String>
     val readerLayoutFlow: Flow<ReaderLayout>

@@ -33,7 +33,7 @@ Organizada por feature:
 
 | Paquete | Responsabilidad |
 |---------|-----------------|
-| `ui/home` | Dashboard, importación rápida, libros recientes |
+| `ui/home` | Lectura destacada, carrusel de lecturas activas, favoritos, pendientes e importación rápida. `HomeSummaryViewModel` observa la racha y el tiempo de hoy mediante `ObserveReadingTodayUseCase` de forma independiente de la carga de libros. |
 | `ui/library` | Biblioteca con filtros y carpetas |
 | `ui/tbr` | Lista «Quiero leer» con edición, búsqueda y sorteo independiente con filtros de género y saga |
 | `ui/registry` | Edición masiva de metadatos |
@@ -134,11 +134,17 @@ AddBookScreen → AddBookUseCase(isPhysical = true, localFilePath = null)
 
 Aparece en Registro y Biblioteca. Inicio incluye los físicos en curso y ofrece el cronómetro en el libro físico destacado. La ficha de cualquier libro físico también abre el cronómetro. `AddPhysicalReadingSessionUseCase` acumula el tiempo diario y guarda el progreso opcional en una transacción de Room. El historial de lectura compartido entre ficha y lector permite añadir tiempo en una fecha, corregir el total del día o borrar la fila. La suma manual conserva las métricas digitales existentes y la edición cambia solo el tiempo.
 
+Al guardar una sesión, `DailyReadingRepositoryImpl` comprueba en la transacción si la fecha aporta el primer tiempo positivo entre todos los libros. Tras confirmarse, publica `ReadingDayAdded` con las fechas de lectura. `ObserveStreakGrowthUseCase` compara la racha antes y después con las funciones de Estadísticas. `StreakViewModel` conserva la celebración pendiente en memoria al cambiar de pantalla y `JuguitoApp` muestra el diálogo.
+
 La UI de Add/Detail oculta el selector de EPUB si `isPhysical`. Al guardar un físico se fuerza `localFilePath = null` y se borra el fichero previo (si lo había). Biblioteca abre la ficha de los digitales que todavía no tienen un EPUB (UX-003).
 
 Con las notificaciones habilitadas, `ReadingTimerNotifications` guarda una copia temporal del cronómetro al salir de la app y publica un aviso con el cronómetro del sistema si está en marcha. El tiempo se calcula con `elapsedRealtime`. En un arranque en frío, `MainActivity` pasa a `JuguitoApp` el libro pendiente para reabrir la sesión. La copia temporal vive en preferencias privadas, fuera del backup, y solo es válida durante el mismo arranque del dispositivo. El historial se escribe al confirmar el guardado.
 
 En Android 13 y posteriores, `JuguitoApp` solicita el permiso de notificaciones al terminar o saltar la bienvenida. Si las notificaciones siguen desactivadas, la pantalla de lectura física ofrece activarlas manualmente.
+
+El aviso de racha de TAR-77 comparte ese permiso y usa el canal independiente `reading_streak`. La preferencia `streak_reminder` de DataStore empieza desactivada y queda fuera del backup. `StreakReminders` observa la preferencia y, al activarse, las sesiones de Room. Recalcula la alarma al arrancar, al volver a primer plano y al recibir cambios de fecha, hora, zona, reinicio o actualización. Si hoy se ha leído, el siguiente aviso posible es mañana a las 12:00 locales.
+
+`AlarmManager.setWindow` apunta al mediodía con una ventana de 15 minutos, sin permisos de alarma exacta. Solo la alarma puede publicar. `StreakReminderReceiver` delega una nueva lectura de Room y DataStore, comprueba la racha con `currentStreak` y exige que no exista ninguna fila de hoy. Se descartan alarmas de otro mediodía o entregadas desde las 13:00. El último día notificado se conserva en preferencias privadas para evitar duplicados. El aviso caduca a medianoche y se retira al registrar una lectura o desactivar el ajuste.
 
 ### Backup local (TAR-59)
 

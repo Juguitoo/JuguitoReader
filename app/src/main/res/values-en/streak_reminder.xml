@@ -1,0 +1,10 @@
+<resources>
+    <string name="streak_reminder_title">Reading streak reminder</string>
+    <string name="streak_reminder_description">Around noon, remind me if I have an active streak and haven’t logged a session today.</string>
+    <string name="streak_reminder_settings">Open notification settings</string>
+    <string name="streak_reminder_blocked">Android has blocked these reminders.</string>
+    <plurals name="streak_reminder_message">
+        <item quantity="one">You read yesterday. Read today to keep your streak going.</item>
+        <item quantity="other">You’ve read for %d days in a row. Keep it going today!</item>
+    </plurals>
+</resources>

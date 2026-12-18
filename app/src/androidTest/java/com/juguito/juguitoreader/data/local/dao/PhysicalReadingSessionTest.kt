@@ -16,6 +16,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -87,5 +89,32 @@ class PhysicalReadingSessionTest {
         assertThat(repository.getDailyReadingByIdAndDate(1, date.toString())?.timeSpentMillis).isEqualTo(10_000)
         assertThat(addSession(1, date, 15_000, null).isSuccess).isTrue()
         assertThat(repository.getDailyReadingByIdAndDate(1, date.toString())?.timeSpentMillis).isEqualTo(25_000)
+    }
+
+    @Test
+    fun concurrentPhysicalManualAndDigitalSessionsOnlyCountTheDayOnce() = runBlocking {
+        database.bookDAO.insertBook(
+            BookEntity(id = 2, title = "EPUB", author = "Author", isPhysical = false, createdAt = 0L)
+        )
+        val session = DailyReading(2, date.toString(), 10_000, 20f, 100)
+        listOf(
+            async { repository.addManualDailyReading(session) },
+            async { repository.addReaderSession(session) },
+            async { addSession(1, date, 10_000, null).getOrThrow() }
+        ).awaitAll()
+        val added = withTimeout(2000L) { repository.readingDaysAdded.first() }
+        assertThat(added.dates).containsExactly(date.toString())
+        assertThat(withTimeoutOrNull(150L) { repository.readingDaysAdded.first() }).isNull()
+    }
+
+    @Test
+    fun progressOnlyAndRolledBackWritesDoNotPublishReadingDays() = runBlocking {
+        val pages = ReadingProgress(1, ProgressUnit.PAGES, 100, 40, 0f, 100L)
+        val chapters = ReadingProgress(1, ProgressUnit.CHAPTERS, 10, 4, 0f, 200L)
+        addSession(1, date, 0, pages).getOrThrow()
+        assertThat(addSession(1, date, 10_000, chapters).isFailure).isTrue()
+        assertThat(withTimeoutOrNull(150L) { repository.readingDaysAdded.first() }).isNull()
+        addSession(1, date, 10_000, null).getOrThrow()
+        assertThat(withTimeout(2000L) { repository.readingDaysAdded.first() }.date).isEqualTo(date.toString())
     }
 }

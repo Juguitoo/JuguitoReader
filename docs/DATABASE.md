@@ -54,6 +54,8 @@ tbr_entries                     [independiente]
 
 `daily_reading` guarda una fila por libro y fecha. La duración es `Long` en Kotlin (`INTEGER` en SQLite). El cronómetro físico y el registro manual acumulan tiempo sin borrar el porcentaje ni la velocidad. Si se registra progreso físico al finalizar el cronómetro, la actualización de `reading_progress` se confirma en la misma transacción.
 
+La racha se calcula sobre las fechas distintas con tiempo positivo en cualquier libro. El alta de una sesión comprueba dentro de su transacción si la fecha ya contaba. La celebración de TAR-70 se publica al confirmar el guardado y no requiere campos nuevos.
+
 El tiempo total (`time_spent_millis`) cuenta para las estadísticas y las rachas. Solo el tiempo con velocidad positiva medida por el lector (`measured_millis`) pondera la velocidad media y la estimación de tiempo restante. El lector acumula ambos en una transacción. Corregir el total manualmente conserva la muestra medida, incluso si el total corregido es menor. Al migrar desde v15, las filas con velocidad positiva usan su duración previa como muestra porque se desconoce qué parte se añadió a mano. Las demás parten de cero.
 
 ## Type converters

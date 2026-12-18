@@ -93,7 +93,7 @@ private fun dailyReadingsInPeriod(
     return dailyReadings.filter { LocalDate.parse(it.date) in periodRange }
 }
 
-private fun currentStreak(days: Set<LocalDate>, today: LocalDate): Int {
+internal fun currentStreak(days: Set<LocalDate>, today: LocalDate): Int {
     var cursor = if (today in days) today else today.minusDays(1)
     if (cursor !in days) return 0
     var streak = 0
@@ -104,7 +104,7 @@ private fun currentStreak(days: Set<LocalDate>, today: LocalDate): Int {
     return streak
 }
 
-private fun bestCurrentStreak(days: Set<LocalDate>): Int {
+internal fun bestCurrentStreak(days: Set<LocalDate>): Int {
     if (days.isEmpty()) return 0
     val sorted = days.sorted()
     var best = 1

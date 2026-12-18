@@ -2,7 +2,7 @@ package com.juguito.juguitoreader.ui.stats
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,11 +10,15 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.layout.Row
+import com.juguito.juguitoreader.ui.common.components.wideWindow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
@@ -27,11 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.juguito.juguitoreader.R
-import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.common.components.ErrorView
+import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.stats.components.FinishedBooksRow
 import com.juguito.juguitoreader.ui.stats.components.StatsHeatmap
 import com.juguito.juguitoreader.ui.stats.components.StatsInsights
@@ -125,34 +128,21 @@ fun StatsContent(
 }
 
 @Composable
+private fun StatsSectionDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = 6.dp),
+        color = MaterialTheme.colorScheme.outlineVariant
+    )
+}
+
+@Composable
 private fun StatsSuccess(
     state: StatsUiState.Success,
     onEvent: (StatsEvent) -> Unit,
     onNavigateToBookDetail: (Int) -> Unit,
     onViewFinishedBooks: () -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier
-            .widthIn(max = 640.dp)
-            .fillMaxWidth(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = stringResource(R.string.stats_kicker).uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    letterSpacing = 1.sp,
-                )
-                Text(
-                    text = stringResource(R.string.stats_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+    val summary: LazyListScope.() -> Unit = {
         item {
             StatsPeriodSelector(
                 selected = state.selectedPeriod,
@@ -169,6 +159,8 @@ private fun StatsSuccess(
             )
         }
         item { StatsMetricGrid(stats = state.stats) }
+    }
+    val details: LazyListScope.() -> Unit = {
         item {
             StatsMinutesChart(
                 period = state.selectedPeriod,
@@ -176,6 +168,7 @@ private fun StatsSuccess(
                 totalMinutes = state.stats.readingTimeComparison.currentMinutes,
             )
         }
+        item { StatsSectionDivider() }
         item {
             StatsHeatmap(
                 month = state.heatmapMonth,
@@ -205,4 +198,28 @@ private fun StatsSuccess(
             }
         }
     }
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        if (wideWindow() && maxWidth >= 700.dp) {
+            Row(Modifier.fillMaxSize()) {
+                StatsList(Modifier.weight(0.46f), summary)
+                StatsList(Modifier.weight(0.54f), details)
+            }
+        } else {
+            StatsList(Modifier.widthIn(max = 640.dp)) {
+                summary()
+                item { StatsSectionDivider() }
+                details()
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatsList(modifier: Modifier, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        content = content
+    )
 }

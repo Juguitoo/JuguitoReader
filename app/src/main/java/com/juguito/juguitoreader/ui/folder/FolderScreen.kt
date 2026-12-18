@@ -193,7 +193,7 @@ fun FolderScreen(
                 if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         strokeWidth = 2.5.dp
                     )
                 } else {

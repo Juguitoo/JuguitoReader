@@ -16,7 +16,7 @@ internal val JuguitoColorScheme = lightColorScheme(
     onPrimaryContainer = JuguitoOnPrimaryContainer,
     inversePrimary = JuguitoPrimary,
     secondary = JuguitoSecondary,
-    onSecondary = JuguitoOnBackground,
+    onSecondary = JuguitoOnSecondary,
     secondaryContainer = JuguitoSecondaryContainer,
     onSecondaryContainer = JuguitoOnSecondaryContainer,
     tertiary = JuguitoTertiary,
@@ -47,7 +47,7 @@ internal val JuguitoColorScheme = lightColorScheme(
     surfaceContainerHighest = JuguitoSurfaceContainerHighest,
     primaryFixed = JuguitoPrimaryContainer,
     primaryFixedDim = JuguitoPrimary,
-    onPrimaryFixed = JuguitoOnPrimary,
+    onPrimaryFixed = JuguitoOnPrimaryFixed,
     onPrimaryFixedVariant = JuguitoOnPrimaryContainer,
     secondaryFixed = JuguitoSecondaryContainer,
     secondaryFixedDim = JuguitoSecondary,
@@ -230,6 +230,14 @@ fun JuguitoReaderTheme(
         typography = Typography,
         content = content
     )
+}
+
+/** Foreground accent for text and icons on the app background, independent of button fills. */
+@Composable
+fun accentOnSurface(): Color = when (MaterialTheme.colorScheme.background) {
+    JuguitoBackground -> JuguitoAccentText
+    PastelBackground -> PastelAccentText
+    else -> MaterialTheme.colorScheme.primary
 }
 
 @Composable

@@ -4,10 +4,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,7 +28,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.juguito.juguitoreader.R
@@ -53,7 +49,6 @@ fun PendingBookRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(IntrinsicSize.Min)
                 .combinedClickable(
                     onClick = onOpen,
                     onLongClick = { showMenu = true },
@@ -66,9 +61,8 @@ fun PendingBookRow(
             Box(
                 modifier = Modifier
                     .width(60.dp)
-                    .fillMaxHeight()
+                    .height(90.dp)
             ) {
-                Spacer(modifier = Modifier.height(90.dp))
                 BookCover(
                     coverUrl = book.coverUrl,
                     modifier = Modifier.matchParentSize(),
@@ -78,7 +72,6 @@ fun PendingBookRow(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight()
                     .padding(horizontal = 12.dp)
                     .padding(bottom = 12.dp),
                 verticalArrangement = Arrangement.SpaceBetween
@@ -86,48 +79,39 @@ fun PendingBookRow(
                 Row(
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Text(
                             text = book.title,
-                            style = homeSerif(size = 14.sp, lineHeight = 18.sp),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            style = homeSerif(size = 17.sp, lineHeight = 22.sp),
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = book.author,
                             modifier = Modifier.padding(top = 2.dp),
-                            style = homeSans(size = 12.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            style = homeSans(size = 14.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        Box {
-                            IconButton(
-                                onClick = { showMenu = true },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.MoreVert,
-                                    contentDescription = stringResource(R.string.options),
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            BookHomeActionsMenu(
-                                expanded = showMenu,
-                                book = book,
-                                onDismiss = { showMenu = false },
-                                onRead = onRead,
-                                onDetails = onDetails,
-                                onDelete = onDelete
+                    Box {
+                        IconButton(
+                            onClick = { showMenu = true },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.options),
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        BookHomeActionsMenu(
+                            expanded = showMenu,
+                            book = book,
+                            onDismiss = { showMenu = false },
+                            onRead = onRead,
+                            onDetails = onDetails,
+                            onDelete = onDelete
+                        )
                     }
                 }
                 PendingGenreLine(
@@ -154,9 +138,7 @@ private fun PendingGenreLine(
     Text(
         text = genres.joinToString(" · "),
         modifier = modifier,
-        style = homeSans(size = 12.sp).copy(fontStyle = FontStyle.Italic),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
+        style = homeSans(size = 14.sp).copy(fontStyle = FontStyle.Italic),
+        color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }

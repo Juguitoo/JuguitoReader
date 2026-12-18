@@ -10,21 +10,6 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
 
 ### v1.3.1
 
-- [ ] UX-029 Repaso visual de texto e iconos blancos sobre naranja
-  - version: v1.3.1
-  - tipo: enhance
-  - ref: tasks/UX-029.md
-
-- [ ] TAR-70 Diálogo de rachas con animación currada
-  - version: v1.3.1
-  - tipo: feat
-  - ref: tasks/TAR-70.md
-
-- [ ] TAR-77 Aviso de racha a mitad del día
-  - version: v1.3.1
-  - tipo: feat
-  - ref: tasks/TAR-77.md
-
 ### v1.4.0
 
 - [ ] TAR-31 Compatibilidad básica EPUB3

@@ -38,6 +38,12 @@ interface DailyReadingDAO {
     """)
     suspend fun addElapsedTime(bookId: Int, date: String, elapsedMillis: Long)
 
+    @Query("SELECT EXISTS(SELECT 1 FROM daily_reading WHERE date = :date AND time_spent_millis > 0)")
+    suspend fun hasReadingOn(date: String): Boolean
+
+    @Query("SELECT DISTINCT date FROM daily_reading WHERE time_spent_millis > 0")
+    suspend fun readingDates(): List<String>
+
     @Query("SELECT * FROM daily_reading WHERE book_id = :bookId")
     fun getAllBookDailyReadings(bookId: Int): Flow<List<DailyReadingEntity>>
 

@@ -1,13 +1,16 @@
 package com.juguito.juguitoreader.ui.common.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
@@ -30,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.juguito.juguitoreader.R
@@ -58,14 +62,15 @@ fun BookFilterSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                itemVerticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     stringResource(R.string.filter_books),
@@ -90,14 +95,16 @@ fun BookFilterSheet(
                     val isChecked = currentCriteria.statuses.contains(status)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable {
-                            val newStatuses = if (isChecked) {
-                                currentCriteria.statuses - status
-                            } else {
-                                currentCriteria.statuses + status
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .toggleable(value = isChecked, role = Role.Checkbox) { checked ->
+                                val newStatuses = if (checked) {
+                                    currentCriteria.statuses + status
+                                } else {
+                                    currentCriteria.statuses - status
+                                }
+                                onCriteriaChanged(currentCriteria.copy(statuses = newStatuses))
                             }
-                            onCriteriaChanged(currentCriteria.copy(statuses = newStatuses))
-                        }
                     ) {
                         Checkbox(
                             checked = isChecked,

@@ -2,7 +2,6 @@ package com.juguito.juguitoreader.ui.stats.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,22 +10,28 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -39,7 +44,6 @@ import com.juguito.juguitoreader.domain.enums.StatsPeriod
 import com.juguito.juguitoreader.domain.model.ReadingStatsBucket
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 import java.util.Locale
-import androidx.compose.ui.platform.LocalLocale
 
 private val ChartPlotHeight = 140.dp
 
@@ -52,88 +56,57 @@ internal fun StatsMinutesChart(
     val summed = if (buckets.isNotEmpty()) buckets.sumOf { it.minutes } else totalMinutes
     val hasReading = buckets.any { it.minutes > 0 }
     val peakIndex = peakBucketIndex(buckets)
-    var selectedIndex by remember(buckets) { mutableIntStateOf(peakIndex ?: -1) }
+    var selectedIndex by rememberSaveable(period, buckets) { mutableIntStateOf(peakIndex ?: -1) }
     val selected = buckets.getOrNull(selectedIndex)
 
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = statsCardBorder(),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.stats_chart_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontFamily = LoraFontFamily,
-                    )
-                    Text(
-                        text = paceLabel(period, buckets, summed),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                ) {
-                    Text(
-                        text = stringResource(R.string.stats_chart_total, formatReadingMinutes(summed)),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                    )
-                }
-            }
-            if (selected != null && hasReading) {
-                val locale = LocalLocale.current.platformLocale
-                val isPeak = selectedIndex == peakIndex
-                Text(
-                    text = stringResource(
-                        R.string.stats_bar_value,
-                        bucketReadout(period, selected.start, locale),
-                        formatReadingMinutes(selected.minutes),
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isPeak) {
-                        MaterialTheme.colorScheme.secondary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
-            when {
-                buckets.isEmpty() && summed > 0 -> Text(
-                    text = stringResource(R.string.stats_chart_no_breakdown),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
-                !hasReading -> Text(
-                    text = stringResource(R.string.stats_chart_empty),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
-                else -> MinutesBars(
-                    period = period,
-                    buckets = buckets,
-                    selectedIndex = selectedIndex,
-                    peakIndex = peakIndex,
-                    onSelect = { selectedIndex = it },
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-            }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.stats_chart_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontFamily = LoraFontFamily,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = paceLabel(period, buckets, summed),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+        if (selected != null && hasReading) {
+            val locale = LocalLocale.current.platformLocale
+            Text(
+                text = stringResource(
+                    R.string.stats_bar_value,
+                    bucketReadout(period, selected.start, locale),
+                    formatReadingMinutes(selected.minutes),
+                ),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 20.dp),
+            )
+        }
+        when {
+            buckets.isEmpty() && summed > 0 -> Text(
+                text = stringResource(R.string.stats_chart_no_breakdown),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp),
+            )
+            !hasReading -> Text(
+                text = stringResource(R.string.stats_chart_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp),
+            )
+            else -> MinutesBars(
+                period = period,
+                buckets = buckets,
+                selectedIndex = selectedIndex,
+                peakIndex = peakIndex,
+                onSelect = { selectedIndex = it },
+                modifier = Modifier.padding(top = 20.dp),
+            )
         }
     }
 }
@@ -182,27 +155,28 @@ private fun MinutesBars(
                     .fillMaxWidth()
                     .height(ChartPlotHeight),
             )
-            if (period == StatsPeriod.WEEK) {
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    buckets.forEachIndexed { index, bucket ->
-                        ReadingBar(
-                            period = period,
-                            bucket = bucket,
-                            fraction = bucket.minutes / axisMax.toFloat(),
-                            locale = locale,
-                            isSelected = index == selectedIndex,
-                            isPeak = index == peakIndex,
-                            onClick = { onSelect(index) },
-                            modifier = Modifier.weight(1f),
-                        )
+            key(period, buckets) {
+                val list = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex.coerceAtLeast(0))
+                val currentSelection by rememberUpdatedState(selectedIndex)
+                val select by rememberUpdatedState(onSelect)
+                // Keep the readout tied to a visible bar when a swipe takes the selection off screen.
+                LaunchedEffect(list) {
+                    snapshotFlow { list.isScrollInProgress }.collect { moving ->
+                        if (!moving) {
+                            val layout = list.layoutInfo
+                            val visible = layout.visibleItemsInfo.filter {
+                                it.offset >= layout.viewportStartOffset &&
+                                    it.offset + it.size <= layout.viewportEndOffset
+                            }
+                            if (visible.isNotEmpty() && visible.none { it.index == currentSelection }) {
+                                select(visible.minBy { kotlin.math.abs(it.index - currentSelection) }.index)
+                            }
+                        }
                     }
                 }
-            } else {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    buckets.forEachIndexed { index, bucket ->
+                val wideLabels = LocalDensity.current.fontScale > 1.3f && period == StatsPeriod.YEAR
+                LazyRow(state = list, modifier = Modifier.fillMaxWidth()) {
+                    itemsIndexed(buckets, key = { _, bucket -> bucket.start.toEpochDay() }) { index, bucket ->
                         ReadingBar(
                             period = period,
                             bucket = bucket,
@@ -211,7 +185,7 @@ private fun MinutesBars(
                             isSelected = index == selectedIndex,
                             isPeak = index == peakIndex,
                             onClick = { onSelect(index) },
-                            modifier = Modifier.width(if (period == StatsPeriod.MONTH) 32.dp else 40.dp),
+                            modifier = Modifier.width(if (wideLabels) 80.dp else 48.dp)
                         )
                     }
                 }
@@ -246,7 +220,7 @@ private fun ScaleLabel(minutes: Int) {
 
 @Composable
 private fun ChartGuides(modifier: Modifier = Modifier) {
-    val line = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+    val line = MaterialTheme.colorScheme.outlineVariant
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.SpaceBetween,
@@ -281,11 +255,8 @@ private fun ReadingBar(
         duration,
     )
     val barColor = barColor(minutes = bucket.minutes, isPeak = isPeak, isSelected = isSelected)
-    val labelColor = when {
-        isPeak -> MaterialTheme.colorScheme.secondary
-        isSelected -> MaterialTheme.colorScheme.onSurface
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val labelColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant
     val barHeight = with(LocalDensity.current) {
         val plotPx = ChartPlotHeight.toPx()
         (plotPx * fraction.coerceIn(0f, 1f))
@@ -323,7 +294,9 @@ private fun ReadingBar(
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (isPeak || isSelected) FontWeight.Bold else FontWeight.Medium,
             color = labelColor,
-            modifier = Modifier.padding(top = 6.dp),
+            modifier = Modifier.padding(top = 6.dp)
+                .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, RoundedCornerShape(6.dp))
+                .padding(horizontal = 4.dp, vertical = 2.dp),
             maxLines = 1,
         )
     }
@@ -333,8 +306,8 @@ private fun ReadingBar(
 private fun barColor(minutes: Int, isPeak: Boolean, isSelected: Boolean): Color {
     return when {
         minutes == 0 -> MaterialTheme.colorScheme.surfaceVariant
-        isPeak -> MaterialTheme.colorScheme.secondary
         isSelected -> MaterialTheme.colorScheme.primary
+        isPeak -> MaterialTheme.colorScheme.secondary
         else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.62f)
     }
 }

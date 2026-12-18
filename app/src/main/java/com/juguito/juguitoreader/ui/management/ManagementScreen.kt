@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -273,11 +274,25 @@ fun ManagementContent(
             }
 
             when (state.selectedTab) {
-                0 -> FolderList(
-                    folders = filteredFolders,
-                    onEdit = { onNavigateToEditFolder(it.id) },
-                    onDelete = { folderToDelete = it }
-                )
+                0 -> when {
+                    state.folders.isEmpty() -> FolderManagementEmptyState(
+                        onCreateFolder = onNavigateToAddFolder
+                    )
+                    filteredFolders.isEmpty() -> Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.no_search_results),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    else -> FolderList(
+                        folders = filteredFolders,
+                        onEdit = { onNavigateToEditFolder(it.id) },
+                        onDelete = { folderToDelete = it }
+                    )
+                }
                 1 -> GenreList(
                     genres = filteredGenres,
                     genreToEditId = state.genreToEdit?.id,
@@ -288,6 +303,36 @@ fun ManagementContent(
                     onEdit = { onEvent(ManagementEvent.OnEditGenreClick(it)) },
                     onDelete = { genreToDelete = it }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FolderManagementEmptyState(onCreateFolder: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Folder,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(40.dp)
+            )
+            Text(
+                text = stringResource(R.string.folders_empty_message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(onClick = onCreateFolder) {
+                Text(stringResource(R.string.create_folder))
             }
         }
     }

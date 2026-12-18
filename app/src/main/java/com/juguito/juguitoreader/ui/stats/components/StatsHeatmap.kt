@@ -6,10 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -24,13 +25,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,7 +52,6 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
-import androidx.compose.ui.platform.LocalLocale
 
 @Composable
 internal fun StatsHeatmap(
@@ -69,28 +70,28 @@ internal fun StatsHeatmap(
     }
     val peak = days.maxOf { it.second }
     val leadingBlanks = month.atDay(1).dayOfWeek.value - DayOfWeek.MONDAY.value
-    var selected by remember(month, weights) { mutableStateOf<LocalDate?>(null) }
+    var selected by rememberSaveable(month, weights) { mutableStateOf<LocalDate?>(null) }
     val selectedMinutes = selected?.let { date -> days.firstOrNull { it.first == date }?.second }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = statsCardBorder(),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.padding(end = 8.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Default.CalendarMonth,
@@ -139,7 +140,7 @@ internal fun StatsHeatmap(
 
 @Composable
 private fun HeatLegend() {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         LegendDot(
             color = MaterialTheme.colorScheme.surfaceVariant,
             label = stringResource(R.string.stats_heatmap_inactive),
@@ -209,15 +210,15 @@ private fun HeatGrid(
         repeat(leadingBlanks) { add(null) }
         addAll(days)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         cells.chunked(7).forEach { week ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 week.forEach { cell ->
                     if (cell == null) {
-                        Spacer(modifier = Modifier.weight(1f).aspectRatio(1f))
+                        Spacer(modifier = Modifier.weight(1f).heightIn(min = 48.dp))
                     } else {
                         HeatDay(
                             date = cell.first,
@@ -232,7 +233,7 @@ private fun HeatGrid(
                     }
                 }
                 repeat(7 - week.size) {
-                    Spacer(modifier = Modifier.weight(1f).aspectRatio(1f))
+                    Spacer(modifier = Modifier.weight(1f).heightIn(min = 48.dp))
                 }
             }
         }
@@ -267,18 +268,14 @@ private fun HeatDay(
     val shape = RoundedCornerShape(8.dp)
     Box(
         modifier = modifier
-            .aspectRatio(1f)
+            .heightIn(min = 48.dp)
             .clip(shape)
             .background(background)
             .then(
                 if (isToday || isSelected) {
                     Modifier.border(
-                        width = if (isToday) 2.dp else 1.dp,
-                        color = if (isToday) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.secondary
-                        },
+                        width = if (isSelected) 3.dp else 1.dp,
+                        color = if (isSelected) contentColor else MaterialTheme.colorScheme.primary,
                         shape = shape,
                     )
                 } else {
@@ -294,7 +291,7 @@ private fun HeatDay(
     ) {
         Text(
             text = date.dayOfMonth.toString(),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             fontWeight = if (intensity >= 0.72f || isToday) FontWeight.Bold else FontWeight.Medium,
             color = contentColor,
             textAlign = TextAlign.Center,

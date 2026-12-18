@@ -9,13 +9,21 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,6 +52,7 @@ import com.juguito.juguitoreader.utils.contrastsWith
 fun FolderBinder(
     folder: Folder,
     selected: Boolean,
+    compact: Boolean = false,
     onClick: () -> Unit
 ) {
     val binderColor = runCatching { Color(folder.colorHex.toColorInt()) }.getOrElse {
@@ -63,6 +72,39 @@ fun FolderBinder(
         binderColor
     } else {
         labelColor.contrastingContent()
+    }
+
+    if (compact) {
+        Box(
+            Modifier.heightIn(min = 48.dp)
+                .selectable(selected = selected, onClick = onClick)
+                .padding(top = 4.dp, bottom = if (selected) 4.dp else 0.dp),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            Row(
+                Modifier.background(edgeColor, shape)
+                    .padding(start = 5.dp)
+                    .background(binderColor, shape)
+                    .padding(horizontal = 7.dp, vertical = 6.dp)
+                    .background(labelColor, RoundedCornerShape(3.dp))
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (selected) {
+                    Icon(Icons.Default.Check, null, Modifier.size(18.dp), tint = labelInk)
+                }
+                Text(
+                    folder.name,
+                    modifier = Modifier.widthIn(max = 240.dp).padding(start = if (selected) 4.dp else 0.dp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = labelInk
+                )
+            }
+        }
+        return
     }
 
     val spineHeight = 88.dp

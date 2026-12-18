@@ -9,6 +9,7 @@ import com.juguito.juguitoreader.domain.exception.JuguitoException
 import com.juguito.juguitoreader.domain.model.Book
 import com.juguito.juguitoreader.domain.usecase.book.AddBookUseCase
 import com.juguito.juguitoreader.domain.usecase.book.GetBookFromEpubUseCase
+import com.juguito.juguitoreader.domain.usecase.book.GetBooksUseCase
 import com.juguito.juguitoreader.domain.usecase.folder.GetFoldersUseCase
 import com.juguito.juguitoreader.domain.usecase.genre.GetGenresUseCase
 import com.juguito.juguitoreader.ui.common.UiText
@@ -34,6 +35,7 @@ class AddBookViewModel @Inject constructor(
     private val addBookUseCase: AddBookUseCase,
     private val getFoldersUseCase: GetFoldersUseCase,
     private val getGenresUseCase: GetGenresUseCase,
+    private val getBooksUseCase: GetBooksUseCase,
     private val getBookFromEpubUseCase: GetBookFromEpubUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AddBookUiState())
@@ -68,6 +70,17 @@ class AddBookViewModel @Inject constructor(
                     availableGenres = genresFromDb
                 )
             }
+        }
+        viewModelScope.launch {
+            getBooksUseCase()
+                .catch { error -> _effect.send(UiEffect.ShowSnackbar(error.asUiText())) }
+                .collect { books ->
+                    _uiState.value = _uiState.value.copy(
+                        availableSeries = books.mapNotNull { it.series?.trim()?.takeIf(String::isNotEmpty) }
+                            .distinct()
+                            .sorted()
+                    )
+                }
         }
     }
 

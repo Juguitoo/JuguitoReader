@@ -288,6 +288,8 @@
     <string name="assigned">Asignadas</string>
     <string name="available">Disponibles</string>
     <string name="no_folders_message">No tienes carpetas creadas aún. Pulsa \'+\' para añadir una.</string>
+    <string name="folders_empty_message">Organiza tus libros creando tu primera carpeta.</string>
+    <string name="no_file_selected">Ningún archivo seleccionado</string>
     <string name="new_genre_hint">Escribe un género nuevo…</string>
     <string name="suggestions">Sugerencias</string>
     <string name="existing_genres">Géneros existentes</string>
@@ -313,6 +315,15 @@
     <string name="error_folder_exists">Ya existe una carpeta llamada \'%s\'.</string>
     <string name="error_folder_color_empty">El color de la carpeta no puede estar vacío.</string>
     <string name="color_tone">Color distintivo</string>
+    <string name="folder_color_accessibility">%1$s, %2$s</string>
+    <string name="folder_color_red">Rojo</string>
+    <string name="folder_color_pink">Rosa</string>
+    <string name="folder_color_purple">Morado</string>
+    <string name="folder_color_blue">Azul</string>
+    <string name="folder_color_teal">Turquesa</string>
+    <string name="folder_color_green">Verde</string>
+    <string name="folder_color_orange">Naranja</string>
+    <string name="folder_color_brown">Marrón</string>
     <string name="my_folders">Mis Carpetas</string>
     <string name="details">Detalles</string>
     <string name="home_label">Inicio</string>
@@ -323,6 +334,7 @@
     <string name="standard">Estándar</string>
     <string name="deep">Intenso</string>
     <string name="selected_check">Seleccionado</string>
+    <string name="reader_control_value_percent">%1$d por ciento</string>
     <string name="error_loading_data">Error al cargar los datos.</string>
     <string name="error_book_not_found">Libro no encontrado</string>
 
@@ -368,6 +380,14 @@
     <string name="donation_title" >Haz una donación</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_3_1">
+        <item>Ahora puedes guardar marcadores, notas y subrayados mientras lees.</item>
+        <item>Registra sesiones y progreso de tus libros físicos, y continúa el cronómetro en segundo plano.</item>
+        <item>Personaliza el pie del lector, sus accesos rápidos y la tipografía.</item>
+        <item>Organiza tus próximas lecturas y sortea una al azar con filtros.</item>
+        <item>La racha se celebra al crecer y puedes activar un aviso a mitad del día si sigue activa.</item>
+        <item>Inicio, biblioteca, ficha, registro y estadísticas tienen una interfaz más clara y adaptable, también en horizontal y con texto ampliado.</item>
+    </string-array>
     <string-array name="changelog_1_3_0">
         <item>Estadísticas de lectura: racha, tiempo, libros terminados y calendario.</item>
         <item>El inicio muestra el libro en curso y los favoritos.</item>
@@ -431,6 +451,18 @@
     <string name="stats_subtitle">Resumen de tu lectura y de tu progreso en este periodo.</string>
     <string name="stats_previous_period">Periodo anterior</string>
     <string name="stats_next_period">Periodo siguiente</string>
+    <string name="streak_started">¡Empieza tu racha!</string>
+    <string name="streak_growing">¡Tu racha crece!</string>
+    <string name="streak_tied">¡Has igualado tu récord!</string>
+    <string name="streak_record">¡Nuevo récord!</string>
+    <plurals name="streak_days">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+    <string name="streak_next">Lee mañana para mantener la racha.</string>
+    <string name="streak_today">Lee hoy para mantener la racha.</string>
+    <string name="streak_today_record">Lee hoy para superar tu récord.</string>
+    <string name="streak_tomorrow_record">Lee mañana para superar tu récord.</string>
     <string name="stats_streak">Racha actual</string>
     <string name="stats_record">Récord: %1$d</string>
     <string name="stats_time_read">Tiempo leído</string>

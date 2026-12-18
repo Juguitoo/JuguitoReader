@@ -11,11 +11,15 @@ import com.juguito.juguitoreader.data.mapper.toEntity
 import com.juguito.juguitoreader.domain.enums.ProgressUnit
 import com.juguito.juguitoreader.domain.exception.JuguitoException
 import com.juguito.juguitoreader.domain.model.DailyReading
+import com.juguito.juguitoreader.domain.model.ReadingDayAdded
 import com.juguito.juguitoreader.domain.model.ReadingProgress
 import com.juguito.juguitoreader.domain.model.withReaderSession
 import com.juguito.juguitoreader.domain.repository.DailyReadingRepository
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import java.time.LocalDate
 import javax.inject.Inject
 
 class DailyReadingRepositoryImpl @Inject constructor(
@@ -24,6 +28,19 @@ class DailyReadingRepositoryImpl @Inject constructor(
     private val bookDAO: BookDAO,
     private val progressDAO: ReadingProgressDAO
 ) : DailyReadingRepository {
+    private val addedDays = Channel<ReadingDayAdded>(Channel.BUFFERED)
+    override val readingDaysAdded = addedDays.receiveAsFlow()
+
+    // Serialize the check with writes across all books. Publish only after a successful commit.
+    private suspend fun writeSession(session: DailyReading, write: suspend () -> Unit) {
+        val added = database.withTransaction {
+            val newDay = session.timeSpentMillis > 0 && !dailyReadingDAO.hasReadingOn(session.date)
+            write()
+            if (newDay) ReadingDayAdded(session.date, dailyReadingDAO.readingDates(), LocalDate.now()) else null
+        }
+        if (added != null) addedDays.trySend(added)
+    }
+
     override fun getAllBookDailyReadings(bookId: Int): Flow<List<DailyReading>> {
         return dailyReadingDAO.getAllBookDailyReadings(bookId).map { list -> list.map { it.toDomain() } }
     }
@@ -44,7 +61,7 @@ class DailyReadingRepositoryImpl @Inject constructor(
     }
 
     override suspend fun addReaderSession(session: DailyReading) {
-        database.withTransaction {
+        writeSession(session) {
             val previous = getDailyReadingByIdAndDate(session.bookId, session.date)
             if (previous == null) {
                 dailyReadingDAO.insert(session.toEntity())
@@ -55,13 +72,13 @@ class DailyReadingRepositoryImpl @Inject constructor(
     }
 
     override suspend fun addManualDailyReading(dailyReading: DailyReading) {
-        database.withTransaction {
+        writeSession(dailyReading) {
             insertOrAddElapsedTime(dailyReading)
         }
     }
 
     override suspend fun savePhysicalReadingSession(dailyReading: DailyReading, progress: ReadingProgress?) {
-        database.withTransaction {
+        writeSession(dailyReading) {
             val bookId = dailyReading.bookId
             if (bookDAO.getBookById(bookId)?.book?.isPhysical != true) {
                 throw JuguitoException(R.string.error_book_not_found)

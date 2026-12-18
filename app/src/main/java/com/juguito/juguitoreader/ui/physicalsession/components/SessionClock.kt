@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,11 +51,12 @@ fun SessionClock(clock: PhysicalReadingClock, modifier: Modifier = Modifier) {
         } while (visible && clock.isRunning)
     }
     val colors = MaterialTheme.colorScheme
+    val enlarged = LocalDensity.current.fontScale > 1.25f
     BoxWithConstraints(
-        modifier.widthIn(max = 340.dp).fillMaxWidth(0.82f),
+        modifier.widthIn(max = 280.dp).fillMaxWidth(if (enlarged) 1f else 0.76f),
         contentAlignment = Alignment.Center
     ) {
-        val timerStyle = if (maxWidth < 220.dp) MaterialTheme.typography.headlineMedium
+        val timerStyle = if (enlarged || maxWidth < 220.dp) MaterialTheme.typography.headlineMedium
         else MaterialTheme.typography.displaySmall
         Box(
             Modifier.fillMaxWidth().aspectRatio(1f)

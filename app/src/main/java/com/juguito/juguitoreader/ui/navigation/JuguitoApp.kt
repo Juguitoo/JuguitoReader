@@ -8,12 +8,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.juguito.juguitoreader.ui.common.components.wideWindow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
@@ -50,6 +59,10 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.juguito.juguitoreader.ui.stats.StreakViewModel
+import com.juguito.juguitoreader.ui.stats.components.StreakDialog
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -81,12 +94,14 @@ import com.juguito.juguitoreader.ui.physicalsession.PhysicalReadingSessionScreen
 import com.juguito.juguitoreader.ui.registry.RegistryScreen
 import com.juguito.juguitoreader.ui.settings.SettingsScreen
 import com.juguito.juguitoreader.ui.stats.StatsScreen
+import com.juguito.juguitoreader.ui.theme.accentOnSurface
 import com.juguito.juguitoreader.ui.theme.chromeNavInactiveColor
 import kotlinx.coroutines.launch
 
 @Composable
 fun JuguitoApp(
     resumeBookId: Int? = null,
+    streakViewModel: StreakViewModel = hiltViewModel(),
     whatsNewViewModel: WhatsNewViewModel = hiltViewModel(),
     onboardingViewModel: OnboardingViewModel = hiltViewModel()
 ) {
@@ -102,6 +117,13 @@ fun JuguitoApp(
     val context = LocalContext.current
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    val growth by streakViewModel.uiState.collectAsStateWithLifecycle(minActiveState = Lifecycle.State.RESUMED)
+    if (!isOnboardingVisible && !isWhatsNewVisible) {
+        growth?.let { result ->
+            StreakDialog(result) { streakViewModel.dismiss(result) }
+        }
+    }
+
     if (isWhatsNewVisible) {
         WhatsNewDialog(
             state = whatsNewState,
@@ -109,43 +131,38 @@ fun JuguitoApp(
         )
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar =
-            {
-                val density = LocalDensity.current
-                val isImeVisible = WindowInsets.ime.getBottom(density) > 0
-
-                if (shouldShowNavigationBar(currentRoute) && !isImeVisible) {
-                    JuguitoNavigationBar(
-                        currentRoute = currentRoute,
-                        onHomeClick = {
-                            scope.launch {
-                                navController.navigateToTopLevel("home")
-                            }
-                        },
-                        onLibraryClick = {
-                            scope.launch {
-                                navController.navigateToTopLevel("library")
-                            }
-                        },
-                        onTbrClick = { navController.navigateToTopLevel("tbr") },
-                        onRegistryClick = {
-                            scope.launch {
-                                navController.navigateToTopLevel("registry")
-                            }
-                        },
-                        onStatsClick = {
-                            scope.launch {
-                                navController.navigateToTopLevel("statistics")
-                            }
-                        }
-                    )
+    val showTabs = shouldShowNavigationBar(currentRoute) &&
+        WindowInsets.ime.getBottom(LocalDensity.current) == 0
+    val rail = wideWindow()
+    val navigation: @Composable () -> Unit = {
+        JuguitoNavigationBar(
+            currentRoute = currentRoute,
+            onHomeClick = {
+                scope.launch {
+                    navController.navigateToTopLevel("home")
+                }
+            },
+            onLibraryClick = {
+                scope.launch {
+                    navController.navigateToTopLevel("library")
+                }
+            },
+            onTbrClick = { navController.navigateToTopLevel("tbr") },
+            onRegistryClick = {
+                scope.launch {
+                    navController.navigateToTopLevel("registry")
+                }
+            },
+            onStatsClick = {
+                scope.launch {
+                    navController.navigateToTopLevel("statistics")
                 }
             }
-    ) { paddingValues ->
+        )
+    }
+    NavigationLayout(showTabs, rail, navigation) { contentModifier ->
         NavHost(
-            modifier = Modifier.padding(bottom = paddingValues.calculateBottomPadding()),
+            modifier = contentModifier,
             navController = navController,
             startDestination = "home",
             enterTransition = { fadeIn(animationSpec = tween(300)) },
@@ -397,6 +414,28 @@ fun JuguitoApp(
     }
 }
 
+@Composable
+private fun NavigationLayout(
+    showTabs: Boolean,
+    rail: Boolean,
+    navigation: @Composable () -> Unit,
+    content: @Composable (Modifier) -> Unit
+) {
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = { if (showTabs && !rail) navigation() }
+    ) { padding ->
+        val edges = WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+        Row(
+            Modifier.padding(bottom = padding.calculateBottomPadding())
+                .then(if (showTabs && rail) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(edges)) else Modifier)
+        ) {
+            if (showTabs && rail) navigation()
+            content(Modifier.weight(1f))
+        }
+    }
+}
+
 internal fun shouldShowNavigationBar(route: String?): Boolean {
     return route != null && (route == "home" ||
             route == "tbr" ||
@@ -429,6 +468,33 @@ internal fun JuguitoNavigationBar(
     onRegistryClick: () -> Unit,
     onStatsClick: () -> Unit,
 ) {
+    val tabs = listOf(
+        NavTab("home", stringResource(R.string.home_label), Icons.Default.Home, onHomeClick),
+        NavTab("library", stringResource(R.string.library_label), Icons.Default.AutoStories, onLibraryClick),
+        NavTab("tbr", stringResource(R.string.tbr_label), Icons.Default.Bookmarks, onTbrClick),
+        NavTab("registry", stringResource(R.string.registry_label), Icons.Default.AppRegistration, onRegistryClick),
+        NavTab("statistics", stringResource(R.string.stats), Icons.Default.BarChart, onStatsClick)
+    )
+    if (wideWindow()) {
+        Column(
+            Modifier.fillMaxHeight().safeDrawingPadding().width(64.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+        ) {
+            tabs.forEach { tab ->
+                val selected = currentRoute.matchesTopLevel(tab.route)
+                JuguitoNavigationBarItem(selected, tab.icon, tab.label, tab.onClick,
+                    showLabel = false,
+                    modifier = Modifier.fillMaxWidth().background(
+                        if (selected) MaterialTheme.colorScheme.primaryContainer
+                        else MaterialTheme.colorScheme.background,
+                        MaterialTheme.shapes.large
+                    )
+                )
+            }
+        }
+        return
+    }
     Surface(color = MaterialTheme.colorScheme.background) {
         Column {
             HorizontalDivider(
@@ -438,13 +504,7 @@ internal fun JuguitoNavigationBar(
             BoxWithConstraints(
                 Modifier.fillMaxWidth().windowInsetsPadding(NavigationBarDefaults.windowInsets)
             ) {
-                val tabs = listOf(
-                    NavTab("home", stringResource(R.string.home_label), Icons.Default.Home, onHomeClick),
-                    NavTab("library", stringResource(R.string.library_label), Icons.Default.AutoStories, onLibraryClick),
-                    NavTab("tbr", stringResource(R.string.tbr_label), Icons.Default.Bookmarks, onTbrClick),
-                    NavTab("registry", stringResource(R.string.registry_label), Icons.Default.AppRegistration, onRegistryClick),
-                    NavTab("statistics", stringResource(R.string.stats), Icons.Default.BarChart, onStatsClick)
-                )
+
                 val measurer = rememberTextMeasurer()
                 val style = MaterialTheme.typography.labelMedium
                 val widths = tabs.map { tab ->
@@ -466,7 +526,7 @@ internal fun JuguitoNavigationBar(
                             else -> widths[index] + (available - required) / tabs.size
                         }
                         JuguitoNavigationBarItem(selected, tab.icon, tab.label, tab.onClick,
-                            showLabel = !compact || selected, itemWeight = width.value.coerceAtLeast(1f))
+                            showLabel = !compact || selected, modifier = Modifier.weight(width.value.coerceAtLeast(1f)))
                     }
                 }
             }
@@ -475,22 +535,23 @@ internal fun JuguitoNavigationBar(
 }
 
 @Composable
-private fun RowScope.JuguitoNavigationBarItem(
+private fun JuguitoNavigationBarItem(
     selected: Boolean,
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
     showLabel: Boolean,
-    itemWeight: Float,
+    modifier: Modifier,
 ) {
-    val color = if (selected) {
-        MaterialTheme.colorScheme.primary
+    val color = if (selected && !showLabel) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else if (selected) {
+        accentOnSurface()
     } else {
         chromeNavInactiveColor()
     }
     Column(
-        modifier = Modifier
-            .weight(itemWeight)
+        modifier = modifier
             .heightIn(min = 48.dp)
             .selectable(
                 selected = selected,

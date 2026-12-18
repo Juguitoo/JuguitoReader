@@ -3,11 +3,15 @@ package com.juguito.juguitoreader.ui.book.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -17,14 +21,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -76,15 +82,33 @@ fun PhysicalProgress(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
-            text = stringResource(R.string.reading_progress),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                stringResource(R.string.reading_progress),
+                modifier = Modifier.padding(end = 8.dp),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            if (readingProgress != null) {
+                ProgressUnitSelector(
+                    unit = readingProgress.progressUnit,
+                    expanded = showUnitMenu,
+                    onExpandedChange = { showUnitMenu = it },
+                    onUnitSelected = { unit ->
+                        showUnitMenu = false
+                        onEvent(BookDetailEvent.OnProgressUnitChangeRequested(unit))
+                    }
+                )
+            }
+        }
 
         if (readingProgress == null) {
-            Button(
-                modifier = Modifier.fillMaxWidth(),
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 onClick = { onEvent(BookDetailEvent.OnStartReadingProgress) },
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -96,75 +120,89 @@ fun PhysicalProgress(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                ProgressUnitSelector(
-                    unit = readingProgress.progressUnit,
-                    expanded = showUnitMenu,
-                    onExpandedChange = { showUnitMenu = it },
-                    onUnitSelected = { unit ->
-                        showUnitMenu = false
-                        onEvent(BookDetailEvent.OnProgressUnitChangeRequested(unit))
-                    }
-                )
-
                 val currentValue = readingProgress.currentValue ?: 0
                 val totalValue = readingProgress.totalValue ?: 0
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    IconButton(
-                        onClick = {
-                            focusManager.clearFocus()
-                            onEvent(BookDetailEvent.OnCurrentValueDecremented)
-                        },
-                        enabled = currentValue > 0
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Remove,
-                            contentDescription = stringResource(R.string.decrease_progress)
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val separate = maxWidth < 320.dp || LocalDensity.current.fontScale > 1.25f ||
+                        totalValue >= 10_000 || currentValue >= 10_000
+                    val totalField: @Composable (Modifier) -> Unit = { fieldModifier ->
+                        ProgressNumberField(
+                            value = totalValue,
+                            label = stringResource(R.string.total_value),
+                            maximumValue = Int.MAX_VALUE,
+                            modifier = fieldModifier,
+                            textStyle = MaterialTheme.typography.headlineSmall.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            onValueCommitted = { onEvent(BookDetailEvent.OnTotalValueChanged(it)) }
                         )
                     }
-
-                    ProgressNumberField(
-                        value = currentValue,
-                        label = stringResource(R.string.current_value),
-                        maximumValue = totalValue,
-                        modifier = Modifier.widthIn(min = 48.dp, max = 72.dp),
-                        textStyle = MaterialTheme.typography.headlineSmall.copy(
-                            color = MaterialTheme.colorScheme.onSurface
-                        ),
-                        onValueCommitted = { onEvent(BookDetailEvent.OnCurrentValueChanged(it)) }
-                    )
-
-                    Text(
-                        text = "/",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    ProgressNumberField(
-                        value = totalValue,
-                        label = stringResource(R.string.total_value),
-                        maximumValue = Int.MAX_VALUE,
-                        modifier = Modifier.widthIn(min = 48.dp, max = 72.dp),
-                        textStyle = MaterialTheme.typography.headlineSmall.copy(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        ),
-                        onValueCommitted = { onEvent(BookDetailEvent.OnTotalValueChanged(it)) }
-                    )
-
-                    IconButton(
-                        onClick = {
-                            focusManager.clearFocus()
-                            onEvent(BookDetailEvent.OnCurrentValueIncremented)
-                        },
-                        enabled = currentValue < totalValue
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.increase_progress)
+                        if (separate) {
+                            Text(stringResource(R.string.current_value), style = MaterialTheme.typography.labelLarge)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            IconButton(
+                                onClick = {
+                                    focusManager.clearFocus()
+                                    onEvent(BookDetailEvent.OnCurrentValueDecremented)
+                                },
+                                enabled = currentValue > 0
+                            ) {
+                                Icon(Icons.Default.Remove, stringResource(R.string.decrease_progress))
+                            }
+                            ProgressNumberField(
+                                value = currentValue,
+                                label = stringResource(R.string.current_value),
+                                maximumValue = totalValue,
+                                modifier = Modifier.weight(1f),
+                                textStyle = MaterialTheme.typography.headlineSmall.copy(
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                onValueCommitted = { onEvent(BookDetailEvent.OnCurrentValueChanged(it)) }
+                            )
+                            if (!separate) {
+                                Text("/", style = MaterialTheme.typography.bodyLarge)
+                                totalField(Modifier.weight(1f))
+                            }
+                            IconButton(
+                                onClick = {
+                                    focusManager.clearFocus()
+                                    onEvent(BookDetailEvent.OnCurrentValueIncremented)
+                                },
+                                enabled = currentValue < totalValue
+                            ) {
+                                Icon(Icons.Default.Add, stringResource(R.string.increase_progress))
+                            }
+                        }
+                        if (separate) {
+                            Text(stringResource(R.string.total_value), style = MaterialTheme.typography.labelLarge)
+                            totalField(Modifier.fillMaxWidth().padding(horizontal = 56.dp))
+                        }
+                    }
+                }
+                readingProgress.percentage?.let { percentage ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        LinearProgressIndicator(
+                            progress = { percentage / 100f },
+                            modifier = Modifier.weight(1f).height(6.dp),
+                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            drawStopIndicator = {}
+                        )
+                        Text(
+                            stringResource(R.string.progress_percent, percentage),
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
                 }
@@ -187,17 +225,24 @@ private fun ProgressUnitSelector(
     }
 
     Box {
-        OutlinedButton(
-            modifier = Modifier.height(30.dp),
+        Surface(
             onClick = { onExpandedChange(true) },
-            shape = CircleShape
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
-            Text(
-                text = stringResource(R.string.progress_unit_selector, unitLabel),
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                textAlign = TextAlign.Center,
-            )
-            Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
+            Row(
+                modifier = Modifier.heightIn(min = 34.dp).padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.progress_unit_selector, unitLabel),
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center
+                )
+                Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
+            }
         }
 
         DropdownMenu(
@@ -262,6 +307,7 @@ private fun ProgressNumberField(
             },
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 48.dp)
                 .onFocusChanged { focusState ->
                     if (isFocused && !focusState.isFocused) commitInput()
                     isFocused = focusState.isFocused
@@ -269,6 +315,9 @@ private fun ProgressNumberField(
                 .semantics { contentDescription = label },
             textStyle = textStyle.copy(textAlign = TextAlign.Center),
             singleLine = true,
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) { inner() }
+            },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done

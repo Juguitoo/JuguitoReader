@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +20,10 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import com.juguito.juguitoreader.ui.common.components.wideWindow
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -33,7 +34,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,23 +59,25 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.juguito.juguitoreader.R
-import com.juguito.juguitoreader.domain.model.Book
+import com.juguito.juguitoreader.domain.enums.BookStatus
 import com.juguito.juguitoreader.domain.model.BookCriteria
 import com.juguito.juguitoreader.domain.model.hasFilters
-import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.components.BookFilterSheet
 import com.juguito.juguitoreader.ui.common.components.EmptyLibraryView
+import com.juguito.juguitoreader.ui.common.components.ErrorView
 import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.common.components.juguitoTopBarTextFieldColors
+import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
-import com.juguito.juguitoreader.ui.common.components.ErrorView
 import com.juguito.juguitoreader.ui.library.LibraryEvent.OnSearchTextChanged
 import com.juguito.juguitoreader.ui.library.LibraryEvent.OnSelectedFolderChanged
 import com.juguito.juguitoreader.ui.library.LibraryEvent.OnStatusChanged
@@ -273,6 +275,8 @@ fun LibraryContent(
                         val folderName = (state as? LibraryUiState.Success)?.selectedFolder?.name ?: stringResource(R.string.all_books)
                         Text(
                             text = folderName,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.titleLarge,
                             fontFamily = LoraFontFamily,
                             fontWeight = FontWeight.Bold
@@ -346,13 +350,15 @@ fun LibraryContent(
 
                 is LibraryUiState.Success -> {
                     Column(modifier = Modifier.fillMaxSize()) {
-                        FolderSelectorRow(
-                            folders = state.folders,
-                            selectedFolder = state.selectedFolder,
-                            onFolderSelected = { folder ->
-                                onEvent(OnSelectedFolderChanged(folder))
-                            }
-                        )
+                        if (state.folders.isNotEmpty()) {
+                            FolderSelectorRow(
+                                folders = state.folders,
+                                selectedFolder = state.selectedFolder,
+                                onFolderSelected = { folder ->
+                                    onEvent(OnSelectedFolderChanged(folder))
+                                }
+                            )
+                        }
 
                         Box(modifier = Modifier.fillMaxSize()) {
                             FolderSideMarks(
@@ -367,111 +373,47 @@ fun LibraryContent(
                                 )
                             } else {
                                 val isRowLayout = state.layoutMode == 1
-                                LazyColumn(
-                                    contentPadding = PaddingValues(
-                                        start = 16.dp,
-                                        top = if (isRowLayout) 0.dp else 16.dp,
-                                        end = 16.dp,
-                                        bottom = 16.dp
-                                    ),
-                                    verticalArrangement = if (isRowLayout) {
-                                        Arrangement.Top
-                                    } else {
-                                        Arrangement.spacedBy(24.dp)
+                                val fontScale = LocalDensity.current.fontScale
+                                val minimumWidth = when {
+                                    fontScale > 1.6f -> 184.dp
+                                    fontScale > 1.15f -> 140.dp
+                                    else -> 112.dp
+                                }
+                                LazyVerticalGrid(
+                                    columns = when {
+                                        !isRowLayout -> GridCells.Adaptive(minimumWidth)
+                                        wideWindow() && fontScale <= 1.3f -> GridCells.Adaptive(340.dp)
+                                        else -> GridCells.Fixed(1)
                                     },
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(top = if (isRowLayout) 0.dp else 8.dp)
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(if (isRowLayout) 4.dp else 24.dp),
+                                    modifier = Modifier.fillMaxSize()
                                 ) {
-                                    when (state.layoutMode) {
-                                        0 -> {
-                                            val rows = state.filteredBooks.chunked(3)
-                                            rows.forEachIndexed { index, rowBooks ->
-                                                item(
-                                                    key = rowBooks.first().id,
-                                                    contentType = "row"
-                                                ) {
-                                                    Row(
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        horizontalArrangement = Arrangement.spacedBy(
-                                                            16.dp
-                                                        )
-                                                    ) {
-                                                        rowBooks.forEach { book ->
-                                                            Box(Modifier.weight(1f)) {
-                                                                BookLibraryGridItem(
-                                                                    book = book,
-                                                                    onClick = {
-                                                                        val canOpenReader =
-                                                                            !book.isPhysical && !book.localFilePath.isNullOrBlank()
-                                                                        if (canOpenReader) onNavigateToReadBook(
-                                                                            book.id
-                                                                        )
-                                                                        else onNavigateToBookDetail(
-                                                                            book.id
-                                                                        )
-                                                                    },
-                                                                    onDetails = {
-                                                                        onNavigateToBookDetail(
-                                                                            book.id
-                                                                        )
-                                                                    },
-                                                                    onStatusChange = { newStatus ->
-                                                                        onEvent(
-                                                                            OnStatusChanged(
-                                                                                book.id,
-                                                                                newStatus
-                                                                            )
-                                                                        )
-                                                                    },
-                                                                    onDelete = {
-                                                                        onEvent(LibraryEvent.OnDeleteBookClick(book))
-                                                                    }
-                                                                )
-                                                            }
-                                                        }
-                                                        repeat(3 - rowBooks.size) {
-                                                            Spacer(Modifier.weight(1f))
-                                                        }
-                                                    }
-
-                                                }
-                                                if (index < rows.lastIndex) {
-                                                    item(
-                                                        key = "divider-${rowBooks.last().id}",
-                                                        contentType = "divider"
-                                                    ) {
-                                                        HorizontalDivider()
-                                                    }
-                                                }
+                                    items(
+                                        items = state.filteredBooks,
+                                        key = { it.id },
+                                        contentType = { state.layoutMode }
+                                    ) { book ->
+                                        val details = { onNavigateToBookDetail(book.id) }
+                                        val open = {
+                                            if (!book.isPhysical && !book.localFilePath.isNullOrBlank()) {
+                                                onNavigateToReadBook(book.id)
+                                            } else {
+                                                details()
                                             }
                                         }
-
-                                        1 -> {
-                                            state.filteredBooks.forEach { book ->
-                                                val openBook: (Book) -> Unit = { book ->
-                                                    val canRead = !book.isPhysical && !book.localFilePath.isNullOrBlank()
-                                                    if (canRead) onNavigateToReadBook(book.id) else onNavigateToBookDetail(book.id)
-                                                }
-                                                item(key = book.id, contentType = "book") {
-                                                    BookLibraryRow(
-                                                        book = book,
-                                                        onOpen = { openBook(book) },
-                                                        onDetails = { onNavigateToBookDetail(book.id) },
-                                                        onStatusChange = { newStatus ->
-                                                            onEvent(
-                                                                OnStatusChanged(
-                                                                    book.id,
-                                                                    newStatus
-                                                                )
-                                                            )
-                                                        },
-                                                        onDelete = {
-                                                            onEvent(LibraryEvent.OnDeleteBookClick(book))
-                                                        }
-                                                    )
-                                                }
-                                            }
+                                        val changeStatus = { status: BookStatus ->
+                                            onEvent(OnStatusChanged(book.id, status))
+                                        }
+                                        val delete = { onEvent(LibraryEvent.OnDeleteBookClick(book)) }
+                                        if (isRowLayout) {
+                                            BookLibraryRow(book, open, details, changeStatus, delete)
+                                        } else {
+                                            BookLibraryGridItem(
+                                                book, open, details, changeStatus, delete,
+                                                centerContent = fontScale > 1.6f
+                                            )
                                         }
                                     }
                                 }

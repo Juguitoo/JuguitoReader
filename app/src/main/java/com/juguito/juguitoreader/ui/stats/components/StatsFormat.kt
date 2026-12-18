@@ -1,11 +1,9 @@
 package com.juguito.juguitoreader.ui.stats.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.StatsPeriod
 import com.juguito.juguitoreader.domain.model.ReadingTimeComparison
@@ -23,10 +21,6 @@ internal data class ReadingTimeTrendUi(
     val trend: ReadingTimeTrend,
     val label: String,
 )
-
-@Composable
-internal fun statsCardBorder(): BorderStroke =
-    BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
 
 @Composable
 internal fun statsInsetColor(): Color =

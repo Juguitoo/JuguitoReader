@@ -1,11 +1,13 @@
 package com.juguito.juguitoreader.domain.repository
 
 import com.juguito.juguitoreader.domain.model.DailyReading
+import com.juguito.juguitoreader.domain.model.ReadingDayAdded
 import com.juguito.juguitoreader.domain.model.ReadingProgress
 import kotlinx.coroutines.flow.Flow
 
 interface DailyReadingRepository {
 
+    val readingDaysAdded: Flow<ReadingDayAdded>
     fun getAllBookDailyReadings(bookId: Int): Flow<List<DailyReading>>
     fun getAllDailyReadings(): Flow<List<DailyReading>>
     suspend fun getDailyReadingByIdAndDate(bookId: Int, date: String): DailyReading?

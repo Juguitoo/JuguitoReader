@@ -6,6 +6,7 @@ import com.juguito.juguitoreader.ui.reader.ReaderFont
 import com.juguito.juguitoreader.ui.theme.AppTheme
 
 sealed interface SettingsEvent {
+    data class OnStreakReminderChanged(val enabled: Boolean) : SettingsEvent
     data class OnAppThemeChanged(val theme: AppTheme): SettingsEvent
     data class OnReaderThemeChanged(val theme: ReaderTheme): SettingsEvent
     data class OnTextZoomChanged(val zoom: Int): SettingsEvent

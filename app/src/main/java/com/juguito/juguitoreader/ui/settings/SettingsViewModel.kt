@@ -66,9 +66,14 @@ class SettingsViewModel @Inject constructor(
         initialValue = SettingsUiState(isLoading = true)
     )
 
+    val streakReminderEnabled by lazy {
+        settingsRepository.streakReminderFlow.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+    }
+
     fun onEvent(event: SettingsEvent) {
         viewModelScope.launch {
             when (event) {
+                is SettingsEvent.OnStreakReminderChanged -> settingsRepository.saveStreakReminder(event.enabled)
                 is SettingsEvent.OnAppThemeChanged -> {
                     settingsRepository.saveAppTheme(event.theme.name)
                 }

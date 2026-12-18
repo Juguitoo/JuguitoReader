@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import com.juguito.juguitoreader.ui.common.components.wideWindow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +65,7 @@ import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
 import com.juguito.juguitoreader.ui.physicalsession.components.SessionBookCard
 import com.juguito.juguitoreader.ui.physicalsession.components.SessionClock
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
+import com.juguito.juguitoreader.ui.theme.accentOnSurface
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -143,7 +147,34 @@ private fun SessionContent(
 ) {
     val clock = state.clock
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        if (wideWindow() && maxWidth >= 600.dp) {
+            val stackActions = LocalDensity.current.fontScale > 1.15f || maxWidth < 760.dp
+            val clockWidth = (maxHeight - 24.dp).coerceIn(200.dp, 244.dp)
+            Row(
+                Modifier.widthIn(max = 920.dp).fillMaxSize().padding(horizontal = 24.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    Modifier.weight(0.42f).verticalScroll(rememberScrollState()),
+                    contentAlignment = Alignment.Center
+                ) {
+                    SessionClock(clock, Modifier.widthIn(max = clockWidth))
+                }
+                Column(
+                    Modifier.weight(0.58f).verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    SessionBookCard(book)
+                    SessionActions(clock, onEvent, stacked = stackActions)
+                    if (!state.notificationsEnabled) NotificationPermissionButton(onEvent)
+                }
+            }
+            return@BoxWithConstraints
+        }
         val height = maxHeight
+        val stackActions = maxWidth < 400.dp || LocalDensity.current.fontScale > 1.15f
         Column(
             modifier = Modifier.widthIn(max = 520.dp)
                 .fillMaxWidth()
@@ -154,9 +185,9 @@ private fun SessionContent(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             SessionBookCard(book)
-            SessionClock(clock, Modifier.padding(vertical = 32.dp))
+            SessionClock(clock, Modifier.padding(vertical = 20.dp))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                SessionActions(clock, onEvent)
+                SessionActions(clock, onEvent, stacked = stackActions)
                 if (!state.notificationsEnabled) NotificationPermissionButton(onEvent)
             }
         }
@@ -182,14 +213,20 @@ private fun NotificationPermissionButton(onEvent: (PhysicalReadingSessionEvent) 
             })
         }
     }) {
-        Text(stringResource(R.string.session_notification_permission))
+        Text(stringResource(R.string.session_notification_permission), color = accentOnSurface())
     }
 }
 
 @Composable
-private fun SessionActions(clock: PhysicalReadingClock, onEvent: (PhysicalReadingSessionEvent) -> Unit) {
-    Row(
+private fun SessionActions(
+    clock: PhysicalReadingClock,
+    onEvent: (PhysicalReadingSessionEvent) -> Unit,
+    stacked: Boolean
+) {
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
+        maxItemsInEachRow = if (stacked) 1 else 2,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Button(

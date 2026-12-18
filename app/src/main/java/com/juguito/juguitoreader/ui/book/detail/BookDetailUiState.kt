@@ -27,6 +27,7 @@ sealed interface BookDetailUiState {
         val isEditMode: Boolean = false,
         val isActionLoading: Boolean = false,
         val availableFolders: List<Folder> = emptyList(),
-        val availableGenres: List<Genre> = emptyList()
+        val availableGenres: List<Genre> = emptyList(),
+        val availableSeries: List<String> = emptyList()
     ) : BookDetailUiState
 }

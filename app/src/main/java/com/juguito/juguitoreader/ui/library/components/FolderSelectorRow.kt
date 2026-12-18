@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.juguito.juguitoreader.domain.model.Folder
+import com.juguito.juguitoreader.ui.common.components.wideWindow
 
 @Composable
 fun FolderSelectorRow(
@@ -27,25 +28,27 @@ fun FolderSelectorRow(
     selectedFolder: Folder?,
     onFolderSelected: (Folder?) -> Unit
 ) {
+    val compact = wideWindow()
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth()) {
             ShelfBackdrop(Modifier.matchParentSize())
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 4.dp),
                 verticalAlignment = Alignment.Bottom
             ) {
                 items(folders, key = { it.id }) { folder ->
                     FolderBinder(
                         selected = selectedFolder?.id == folder.id,
                         folder = folder,
+                        compact = compact,
                         onClick = { onFolderSelected(folder) }
                     )
                 }
             }
         }
-        ShelfPlank()
+        ShelfPlank(compact)
     }
 }
 
@@ -76,18 +79,18 @@ private fun ShelfBackdrop(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ShelfPlank(modifier: Modifier = Modifier) {
+private fun ShelfPlank(compact: Boolean) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val face = if (dark) Color(0xFF4E342E) else Color(0xFFA0724A)
     val lip = if (dark) Color(0xFF6D4C41) else Color(0xFFC4A574)
     val grain = if (dark) Color(0xFF3E2723) else Color(0xFF6D4C41)
     val shadow = Color.Black.copy(alpha = if (dark) 0.45f else 0.22f)
 
-    Column(modifier) {
+    Column {
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(12.dp)
+                .height(if (compact) 5.dp else 12.dp)
                 .drawBehind {
                     drawRect(face)
                     drawRect(color = lip, size = Size(size.width, 2.dp.toPx()))

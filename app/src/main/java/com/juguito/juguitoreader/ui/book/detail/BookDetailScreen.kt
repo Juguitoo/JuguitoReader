@@ -8,15 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddPhotoAlternate
@@ -39,6 +35,8 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.juguito.juguitoreader.ui.common.components.AdaptiveSections
+import com.juguito.juguitoreader.ui.common.components.editingInLandscape
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,7 +46,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,12 +59,11 @@ import com.juguito.juguitoreader.ui.book.components.BookDetailsMenu
 import com.juguito.juguitoreader.ui.book.components.BookHero
 import com.juguito.juguitoreader.ui.book.components.BookInfoTab
 import com.juguito.juguitoreader.ui.book.components.CatalogSummary
-import com.juguito.juguitoreader.ui.book.components.PhysicalProgress
 import com.juguito.juguitoreader.ui.book.components.ReadingJournal
 import com.juguito.juguitoreader.ui.common.components.DialogOptionCard
 import com.juguito.juguitoreader.ui.common.components.ErrorView
-import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 import com.juguito.juguitoreader.ui.common.components.JuguitoDatePickerDialog
+import com.juguito.juguitoreader.ui.common.components.JuguitoDialog
 import com.juguito.juguitoreader.ui.common.components.JuguitoTopBar
 import com.juguito.juguitoreader.ui.common.functions.ObserveAsEvents
 import com.juguito.juguitoreader.ui.common.interfaces.UiEffect
@@ -72,8 +71,8 @@ import com.juguito.juguitoreader.ui.readingactivity.components.ReadingSessionsSh
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 import com.juguito.juguitoreader.ui.theme.chromeIconColor
 import com.juguito.juguitoreader.utils.FileUtils
-import kotlinx.coroutines.flow.Flow
 import java.io.File
+import kotlinx.coroutines.flow.Flow
 
 @Composable
 fun BookDetailScreen(
@@ -273,15 +272,19 @@ fun BookDetailContent(
             }
         },
         modifier = Modifier.imePadding(),
-        topBar = {
-            val titleText = when (state) {
-                is BookDetailUiState.Success -> if (state.isEditMode) {
-                    stringResource(R.string.edit_book)
-                } else {
-                    stringResource(R.string.book_details)
+        topBar = bar@{
+            if (editingInLandscape()) return@bar
+            val editing = state is BookDetailUiState.Success && state.isEditMode
+            val compactTitle = LocalDensity.current.fontScale > 1.3f ||
+                LocalConfiguration.current.screenWidthDp < 360
+            val titleText = stringResource(
+                when {
+                    editing && compactTitle -> R.string.edit
+                    editing -> R.string.edit_book
+                    compactTitle -> R.string.details
+                    else -> R.string.book_details
                 }
-                else -> stringResource(R.string.book_details)
-            }
+            )
             JuguitoTopBar(
                 title = {
                     Text(
@@ -289,7 +292,8 @@ fun BookDetailContent(
                         style = MaterialTheme.typography.titleLarge,
                         fontFamily = LoraFontFamily,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 navigationIcon = {
@@ -391,57 +395,35 @@ fun BookDetailContent(
                             onAddFolderClick = { onNavigateToAddFolder() }
                         )
                     } else {
-                        Column(Modifier.fillMaxSize()) {
-                            Text(
-                                text = state.bookDraft.title,
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontFamily = LoraFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                            )
-                            HorizontalDivider()
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
-                                    .verticalScroll(rememberScrollState())
-                                    .imePadding(),
-                                verticalArrangement = Arrangement.spacedBy(24.dp)
-                            ) {
-                                Spacer(Modifier.height(2.dp))
+                        AdaptiveSections(
+                            modifier = Modifier.imePadding(),
+                            divider = true,
+                            first = {
                                 BookHero(
                                     state = state,
+                                    onEvent = onEvent,
                                     onReadClick = {
                                         val book = state.book
                                         if (book.isPhysical) onNavigateToPhysicalSession(book.id)
                                         else onNavigateToReadBook(book.id)
                                     }
                                 )
-                                if (state.book.isPhysical) {
-                                    HorizontalDivider()
-                                    PhysicalProgress(
-                                        state = state,
-                                        onEvent = onEvent
-                                    )
-                                }
-                                HorizontalDivider()
+                            },
+                            second = {
                                 ReadingJournal(
                                     state = state,
                                     onEvent = onEvent,
                                     onShowStartDatePicker = { showStartDatePicker = true },
                                     onShowEndDatePicker = { showEndDatePicker = true }
                                 )
-                                HorizontalDivider()
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                 CatalogSummary(
                                     state = state,
-                                    onEditClick = { onEvent(BookDetailEvent.OnEditModeChanged(true)) }
+                                    onEditClick = { onEvent(BookDetailEvent.OnEditModeChanged(true)) },
+                                    onHistoryClick = { onEvent(BookDetailEvent.OnToggleSessionsDialog) }
                                 )
                             }
-                        }
+                        )
                     }
                 }
             }

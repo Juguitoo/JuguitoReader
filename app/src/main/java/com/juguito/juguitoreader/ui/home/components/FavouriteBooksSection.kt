@@ -2,22 +2,22 @@ package com.juguito.juguitoreader.ui.home.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
@@ -42,8 +41,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,7 +61,6 @@ fun FavouriteBooksSection(
     if (books.isEmpty()) return
 
     val gold = MaterialTheme.colorScheme.secondary
-    val goldInk = lerp(gold, MaterialTheme.colorScheme.onSurface, 0.55f)
     val ranked = books
         .sortedWith(compareByDescending<Book> { it.rating }.thenBy { it.title.lowercase() })
         .take(3)
@@ -75,74 +71,25 @@ fun FavouriteBooksSection(
     }
 
     Column(modifier = modifier.fillMaxWidth().padding(top = 20.dp)) {
-        HorizontalDivider(color = goldInk.copy(alpha = 0.28f))
-        Column(
+        HomeSectionHeader(
+            title = stringResource(R.string.home_favourites_title),
+            iconImage = Icons.Filled.Favorite,
+            count = books.size,
+            actionLabel = stringResource(R.string.see_collection),
+            onAction = onViewCollection
+        )
+
+        FavouritesPodium(
+            places = places,
+            gold = gold,
+            onOpenBook = onOpenBook,
+            onReadBook = onReadBook,
+            onBookDetails = onBookDetails,
+            onDeleteBook = onDeleteBook,
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        0f to gold.copy(alpha = 0.22f),
-                        0.55f to gold.copy(alpha = 0.10f),
-                        1f to Color.Transparent
-                    )
-                )
-                .padding(top = 20.dp)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(4.dp),
-                    color = gold.copy(alpha = 0.18f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Favorite,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(4.dp)
-                            .size(16.dp),
-                        tint = goldInk
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.home_favourites_title),
-                        modifier = Modifier.semantics { heading() },
-                        style = homeSerif(size = 20.sp, lineHeight = 24.sp),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = stringResource(R.string.home_favourites_kicker)
-                            .uppercase(LocalLocale.current.platformLocale),
-                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.6.sp),
-                        color = goldInk
-                    )
-                }
-                SectionLink(
-                    label = stringResource(R.string.see_collection),
-                    onClick = onViewCollection,
-                    color = goldInk,
-                    showChevron = true
-                )
-            }
-
-            FavouritesPodium(
-                places = places,
-                gold = gold,
-                onOpenBook = onOpenBook,
-                onReadBook = onReadBook,
-                onBookDetails = onBookDetails,
-                onDeleteBook = onDeleteBook,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp)
-            )
-        }
-        HorizontalDivider(color = goldInk.copy(alpha = 0.28f))
+                .padding(top = 8.dp)
+        )
     }
 }
 
@@ -157,7 +104,7 @@ private fun FavouritesPodium(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier,
+        modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.Bottom
     ) {
@@ -224,8 +171,8 @@ private fun PodiumPlace(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .width(coverWidth)
-                .height(coverHeight)
+                .widthIn(min = coverWidth)
+                .heightIn(min = coverHeight)
                 .shadow(
                     elevation = 10.dp,
                     shape = RectangleShape,
@@ -242,7 +189,7 @@ private fun PodiumPlace(
             BookCover(
                 coverUrl = book.coverUrl,
                 contentDescription = book.title,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.matchParentSize(),
                 shape = RectangleShape
             )
             CoverSpineScrim(modifier = Modifier.matchParentSize())
@@ -260,8 +207,8 @@ private fun PodiumPlace(
         Spacer(modifier = Modifier.height(8.dp))
         Box(
             modifier = Modifier
-                .width(coverWidth + 20.dp)
-                .height(stepHeight)
+                .widthIn(min = coverWidth + 20.dp)
+                .heightIn(min = stepHeight)
                 .background(stepFill, stepShape)
                 .drawBehind {
                     val radius = 12.dp.toPx()
@@ -289,7 +236,7 @@ private fun PodiumPlace(
         ) {
             Text(
                 text = stepLabel,
-                style = homeSans(size = 11.sp, fontWeight = FontWeight.Medium),
+                style = homeSans(size = 12.sp, fontWeight = FontWeight.Medium),
                 color = stepInk,
                 maxLines = 1
             )
@@ -325,7 +272,7 @@ private fun RatingBadge(
         Text(
             text = "★ $label",
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-            style = homeSans(size = 9.sp, fontWeight = FontWeight.Bold),
+            style = homeSans(size = 12.sp, fontWeight = FontWeight.Bold),
             color = contentColor,
             maxLines = 1
         )

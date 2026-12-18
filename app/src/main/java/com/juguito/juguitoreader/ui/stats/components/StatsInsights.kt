@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,6 @@ import com.juguito.juguitoreader.domain.model.ReadingStats
 import com.juguito.juguitoreader.ui.book.components.formatRating
 import com.juguito.juguitoreader.ui.theme.LoraFontFamily
 import kotlin.math.roundToInt
-import androidx.compose.ui.platform.LocalLocale
 
 @Composable
 internal fun StatsInsights(stats: ReadingStats) {
@@ -45,11 +45,10 @@ internal fun StatsInsights(stats: ReadingStats) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = statsCardBorder(),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -151,7 +150,7 @@ private fun InsightRow(
             Text(
                 text = detail,
                 style = MaterialTheme.typography.bodySmall,
-                color = tint,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
