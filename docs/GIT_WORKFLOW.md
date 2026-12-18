@@ -132,6 +132,7 @@ Los hooks **no se versionan** en `.git/hooks/`; hay que reinstalar tras un clone
 | ---------------- | ------------------------------------------------ |
 | `main`           | Estable                                          |
 | `dev`            | Integración                                      |
+| `release/v1.3.1` | Preparación 1.3.1, `versionName` 1.3.1 / `versionCode` 12 |
 | `release/v1.3.0` | Cierre 1.3.0, `versionName` 1.3.0 / `versionCode` 10 |
 
 
