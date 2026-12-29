@@ -1,6 +1,7 @@
 package com.juguito.juguitoreader.ui.reader
 
 import android.graphics.Bitmap
+import android.view.KeyEvent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -12,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.test.espresso.Espresso.pressBack
 import androidx.test.platform.app.InstrumentationRegistry
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookmarkKind
@@ -71,7 +71,7 @@ class PinnedImageViewerTest {
             close.assertDoesNotExist()
             caption.assertIsDisplayed().performClick()
             close.assertIsDisplayed()
-            pressBack()
+            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             compose.waitForIdle()
             close.assertDoesNotExist()
             caption.assertIsDisplayed()

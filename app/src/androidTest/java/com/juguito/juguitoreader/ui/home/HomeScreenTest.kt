@@ -9,6 +9,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.platform.app.InstrumentationRegistry
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.enums.BookStatus
@@ -136,7 +138,7 @@ class HomeScreenTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeTestRule.onNodeWithText("Ahora mismo").assertIsDisplayed()
         composeTestRule.onNodeWithText(
-            context.getString(R.string.active_reading_label).uppercase()
+            context.getString(R.string.active_reading_label)
         ).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.read_book)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.active_readings)).assertDoesNotExist()
@@ -235,7 +237,10 @@ class HomeScreenTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeTestRule.onNodeWithText("Principal").assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.active_readings)).performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("Segundo").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNode(hasContentDescription("Principal", substring = true))
+            .performTouchInput { swipeLeft() }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Segundo").assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.home_favourites_title)).performScrollTo().assertIsDisplayed()
         composeTestRule.onNode(hasContentDescription("Querido", substring = true)).performScrollTo().assertExists()
         composeTestRule.onNode(hasContentDescription("8 / 10", substring = true)).assertExists()

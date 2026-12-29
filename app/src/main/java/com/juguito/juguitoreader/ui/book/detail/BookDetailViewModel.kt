@@ -172,6 +172,48 @@ class BookDetailViewModel @Inject constructor(
 
     fun onEvent(event: BookDetailEvent) {
         when (event) {
+            is BookDetailEvent.OnTitleChanged,
+            is BookDetailEvent.OnAuthorChanged,
+            is BookDetailEvent.OnPublisherChanged,
+            is BookDetailEvent.OnSeriesChanged,
+            is BookDetailEvent.OnSeriesOrderChanged,
+            is BookDetailEvent.OnIsPhysicalChanged,
+            is BookDetailEvent.OnIsFavouriteChanged,
+            is BookDetailEvent.OnCoverChanged,
+            is BookDetailEvent.OnEpubFilePicked,
+            is BookDetailEvent.OnLocalFilePathChanged,
+            is BookDetailEvent.OnFoldersChanged,
+            is BookDetailEvent.OnGenresChanged,
+            is BookDetailEvent.OnEditModeChanged,
+            BookDetailEvent.OnSaveClick,
+            BookDetailEvent.OnDeleteClick,
+            BookDetailEvent.OnDiscard -> handleCatalogEvent(event)
+
+            is BookDetailEvent.OnStartDateChanged,
+            is BookDetailEvent.OnEndDateChanged,
+            is BookDetailEvent.OnRatingChanged,
+            is BookDetailEvent.OnCommentChanged,
+            is BookDetailEvent.OnStatusChanged,
+            BookDetailEvent.OnFlushJournal -> handleJournalEvent(event)
+
+            BookDetailEvent.OnStartReadingProgress,
+            is BookDetailEvent.OnProgressUnitChangeRequested,
+            BookDetailEvent.OnConfirmProgressUnitChange,
+            BookDetailEvent.OnCancelProgressUnitChange,
+            is BookDetailEvent.OnCurrentValueChanged,
+            BookDetailEvent.OnCurrentValueIncremented,
+            BookDetailEvent.OnCurrentValueDecremented,
+            is BookDetailEvent.OnTotalValueChanged -> handleProgressEvent(event)
+
+            is BookDetailEvent.OnDeleteDailySession,
+            is BookDetailEvent.OnAddDailySession,
+            is BookDetailEvent.OnEditDailySession,
+            BookDetailEvent.OnToggleSessionsDialog -> handleSessionsEvent(event)
+        }
+    }
+
+    private fun handleCatalogEvent(event: BookDetailEvent) {
+        when (event) {
             is BookDetailEvent.OnTitleChanged -> {
                 updateSuccessState { it.copy(bookDraft = it.bookDraft.copy(title = event.title)) }
             }
@@ -223,6 +265,29 @@ class BookDetailViewModel @Inject constructor(
             is BookDetailEvent.OnGenresChanged -> {
                 updateSuccessState { it.copy(bookDraft = it.bookDraft.copy(genres = event.genres)) }
             }
+            is BookDetailEvent.OnEditModeChanged -> {
+                if (!event.mode) {
+                    cancelCatalogEdit()
+                } else {
+                    updateSuccessState { it.copy(isEditMode = true) }
+                }
+            }
+            BookDetailEvent.OnSaveClick -> saveCatalog()
+            BookDetailEvent.OnDeleteClick -> deleteBook()
+            BookDetailEvent.OnDiscard -> {
+                val current = _uiState.value as? BookDetailUiState.Success
+                if (current?.isEditMode == true) {
+                    cancelCatalogEdit()
+                } else {
+                    leaveScreen()
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    private fun handleJournalEvent(event: BookDetailEvent) {
+        when (event) {
             is BookDetailEvent.OnStartDateChanged -> {
                 updateSuccessState { it.copy(startDate = event.startDate) }
                 persistJournal()
@@ -248,30 +313,13 @@ class BookDetailViewModel @Inject constructor(
                 updateSuccessState { it.copy(status = event.status) }
                 persistJournal()
             }
-            is BookDetailEvent.OnEditModeChanged -> {
-                if (!event.mode) {
-                    cancelCatalogEdit()
-                } else {
-                    updateSuccessState { it.copy(isEditMode = true) }
-                }
-            }
-            is BookDetailEvent.OnSaveClick -> {
-                saveCatalog()
-            }
-            is BookDetailEvent.OnDeleteClick -> {
-                deleteBook()
-            }
-            is BookDetailEvent.OnFlushJournal -> {
-                persistJournal()
-            }
-            is BookDetailEvent.OnDiscard -> {
-                val current = _uiState.value as? BookDetailUiState.Success
-                if (current?.isEditMode == true) {
-                    cancelCatalogEdit()
-                } else {
-                    leaveScreen()
-                }
-            }
+            BookDetailEvent.OnFlushJournal -> persistJournal()
+            else -> Unit
+        }
+    }
+
+    private fun handleProgressEvent(event: BookDetailEvent) {
+        when (event) {
             BookDetailEvent.OnStartReadingProgress -> {
                 val progress = ReadingProgress(bookId, ProgressUnit.CHAPTERS, 0, 0, 0f,
                     System.currentTimeMillis())
@@ -323,7 +371,12 @@ class BookDetailViewModel @Inject constructor(
             is BookDetailEvent.OnTotalValueChanged -> {
                 updateTotalProgressValue(event.totalValue)
             }
+            else -> Unit
+        }
+    }
 
+    private fun handleSessionsEvent(event: BookDetailEvent) {
+        when (event) {
             is BookDetailEvent.OnDeleteDailySession -> {
                 viewModelScope.launch {
                     deleteBookDailyReadingUseCase(bookId, event.date)
@@ -347,6 +400,7 @@ class BookDetailViewModel @Inject constructor(
             BookDetailEvent.OnToggleSessionsDialog -> {
                 updateSuccessState { it.copy(showSessionsDialog = !it.showSessionsDialog) }
             }
+            else -> Unit
         }
     }
 

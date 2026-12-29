@@ -222,6 +222,7 @@ class ReaderViewModel @Inject constructor(
         val currentState = _internalState.value as? ReaderUiState.Success ?: return
 
         when (event) {
+            // Chapter navigation and reader visibility.
             is ReaderEvent.OnChapterSelected -> {
                 updateChapter(currentState, event.index)
             }
@@ -246,6 +247,7 @@ class ReaderViewModel @Inject constructor(
                 }
                 _internalState.value = currentState.copy(isControlsVisible = !currentState.isControlsVisible)
             }
+            // Persisted reader preferences.
             is ReaderEvent.OnLayoutChanged -> viewModelScope.launch {
                 settingsRepository.saveReaderLayout(event.layout)
             }
@@ -264,6 +266,7 @@ class ReaderViewModel @Inject constructor(
                 _internalState.value = currentState.copy(brightness = event.brightness)
                 viewModelScope.launch { settingsRepository.saveReaderBrightness(event.brightness) }
             }
+            // WebView progress, session state, and manual session history.
             is ReaderEvent.OnScrollPositionChanged -> {
                 if (isStaleJsChapter(event.chapterIndex, currentState.currentChapterIndex)) return
                 val updatedProgress = currentState.readingProgress.copy(scrollPosition = event.scrollPosition, lastReadAt = currentTimeProvider())
@@ -321,6 +324,7 @@ class ReaderViewModel @Inject constructor(
                         .onSuccess { _effect.send(ShowSnackbar(UiText.StringResource(R.string.session_updated))) }
                 }
             }
+            // Bookmarks, notes, image pins, and selection callbacks from the WebView.
             is ReaderEvent.OnAddBookmark -> addBookmark(currentState, event.bookmark)
             is ReaderEvent.OnCloseNote -> {
                 updateSuccessState { it.copy(selectedBookmark = null) }
@@ -507,31 +511,7 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
-    private fun onReaderResumed() {
-        sessionClock.onResumed()
-        startSessionTimerIfPossible()
-    }
-
-    private fun onReaderPaused() {
-        flushProgressPersist()
-        sessionClock.onPaused()
-        val currentState = _internalState.value as? ReaderUiState.Success ?: return
-        saveCurrentReadingSession(currentState)
-    }
-
-    internal fun sessionDurationMillis(): Long = sessionClock.durationMillis()
-
-    private fun startSessionTimerIfPossible() {
-        val state = _internalState.value as? ReaderUiState.Success ?: return
-        if (state.showBookmarkList || state.showSessionsDialog) return
-        sessionClock.tryStart()
-    }
-
-    private fun resetSession() {
-        updateSuccessState { it.copy(accumulatedReadWords = 0) }
-        sessionClock.reset()
-    }
-
+    // Renderer recovery and chapter-scoped callbacks.
     private fun handleRenderProcessGone(currentState: ReaderUiState.Success) {
         flushProgressPersist()
 
@@ -542,115 +522,9 @@ class ReaderViewModel @Inject constructor(
         updateSuccessState { it.copy(webViewInstanceKey = it.webViewInstanceKey + 1) }
     }
 
-    private fun handleBackRequest(currentState: ReaderUiState.Success) {
-        flushProgressPersist()
-        val pendingSave = saveCurrentReadingSession(currentState)
-        resetSession()
-        val currentPercentage = currentState.readingProgress.percentage ?: 0
-        val sessionDelta = currentPercentage - initialPercentage
-
-        viewModelScope.launch {
-            pendingSave?.join()
-            val shouldPrompt = settingsRepository.promptStatusChangeFlow.first()
-            val autoStart = settingsRepository.autoStartReadingFlow.first()
-            if (currentState.book.status == BookStatus.PENDING && sessionDelta >= 15 && !autoStart && shouldPrompt) {
-                updateSuccessState { it.copy(showStatusPrompt = true) }
-            } else {
-                _effect.send(NavigateBack)
-            }
-        }
-    }
-
-    private fun handlePromptResult(currentState: ReaderUiState.Success, changeToReading: Boolean) {
-        updateSuccessState { it.copy(showStatusPrompt = false) }
-        flushProgressPersist()
-
-        viewModelScope.launch {
-            if (changeToReading) {
-                updateBookUseCase.invoke(currentState.book.copy(status = BookStatus.READING))
-            }
-            _effect.send(NavigateBack)
-        }
-    }
-
-    private fun scheduleProgressPersist(progress: ReadingProgress) {
-        persistProgressJob?.cancel()
-        persistProgressJob = viewModelScope.launch {
-            delay(progressPersistDebounceMs.milliseconds)
-            persistProgress(progress)
-        }
-    }
-
-    private fun flushProgressPersist() {
-        persistProgressJob?.cancel()
-        persistProgressJob = null
-        val state = _internalState.value as? ReaderUiState.Success ?: return
-        viewModelScope.launch {
-            persistProgress(state.readingProgress)
-        }
-    }
-
-    private suspend fun persistProgress(progress: ReadingProgress) {
-        if (lastPersistedProgress?.hasSamePersistedValues(progress) == true) return
-        updateReadingProgressUseCase.invoke(progress)
-        lastPersistedProgress = progress
-    }
-
-    private fun saveCurrentReadingSession(currentState: ReaderUiState.Success): Job? {
-        val sessionDuration = sessionClock.durationMillis()
-        if (sessionDuration <= 0L || !sessionClock.shouldPersist()) return null
-
-        val sessionMinutes = sessionDuration / 60000.0
-        val dailyReading = DailyReading(
-            bookId = currentState.book.id,
-            date = LocalDate.now().toString(),
-            timeSpentMillis = sessionDuration,
-            reachedPercentage = currentState.readingProgress.percentage?.toFloat() ?: 0f,
-            readingSpeed = (currentState.accumulatedReadWords / sessionMinutes).toInt()
-        )
-        resetSession()
-        return viewModelScope.launch {
-            addDailyReadingUseCase.invoke(dailyReading)
-        }
-    }
-
-    private fun suppressControls() {
-        ignoreControlsUntil = currentTimeProvider() + 500L
-    }
-
-    private fun addBookmark(currentState: ReaderUiState.Success, incoming: NewBookmark) {
-        val href = currentState.epubContent.spine[currentState.currentChapterIndex]
-        val draft = when (incoming) {
-            is NewBookmark.Highlight -> incoming.copy(bookId = bookId, chapterHref = href)
-            is NewBookmark.Note -> incoming.copy(bookId = bookId, chapterHref = href)
-            is NewBookmark.Position -> incoming.copy(bookId = bookId, chapterHref = href)
-            is NewBookmark.Image -> incoming.copy(bookId = bookId, chapterHref = href)
-        }
-        viewModelScope.launch {
-            addBookmarkUseCase(draft)
-                .onFailure { _effect.send(ShowSnackbar(it.asUiText())) }
-                .onSuccess {
-                    if (draft is NewBookmark.Image) {
-                        _effect.send(ShowSnackbar(UiText.StringResource(R.string.bookmark_image_saved)))
-                    } else if (draft !is NewBookmark.Position) {
-                        updateSuccessState {
-                            it.copy(
-                                pendingSelection = null,
-                                showNewNote = false,
-                                clearSelectionRequest = it.clearSelectionRequest + 1
-                            )
-                        }
-                    }
-                }
-        }
-    }
-
     private fun isStaleJsChapter(chapterIndex: Int, currentChapterIndex: Int): Boolean =
         chapterIndex >= 0 && chapterIndex != currentChapterIndex
 
-    private fun updateSuccessState(transform: (ReaderUiState.Success) -> ReaderUiState.Success) {
-        _internalState.update { state -> if (state is ReaderUiState.Success) transform(state) else state }
-    }
     private fun updateChapter(currentState: ReaderUiState.Success, newIndex: Int) {
         persistProgressJob?.cancel()
         persistProgressJob = null
@@ -688,5 +562,141 @@ class ReaderViewModel @Inject constructor(
             lastReportedChapterWords = clamped,
             accumulatedReadWords = currentState.accumulatedReadWords + credited
         )
+    }
+
+    // Exit prompts and status changes.
+    private fun handleBackRequest(currentState: ReaderUiState.Success) {
+        flushProgressPersist()
+        val pendingSave = saveCurrentReadingSession(currentState)
+        resetSession()
+        val currentPercentage = currentState.readingProgress.percentage ?: 0
+        val sessionDelta = currentPercentage - initialPercentage
+
+        viewModelScope.launch {
+            pendingSave?.join()
+            val shouldPrompt = settingsRepository.promptStatusChangeFlow.first()
+            val autoStart = settingsRepository.autoStartReadingFlow.first()
+            if (currentState.book.status == BookStatus.PENDING && sessionDelta >= 15 && !autoStart && shouldPrompt) {
+                updateSuccessState { it.copy(showStatusPrompt = true) }
+            } else {
+                _effect.send(NavigateBack)
+            }
+        }
+    }
+
+    private fun handlePromptResult(currentState: ReaderUiState.Success, changeToReading: Boolean) {
+        updateSuccessState { it.copy(showStatusPrompt = false) }
+        flushProgressPersist()
+
+        viewModelScope.launch {
+            if (changeToReading) {
+                updateBookUseCase.invoke(currentState.book.copy(status = BookStatus.READING))
+            }
+            _effect.send(NavigateBack)
+        }
+    }
+
+    // Reading session lifecycle and persistence.
+    private fun onReaderResumed() {
+        sessionClock.onResumed()
+        startSessionTimerIfPossible()
+    }
+
+    private fun onReaderPaused() {
+        flushProgressPersist()
+        sessionClock.onPaused()
+        val currentState = _internalState.value as? ReaderUiState.Success ?: return
+        saveCurrentReadingSession(currentState)
+    }
+
+    internal fun sessionDurationMillis(): Long = sessionClock.durationMillis()
+
+    private fun startSessionTimerIfPossible() {
+        val state = _internalState.value as? ReaderUiState.Success ?: return
+        if (state.showBookmarkList || state.showSessionsDialog) return
+        sessionClock.tryStart()
+    }
+
+    private fun resetSession() {
+        updateSuccessState { it.copy(accumulatedReadWords = 0) }
+        sessionClock.reset()
+    }
+
+    private fun saveCurrentReadingSession(currentState: ReaderUiState.Success): Job? {
+        val sessionDuration = sessionClock.durationMillis()
+        if (sessionDuration <= 0L || !sessionClock.shouldPersist()) return null
+
+        val sessionMinutes = sessionDuration / 60000.0
+        val dailyReading = DailyReading(
+            bookId = currentState.book.id,
+            date = LocalDate.now().toString(),
+            timeSpentMillis = sessionDuration,
+            reachedPercentage = currentState.readingProgress.percentage?.toFloat() ?: 0f,
+            readingSpeed = (currentState.accumulatedReadWords / sessionMinutes).toInt()
+        )
+        resetSession()
+        return viewModelScope.launch {
+            addDailyReadingUseCase.invoke(dailyReading)
+        }
+    }
+
+    // Debounced progress persistence and flush points.
+    private fun scheduleProgressPersist(progress: ReadingProgress) {
+        persistProgressJob?.cancel()
+        persistProgressJob = viewModelScope.launch {
+            delay(progressPersistDebounceMs.milliseconds)
+            persistProgress(progress)
+        }
+    }
+
+    private fun flushProgressPersist() {
+        persistProgressJob?.cancel()
+        persistProgressJob = null
+        val state = _internalState.value as? ReaderUiState.Success ?: return
+        viewModelScope.launch {
+            persistProgress(state.readingProgress)
+        }
+    }
+
+    private suspend fun persistProgress(progress: ReadingProgress) {
+        if (lastPersistedProgress?.hasSamePersistedValues(progress) == true) return
+        updateReadingProgressUseCase.invoke(progress)
+        lastPersistedProgress = progress
+    }
+
+    // Bookmark and selection actions.
+    private fun suppressControls() {
+        ignoreControlsUntil = currentTimeProvider() + 500L
+    }
+
+    private fun addBookmark(currentState: ReaderUiState.Success, incoming: NewBookmark) {
+        val href = currentState.epubContent.spine[currentState.currentChapterIndex]
+        val draft = when (incoming) {
+            is NewBookmark.Highlight -> incoming.copy(bookId = bookId, chapterHref = href)
+            is NewBookmark.Note -> incoming.copy(bookId = bookId, chapterHref = href)
+            is NewBookmark.Position -> incoming.copy(bookId = bookId, chapterHref = href)
+            is NewBookmark.Image -> incoming.copy(bookId = bookId, chapterHref = href)
+        }
+        viewModelScope.launch {
+            addBookmarkUseCase(draft)
+                .onFailure { _effect.send(ShowSnackbar(it.asUiText())) }
+                .onSuccess {
+                    if (draft is NewBookmark.Image) {
+                        _effect.send(ShowSnackbar(UiText.StringResource(R.string.bookmark_image_saved)))
+                    } else if (draft !is NewBookmark.Position) {
+                        updateSuccessState {
+                            it.copy(
+                                pendingSelection = null,
+                                showNewNote = false,
+                                clearSelectionRequest = it.clearSelectionRequest + 1
+                            )
+                        }
+                    }
+                }
+        }
+    }
+
+    private fun updateSuccessState(transform: (ReaderUiState.Success) -> ReaderUiState.Success) {
+        _internalState.update { state -> if (state is ReaderUiState.Success) transform(state) else state }
     }
 }

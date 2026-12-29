@@ -132,8 +132,8 @@ Los hooks **no se versionan** en `.git/hooks/`; hay que reinstalar tras un clone
 | ---------------- | ------------------------------------------------ |
 | `main`           | Estable                                          |
 | `dev`            | Integración                                      |
-| `release/v1.3.1` | Preparación 1.3.1, `versionName` 1.3.1 / `versionCode` 12 |
-| `release/v1.3.0` | Cierre 1.3.0, `versionName` 1.3.0 / `versionCode` 10 |
+| `release/v1.3.1` | Release publicada; `versionName` 1.3.1 / `versionCode` 12, tag `v1.3.1` |
+| `release/v1.3.0` | Release anterior publicada; rama conservada en remoto |
 
 
 Ver [ROADMAP.md](ROADMAP.md) · Mantener esta tabla al día: [MAINTENANCE.md](MAINTENANCE.md)

@@ -8,15 +8,34 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.juguito.juguitoreader.R
 import com.juguito.juguitoreader.domain.exception.JuguitoException
-import com.juguito.juguitoreader.utils.EpubParser.copyBounded
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 
 data class PromotedBookFiles(val epubPath: String?, val coverPath: String?)
 
 object FileUtils {
+
+    /** Copies [input] into [output] and throws if writing would exceed [maxBytes]. */
+    internal fun copyBounded(
+        input: InputStream,
+        output: OutputStream,
+        maxBytes: Long,
+    ): Long {
+        val buffer = ByteArray(8192)
+        var written = 0L
+        var len: Int
+        while (input.read(buffer).also { len = it } > 0) {
+            written += len
+            if (written > maxBytes) {
+                throw SecurityException("Posible archivo malicioso, excesivamente grande.")
+            }
+            output.write(buffer, 0, len)
+        }
+        return written
+    }
 
     fun createTempImageFile(context: Context): File {
         val directory = File(context.cacheDir, "images")
