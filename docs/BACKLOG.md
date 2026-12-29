@@ -6,6 +6,7 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
 
 ## En curso
 
+
 ## Pendiente
 
 ### v1.3.1
@@ -15,10 +16,12 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
 - [ ] TAR-31 Compatibilidad básica EPUB3
   - version: v1.4.0
   - tipo: feat
+  - ref: tasks/TAR-31.md
 
 - [ ] TAR-32 Compatibilidad avanzada EPUB3
   - version: v1.4.0
   - tipo: feat
+  - ref: tasks/TAR-32.md
 
 - [ ] READER-008 TOC con `#fragment` falla
   - version: v1.4.0
@@ -28,6 +31,41 @@ Al cerrar una tarea, quita la línea de aquí. En la ficha, `estado: hecho` y la
   - version: v1.4.0
   - tipo: fix
   - ref: tasks/READER-009.md
+
+### v1.5.0
+
+- [ ] TAR-86 Añadir libro manualmente desde Biblioteca
+  - version: v1.5.0
+  - tipo: feat
+  - ref: tasks/TAR-86.md
+- [ ] TAR-87 Rediseñar Registro para móvil
+  - version: v1.5.0
+  - tipo: enhance
+  - ref: tasks/TAR-87.md
+- [ ] TAR-88 Buscar libros en Open Library al añadirlos
+  - version: v1.5.0
+  - tipo: feat
+  - ref: tasks/TAR-88.md
+- [ ] TAR-93 Explorar e importar EPUBs gratuitos de Project Gutenberg
+  - version: v1.5.0
+  - tipo: feat
+  - ref: tasks/TAR-93.md
+- [ ] TAR-89 Mostrar el progreso alcanzado en sesiones físicas
+  - version: v1.5.0
+  - tipo: enhance
+  - ref: tasks/TAR-89.md
+- [ ] TAR-90 Mostrar el tiempo total de lectura del libro
+  - version: v1.5.0
+  - tipo: enhance
+  - ref: tasks/TAR-90.md
+- [ ] TAR-91 Ordenar el Registro por fecha de finalización
+  - version: v1.5.0
+  - tipo: enhance
+  - ref: tasks/TAR-91.md
+- [ ] TAR-92 Mejorar integralmente la ficha de Google Play
+  - version: v1.5.0
+  - tipo: enhance
+  - ref: tasks/TAR-92.md
 
 ### v2.0.0
 
@@ -67,3 +105,4 @@ docs: move closed v1.2.0 work to archive
 | v1.2.3          | [archive/v1.2.3.md](archive/v1.2.3.md) |
 | v1.3.0          | [archive/v1.3.0.md](archive/v1.3.0.md) |
 | v1.3.1          | [archive/v1.3.1.md](archive/v1.3.1.md) |
+| v1.4.0          | [archive/v1.4.0.md](archive/v1.4.0.md) |

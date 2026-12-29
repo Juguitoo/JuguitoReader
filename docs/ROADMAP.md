@@ -48,15 +48,21 @@ Estadísticas (TAR-19 y TAR-20: el tiempo sale de `daily_reading` y un físico t
 
 ## v1.3.1 — Lector, sesiones y TBR
 
-- estado: en curso
+- estado: publicada
 
 Marcadores en el EPUB (TAR-51), familia tipográfica global del lector (TAR-52) y un pie de lectura y accesos rápidos configurables (TAR-71). La sesión sigue siendo una fila de `daily_reading` por libro y día: cronómetro para el físico (TAR-74) y registro manual en físico y digital (TAR-75). Si ese guardado sube la racha o iguala el récord, un diálogo animado (TAR-70). El cronómetro puede seguir fuera de la app con una notificación (TAR-76), y a mitad del día un aviso local recuerda la racha si hoy aún no hay sesión (TAR-77). Un físico puede llevar, si se quiere, progreso manual por páginas o capítulos en la ficha (TAR-78). La TBR (TAR-67) es aparte de Pendiente y se quita a mano; de ahí se puede sacar un libro al azar (TAR-72). También se rehacen los menús (TAR-73) y se quita el hueco bajo la barra (UX-028). La fase incluye un rediseño progresivo de las interfaces, con controles legibles en distintos tamaños de pantalla y escalas de texto.
 
-## v1.4.0 — EPUB3
+## v1.4.0 — EPUB3 y navegación
+
+- estado: en curso
+
+Compatibilidad EPUB3 básica y avanzada (TAR-31/32), resolución correcta del spine y navegación entre capítulos cuando varios capítulos comparten un XHTML, además de los fixes diferidos READER-008 y READER-009. La implementación se hará con Hugo participando en el código y revisando cada paso.
+
+## v1.5.0 — Biblioteca y registro
 
 - estado: prevista
 
-Compatibilidad básica y avanzada (TAR-31/32), con los fixes diferidos READER-008 y READER-009.
+Acceso más directo para añadir libros, búsqueda opcional de metadatos en Open Library, exploración de EPUBs gratuitos de Project Gutenberg, mejoras del Registro y del historial de lectura, y una revisión integral de la ficha de Google Play.
 
 ## v2.0.0 — Cloud
 

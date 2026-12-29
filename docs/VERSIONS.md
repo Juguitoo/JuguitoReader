@@ -10,16 +10,17 @@ El archive es opcional. La ruta es relativa a esta carpeta. Conviene una sola ve
 
 ## En curso
 
-- v1.3.1 | Lector, sesiones y TBR | archive/v1.3.1.md
+- v1.4.0 | EPUB3 y navegación | archive/v1.4.0.md
 
 ## Previstas
 
-- v1.4.0 | EPUB3
+- v1.5.0 | Biblioteca y registro | archive/v1.5.0.md
 - v2.0.0 | Cloud
 - v3.0.0 | Motor nativo
 
 ## Publicadas
 
+- v1.3.1 | Lector, sesiones y TBR | archive/v1.3.1.md
 - v1.3.0 | Biblioteca y estadísticas | archive/v1.3.0.md
 - v1.2.3 | Pulido de uso | archive/v1.2.3.md
 - v1.2.2 | Sesiones y barra del lector | archive/v1.2.2.md
